@@ -1,0 +1,1195 @@
+'use client';
+
+import React, { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
+import {
+  Shield,
+  LayoutDashboard,
+  Calendar,
+  Users,
+  CreditCard,
+  MessageSquare,
+  Settings,
+  Sparkles,
+  Search,
+  Filter,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Clock,
+  Download,
+  Trash2,
+  Edit,
+  Save,
+  Plus,
+  RefreshCw,
+  LogOut,
+  Building2,
+  DollarSign,
+  TrendingUp,
+  FileSpreadsheet,
+  Lock,
+} from 'lucide-react';
+import {
+  Booking,
+  Enquiry,
+  Hall,
+  Package,
+  SiteSettings,
+  TimeSlot,
+  User,
+} from '@/types';
+import { AuditLog } from '@/lib/db';
+
+function AdminDashboardContent() {
+  // Authentication State
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [emailInput, setEmailInput] = useState('admin@cvrconvention.com');
+  const [passwordInput, setPasswordInput] = useState('admin123');
+  const [loginError, setLoginError] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  // Active Tab
+  const [activeTab, setActiveTab] = useState<
+    'OVERVIEW' | 'BOOKINGS' | 'BLOCKER' | 'ENQUIRIES' | 'PACKAGES' | 'HALLS' | 'SETTINGS' | 'LOGS'
+  >('OVERVIEW');
+
+  // Master Data State
+  const [loading, setLoading] = useState(false);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [halls, setHalls] = useState<Hall[]>([]);
+  const [packages, setPackages] = useState<Package[]>([]);
+  const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  // Filters & Search
+  const [bookingSearch, setBookingSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+
+  // Maintenance Blocker Form
+  const [blockHallId, setBlockHallId] = useState('hall-grand-kalyana');
+  const [blockDate, setBlockDate] = useState('2026-10-25');
+  const [blockSlot, setBlockSlot] = useState<TimeSlot>('FULL_DAY');
+  const [blockReason, setBlockReason] = useState('Annual Chiller & Flooring Maintenance');
+  const [blocking, setBlocking] = useState(false);
+
+  // Settings Form State
+  const [settingsForm, setSettingsForm] = useState<SiteSettings | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSavedMsg, setSettingsSavedMsg] = useState(false);
+
+  // Fetch admin data
+  const loadAdminData = async () => {
+    setLoading(true);
+    try {
+      const [bookRes, enqRes, hallRes, pkgRes, setRes] = await Promise.all([
+        fetch('/api/bookings'),
+        fetch('/api/enquiries'),
+        fetch('/api/halls'),
+        fetch('/api/packages'),
+        fetch('/api/settings'),
+      ]);
+
+      if (bookRes.ok) setBookings(await bookRes.json());
+      if (enqRes.ok) setEnquiries(await enqRes.json());
+      if (hallRes.ok) setHalls(await hallRes.json());
+      if (pkgRes.ok) setPackages(await pkgRes.json());
+      if (setRes.ok) {
+        const s = await setRes.json();
+        setSettings(s);
+        setSettingsForm(s);
+      }
+    } catch (err) {
+      console.error('Failed to load admin data', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    // Check if previously logged in this session
+    const stored = sessionStorage.getItem('cvr_admin_auth');
+    if (stored) {
+      setIsAuthenticated(true);
+      setCurrentUser(JSON.parse(stored));
+      loadAdminData();
+    }
+  }, []);
+
+  const handleLogin = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setLoggingIn(true);
+    setLoginError('');
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: emailInput, password: passwordInput }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setIsAuthenticated(true);
+        setCurrentUser(data.user);
+        sessionStorage.setItem('cvr_admin_auth', JSON.stringify(data.user));
+        loadAdminData();
+      } else {
+        setLoginError(data.error || 'Invalid credentials');
+      }
+    } catch {
+      setLoginError('Login server unreachable');
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('cvr_admin_auth');
+    setIsAuthenticated(false);
+    setCurrentUser(null);
+  };
+
+  // Status updates
+  const handleUpdateBookingStatus = async (id: string, status: string, paymentStatus?: string) => {
+    try {
+      const payload: any = { bookingStatus: status };
+      if (paymentStatus) payload.paymentStatus = paymentStatus;
+
+      const res = await fetch(`/api/bookings/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        loadAdminData();
+      }
+    } catch (err) {
+      console.error('Failed to update booking status', err);
+    }
+  };
+
+  const handleDeleteBooking = async (id: string) => {
+    if (!confirm('Are you sure you want to permanently delete this booking?')) return;
+    try {
+      const res = await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadAdminData();
+      }
+    } catch (err) {
+      console.error('Failed to delete booking', err);
+    }
+  };
+
+  // Block Maintenance Date
+  const handleBlockMaintenance = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBlocking(true);
+    try {
+      const payload = {
+        hallId: blockHallId,
+        hallName: halls.find((h) => h.id === blockHallId)?.name || 'Grand Kalyana Mandapam',
+        customerName: 'MAINTENANCE / BLOCKED',
+        customerEmail: 'admin@cvrconvention.com',
+        customerPhone: '+91 94402 58592',
+        eventType: 'Maintenance / Admin Hold',
+        eventDate: blockDate,
+        timeSlot: blockSlot,
+        guestCount: 0,
+        selectedServices: [],
+        pricing: {
+          hallBasePrice: 0,
+          packagePrice: 0,
+          servicesTotal: 0,
+          subtotal: 0,
+          discountAmount: 0,
+          taxableAmount: 0,
+          gstPercent: 0,
+          gstAmount: 0,
+          grandTotal: 0,
+          advanceRequired: 0,
+          advancePaid: 0,
+          balanceRemaining: 0,
+        },
+        bookingStatus: 'BLOCKED' as const,
+        paymentStatus: 'PAID' as const,
+        customerNotes: blockReason,
+      };
+
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        alert('Date slot successfully blocked for maintenance!');
+        loadAdminData();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Failed to block slot');
+      }
+    } catch (err: any) {
+      alert('Error blocking date: ' + err.message);
+    } finally {
+      setBlocking(false);
+    }
+  };
+
+  // Update Enquiry Status
+  const handleUpdateEnquiry = async (id: string, status: string) => {
+    try {
+      const res = await fetch(`/api/enquiries/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) loadAdminData();
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // Save Settings
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settingsForm) return;
+    setSavingSettings(true);
+    setSettingsSavedMsg(false);
+
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(settingsForm),
+      });
+
+      if (res.ok) {
+        const updated = await res.json();
+        setSettings(updated);
+        setSettingsSavedMsg(true);
+        setTimeout(() => setSettingsSavedMsg(false), 2500);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  // CSV Report Export
+  const exportBookingsToCSV = () => {
+    const headers = [
+      'Booking Number',
+      'Customer Name',
+      'Phone',
+      'Email',
+      'Event Type',
+      'Hall Name',
+      'Event Date',
+      'Time Slot',
+      'Guests',
+      'Grand Total (INR)',
+      'Advance Paid',
+      'Balance Due',
+      'Status',
+      'Payment Status',
+    ];
+
+    const rows = bookings.map((b) => [
+      b.bookingNumber,
+      `"${b.customerName}"`,
+      b.customerPhone,
+      b.customerEmail,
+      `"${b.eventType}"`,
+      `"${b.hallName}"`,
+      b.eventDate,
+      b.timeSlot,
+      b.guestCount,
+      b.pricing.grandTotal,
+      b.pricing.advancePaid,
+      b.pricing.balanceRemaining,
+      b.bookingStatus,
+      b.paymentStatus,
+    ]);
+
+    const csvContent =
+      'data:text/csv;charset=utf-8,' +
+      [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `CVR_Convention_Bookings_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  // Metrics Calculations
+  const totalBookings = bookings.length;
+  const confirmedBookings = bookings.filter((b) => b.bookingStatus === 'CONFIRMED');
+  const totalRevenue = confirmedBookings.reduce((sum, b) => sum + (b.pricing?.advancePaid || 0), 0);
+  const potentialRevenue = confirmedBookings.reduce((sum, b) => sum + (b.pricing?.grandTotal || 0), 0);
+  const pendingEnquiries = enquiries.filter((e) => e.status === 'NEW').length;
+
+  // Filtered Bookings
+  const filteredBookings = bookings.filter((b) => {
+    if (statusFilter !== 'ALL' && b.bookingStatus !== statusFilter) return false;
+    if (bookingSearch.trim()) {
+      const q = bookingSearch.toLowerCase();
+      return (
+        b.bookingNumber.toLowerCase().includes(q) ||
+        b.customerName.toLowerCase().includes(q) ||
+        b.customerPhone.includes(q) ||
+        b.eventType.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  // Login Screen if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 text-white">
+        <div className="max-w-md w-full bg-slate-900 border border-amber-500/30 rounded-3xl p-8 shadow-2xl relative space-y-6">
+          <div className="text-center space-y-2">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/20 text-slate-950 font-bold">
+              <Shield className="w-7 h-7" />
+            </div>
+            <h1 className="text-2xl font-serif font-bold text-white">CVR Admin Portal</h1>
+            <p className="text-xs text-slate-400">
+              Executive Management & Booking Operations
+            </p>
+          </div>
+
+          {/* Quick Demo 1-Click Credentials Banner */}
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-2">
+            <div className="font-bold text-amber-300 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Demo Quick Login Available</span>
+            </div>
+            <p className="text-[11px] text-slate-300">
+              For today&apos;s presentation, tap below to authenticate immediately:
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setEmailInput('admin@cvrconvention.com');
+                setPasswordInput('admin123');
+                setTimeout(() => handleLogin(), 50);
+              }}
+              className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-all"
+            >
+              1-Click Instant Demo Login
+            </button>
+          </div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                Admin Email
+              </label>
+              <input
+                type="email"
+                required
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+              />
+            </div>
+
+            {loginError && (
+              <p className="text-xs text-rose-400 font-medium">{loginError}</p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loggingIn}
+              className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider transition-all"
+            >
+              {loggingIn ? 'Authenticating...' : 'Sign In to Dashboard'}
+            </button>
+          </form>
+
+          <div className="text-center pt-2">
+            <Link href="/" className="text-xs text-slate-400 hover:text-white transition-colors">
+              ← Return to Main Website
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-white flex flex-col">
+      {/* Top Admin Header */}
+      <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 px-4 sm:px-8 py-3.5 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-bold text-slate-950 text-xs">
+            CVR
+          </div>
+          <div>
+            <h2 className="font-serif font-bold text-white text-base">
+              {settings?.name || 'CVR Convention Hall'} Admin
+            </h2>
+            <p className="text-[10px] text-amber-400 uppercase tracking-widest">
+              Executive Console • Tangutur
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            target="_blank"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 hover:text-white"
+          >
+            <span>View Public Site</span>
+          </Link>
+
+          <button
+            onClick={loadAdminData}
+            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+            title="Refresh Database"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900 border border-rose-900/60 text-xs text-rose-300"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Main Admin Workspace with Sidebar Navigation */}
+      <div className="flex-1 flex flex-col md:flex-row">
+        {/* Navigation Sidebar */}
+        <aside className="w-full md:w-64 bg-slate-900/60 border-r border-slate-800 p-4 space-y-1 shrink-0">
+          {[
+            { id: 'OVERVIEW', label: 'KPI Overview', icon: LayoutDashboard },
+            { id: 'BOOKINGS', label: 'Manage Bookings', icon: Calendar, badge: bookings.length },
+            { id: 'BLOCKER', label: 'Slot Blocker / Maint.', icon: Lock },
+            { id: 'ENQUIRIES', label: 'Enquiries & Leads', icon: MessageSquare, badge: pendingEnquiries },
+            { id: 'PACKAGES', label: 'Packages & Rates', icon: Sparkles },
+            { id: 'HALLS', label: 'Halls & Spaces', icon: Building2 },
+            { id: 'SETTINGS', label: 'Business Settings', icon: Settings },
+          ].map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id as any)}
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                  isActive
+                    ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </div>
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                      isActive ? 'bg-slate-950 text-amber-400' : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+
+          <div className="pt-6 mt-6 border-t border-slate-800/80">
+            <button
+              onClick={exportBookingsToCSV}
+              className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold flex items-center justify-center gap-2"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>Export CSV Report</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* Content Pane */}
+        <main className="flex-1 p-6 sm:p-8 max-w-7xl w-full">
+          {/* TAB 1: OVERVIEW */}
+          {activeTab === 'OVERVIEW' && (
+            <div className="space-y-8 animate-in fade-in">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h1 className="text-2xl font-serif font-bold text-white">Business Intelligence & KPIs</h1>
+                  <p className="text-xs text-slate-400">Real-time performance metrics for CVR Convention Hall</p>
+                </div>
+                <button
+                  onClick={exportBookingsToCSV}
+                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase flex items-center gap-1.5 shadow"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download Revenue CSV</span>
+                </button>
+              </div>
+
+              {/* KPI Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="flex items-center justify-between text-slate-400 mb-2">
+                    <span className="text-xs uppercase font-semibold">Total Bookings</span>
+                    <Calendar className="w-4 h-4 text-amber-400" />
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-white">{totalBookings}</div>
+                  <div className="text-[11px] text-emerald-400 mt-1">
+                    {confirmedBookings.length} Confirmed Events
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="flex items-center justify-between text-slate-400 mb-2">
+                    <span className="text-xs uppercase font-semibold">Advance Collected</span>
+                    <DollarSign className="w-4 h-4 text-emerald-400" />
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-white">
+                    ₹{totalRevenue.toLocaleString('en-IN')}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-1">Verified online & bank receipts</div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="flex items-center justify-between text-slate-400 mb-2">
+                    <span className="text-xs uppercase font-semibold">Contracted Value</span>
+                    <TrendingUp className="w-4 h-4 text-cyan-400" />
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-white">
+                    ₹{potentialRevenue.toLocaleString('en-IN')}
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-1">Full booked pipeline revenue</div>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="flex items-center justify-between text-slate-400 mb-2">
+                    <span className="text-xs uppercase font-semibold">New Enquiries</span>
+                    <MessageSquare className="w-4 h-4 text-rose-400" />
+                  </div>
+                  <div className="text-3xl font-serif font-bold text-white">{pendingEnquiries}</div>
+                  <div className="text-[11px] text-rose-300 mt-1">Awaiting manager callback</div>
+                </div>
+              </div>
+
+              {/* Upcoming Bookings Quick Table */}
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="font-serif font-bold text-lg text-white">Upcoming Events Schedule</h3>
+                  <button
+                    onClick={() => setActiveTab('BOOKINGS')}
+                    className="text-xs text-amber-400 hover:text-amber-300 font-semibold"
+                  >
+                    View All →
+                  </button>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-slate-800 text-slate-400 uppercase">
+                        <th className="py-2.5 px-3">Date</th>
+                        <th className="py-2.5 px-3">Customer</th>
+                        <th className="py-2.5 px-3">Event</th>
+                        <th className="py-2.5 px-3">Hall</th>
+                        <th className="py-2.5 px-3">Amount</th>
+                        <th className="py-2.5 px-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                      {bookings.slice(0, 5).map((b) => (
+                        <tr key={b.id} className="hover:bg-slate-800/40">
+                          <td className="py-3 px-3 font-mono font-bold text-amber-300">
+                            {b.eventDate} ({b.timeSlot})
+                          </td>
+                          <td className="py-3 px-3">
+                            <div className="font-semibold text-white">{b.customerName}</div>
+                            <div className="text-[10px] text-slate-500">{b.customerPhone}</div>
+                          </td>
+                          <td className="py-3 px-3">{b.eventType}</td>
+                          <td className="py-3 px-3 text-slate-400">{b.hallName.split('(')[0]}</td>
+                          <td className="py-3 px-3 font-mono font-semibold text-white">
+                            ₹{b.pricing.grandTotal.toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-3 px-3">
+                            <span
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                b.bookingStatus === 'CONFIRMED'
+                                  ? 'bg-emerald-950 text-emerald-400'
+                                  : b.bookingStatus === 'PENDING'
+                                  ? 'bg-amber-950 text-amber-400'
+                                  : 'bg-rose-950 text-rose-400'
+                              }`}
+                            >
+                              {b.bookingStatus}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: BOOKINGS MANAGEMENT */}
+          {activeTab === 'BOOKINGS' && (
+            <div className="space-y-6 animate-in fade-in">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h1 className="text-2xl font-serif font-bold text-white">Booking Management</h1>
+                  <p className="text-xs text-slate-400">Approve, confirm, reschedule, or cancel reservations</p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={exportBookingsToCSV}
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 flex items-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>CSV Export</span>
+                  </button>
+                  <Link
+                    href="/book"
+                    className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase"
+                  >
+                    + Add Booking
+                  </Link>
+                </div>
+              </div>
+
+              {/* Search & Filter Bar */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                <div className="sm:col-span-8 relative">
+                  <input
+                    type="text"
+                    value={bookingSearch}
+                    onChange={(e) => setBookingSearch(e.target.value)}
+                    placeholder="Search by customer name, phone, booking ID..."
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white pl-9 focus:outline-none focus:border-amber-400"
+                  />
+                  <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                </div>
+
+                <div className="sm:col-span-4 flex gap-1">
+                  {['ALL', 'CONFIRMED', 'PENDING', 'CANCELLED'].map((st) => (
+                    <button
+                      key={st}
+                      onClick={() => setStatusFilter(st)}
+                      className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
+                        statusFilter === st
+                          ? 'bg-amber-500 text-slate-950'
+                          : 'bg-slate-950 text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bookings Full Table */}
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase">
+                        <th className="py-3 px-4">Ref #</th>
+                        <th className="py-3 px-4">Customer</th>
+                        <th className="py-3 px-4">Event & Hall</th>
+                        <th className="py-3 px-4">Date & Slot</th>
+                        <th className="py-3 px-4">Total & Paid</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800 text-slate-300">
+                      {filteredBookings.map((b) => (
+                        <tr key={b.id} className="hover:bg-slate-800/30">
+                          <td className="py-3 px-4 font-mono font-bold text-amber-400">
+                            {b.bookingNumber}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-white">{b.customerName}</div>
+                            <div className="text-[10px] text-slate-400">{b.customerPhone}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="font-medium text-slate-200">{b.eventType}</div>
+                            <div className="text-[10px] text-slate-500">{b.hallName}</div>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-slate-200">
+                            <div>{b.eventDate}</div>
+                            <div className="text-[10px] text-amber-400">{b.timeSlot}</div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-white">
+                              ₹{b.pricing.grandTotal.toLocaleString('en-IN')}
+                            </div>
+                            <div className="text-[10px] text-emerald-400">
+                              Paid: ₹{b.pricing.advancePaid.toLocaleString('en-IN')}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="space-y-1">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  b.bookingStatus === 'CONFIRMED'
+                                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
+                                    : b.bookingStatus === 'PENDING'
+                                    ? 'bg-amber-950 text-amber-400 border border-amber-500/30'
+                                    : 'bg-rose-950 text-rose-400 border border-rose-500/30'
+                                }`}
+                              >
+                                {b.bookingStatus}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <div className="flex items-center justify-end gap-1.5">
+                              {b.bookingStatus === 'PENDING' && (
+                                <button
+                                  onClick={() => handleUpdateBookingStatus(b.id, 'CONFIRMED', 'PAID')}
+                                  title="Approve & Confirm"
+                                  className="p-1.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-400"
+                                >
+                                  <CheckCircle2 className="w-4 h-4" />
+                                </button>
+                              )}
+                              {b.bookingStatus === 'CONFIRMED' && (
+                                <button
+                                  onClick={() => handleUpdateBookingStatus(b.id, 'CANCELLED')}
+                                  title="Cancel Booking"
+                                  className="p-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-400"
+                                >
+                                  <XCircle className="w-4 h-4" />
+                                </button>
+                              )}
+                              <button
+                                onClick={() => handleDeleteBooking(b.id)}
+                                title="Delete"
+                                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: SLOT BLOCKER / MAINTENANCE */}
+          {activeTab === 'BLOCKER' && (
+            <div className="space-y-6 max-w-2xl animate-in fade-in">
+              <div>
+                <h1 className="text-2xl font-serif font-bold text-white">Date Slot Blocker & Maintenance Hold</h1>
+                <p className="text-xs text-slate-400">
+                  Block dates for electrical work, deep cleaning, private owner events, or renovation. Prevents public online bookings.
+                </p>
+              </div>
+
+              <form
+                onSubmit={handleBlockMaintenance}
+                className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl"
+              >
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                    Select Hall / Venue Space
+                  </label>
+                  <select
+                    value={blockHallId}
+                    onChange={(e) => setBlockHallId(e.target.value)}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                  >
+                    {halls.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                      Date to Block
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={blockDate}
+                      onChange={(e) => setBlockDate(e.target.value)}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none [color-scheme:dark]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                      Time Slot
+                    </label>
+                    <select
+                      value={blockSlot}
+                      onChange={(e) => setBlockSlot(e.target.value as TimeSlot)}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    >
+                      <option value="FULL_DAY">Full Day (24 hrs hold)</option>
+                      <option value="MORNING">Morning Only (6 AM - 2 PM)</option>
+                      <option value="EVENING">Evening Only (4 PM - 11 PM)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                    Reason for Hold
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={blockReason}
+                    onChange={(e) => setBlockReason(e.target.value)}
+                    placeholder="e.g. Generator AMC inspection & hall sanitation"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={blocking}
+                  className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all"
+                >
+                  {blocking ? 'Applying Hold...' : 'Lock Date Slot as Blocked'}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* TAB 4: ENQUIRIES CRM */}
+          {activeTab === 'ENQUIRIES' && (
+            <div className="space-y-6 animate-in fade-in">
+              <div>
+                <h1 className="text-2xl font-serif font-bold text-white">Customer Enquiries & Lead Pipeline</h1>
+                <p className="text-xs text-slate-400">Incoming inquiries from website visitors for quotation</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {enquiries.map((enq) => (
+                  <div
+                    key={enq.id}
+                    className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4"
+                  >
+                    <div>
+                      <div className="flex justify-between items-start mb-2">
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
+                            enq.status === 'NEW'
+                              ? 'bg-rose-950 text-rose-300'
+                              : enq.status === 'CONTACTED'
+                              ? 'bg-amber-950 text-amber-300'
+                              : 'bg-emerald-950 text-emerald-300'
+                          }`}
+                        >
+                          {enq.status}
+                        </span>
+                        <span className="text-[10px] text-slate-500">
+                          {new Date(enq.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif font-bold text-base text-white">{enq.name}</h3>
+                      <div className="text-xs text-amber-400 font-medium mt-0.5">{enq.phone}</div>
+                      <div className="text-xs text-slate-400">{enq.email}</div>
+
+                      <div className="mt-3 p-3 rounded-xl bg-slate-950 text-xs text-slate-300 italic border border-slate-800">
+                        &ldquo;{enq.message}&rdquo;
+                      </div>
+
+                      <div className="mt-2 text-[11px] text-slate-400 space-y-0.5">
+                        <div>
+                          Event: <strong className="text-white">{enq.eventType}</strong>
+                        </div>
+                        {enq.tentativeDate && <div>Tentative Date: {enq.tentativeDate}</div>}
+                        {enq.guestCount && <div>Guests: {enq.guestCount}</div>}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                      <a
+                        href={`tel:${enq.phone}`}
+                        className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-center text-xs font-semibold text-slate-200"
+                      >
+                        Call
+                      </a>
+                      <a
+                        href={`https://wa.me/${enq.phone.replace(/\D/g, '')}?text=Hello%20${encodeURIComponent(enq.name)},%20regarding%20your%20inquiry%20for%20CVR%20Convention%20Hall`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-center text-xs font-bold text-white"
+                      >
+                        WhatsApp
+                      </a>
+                      <button
+                        onClick={() => handleUpdateEnquiry(enq.id, 'CONVERTED')}
+                        title="Mark Converted"
+                        className="p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: PACKAGES */}
+          {activeTab === 'PACKAGES' && (
+            <div className="space-y-6 animate-in fade-in">
+              <div>
+                <h1 className="text-2xl font-serif font-bold text-white">Event Packages & Inclusions</h1>
+                <p className="text-xs text-slate-400">Configure base pricing and package bundles</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {packages.map((pkg) => (
+                  <div key={pkg.id} className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
+                          {pkg.badge || 'Package'}
+                        </span>
+                        <h3 className="font-serif font-bold text-lg text-white">{pkg.name}</h3>
+                      </div>
+                      <div className="text-xl font-serif font-bold text-amber-400">
+                        ₹{pkg.price.toLocaleString('en-IN')}
+                      </div>
+                    </div>
+
+                    <p className="text-xs text-slate-400">{pkg.description}</p>
+
+                    <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                      <span className="text-[10px] uppercase font-bold text-slate-400">Included Services:</span>
+                      {pkg.includedServices.map((s, idx) => (
+                        <div key={idx} className="text-xs text-slate-300 flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                          <span>{s}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: HALLS */}
+          {activeTab === 'HALLS' && (
+            <div className="space-y-6 animate-in fade-in">
+              <div>
+                <h1 className="text-2xl font-serif font-bold text-white">Convention Halls & Venues</h1>
+                <p className="text-xs text-slate-400">Manage seating capacities, dining areas, and base rental slabs</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {halls.map((h) => (
+                  <div key={h.id} className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+                    <h3 className="font-serif font-bold text-lg text-white">{h.name}</h3>
+                    <p className="text-xs text-slate-400">{h.tagline}</p>
+                    <div className="space-y-1 text-xs text-slate-300">
+                      <div>Area: {h.areaSqFt.toLocaleString('en-IN')} sq.ft ({h.dimensions})</div>
+                      <div>Seating: {h.capacitySeated} | Floating: {h.capacityFloating}</div>
+                      <div>Dining: {h.diningCapacity} Seated</div>
+                      <div className="text-amber-400 font-bold pt-1">
+                        Morning: ₹{h.basePriceMorning.toLocaleString('en-IN')} | Full Day: ₹{h.basePriceFullDay.toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 7: SETTINGS */}
+          {activeTab === 'SETTINGS' && settingsForm && (
+            <form onSubmit={handleSaveSettings} className="space-y-6 max-w-3xl animate-in fade-in">
+              <div>
+                <h1 className="text-2xl font-serif font-bold text-white">Platform & Business Settings</h1>
+                <p className="text-xs text-slate-400">
+                  Update convention hall name, contact numbers, address, and booking tax rates
+                </p>
+              </div>
+
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      Website / Hall Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={settingsForm.name}
+                      onChange={(e) => setSettingsForm({ ...settingsForm, name: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      Tagline
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={settingsForm.tagline}
+                      onChange={(e) => setSettingsForm({ ...settingsForm, tagline: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      Primary Phone
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={settingsForm.phone}
+                      onChange={(e) => setSettingsForm({ ...settingsForm, phone: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      WhatsApp Number
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={settingsForm.whatsapp}
+                      onChange={(e) => setSettingsForm({ ...settingsForm, whatsapp: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                    Complete Address
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={settingsForm.address}
+                    onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      Advance Token Required (%)
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="5"
+                      max="100"
+                      value={settingsForm.advancePercentage}
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, advancePercentage: parseInt(e.target.value, 10) })
+                      }
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                      GST Rate (%)
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min="0"
+                      max="28"
+                      value={settingsForm.gstPercentage}
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, gstPercentage: parseInt(e.target.value, 10) })
+                      }
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {settingsSavedMsg && (
+                  <div className="p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>Business settings updated successfully!</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={savingSettings}
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg transition-all"
+                >
+                  {savingSettings ? 'Saving Settings...' : 'Save Configuration Changes'}
+                </button>
+              </div>
+            </form>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center font-serif">
+          Loading Admin Workspace...
+        </div>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
+  );
+}
