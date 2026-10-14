@@ -34,11 +34,18 @@ export async function POST(request: Request) {
       const filename = `cvr_${cleanBase || 'photo'}_${Date.now()}${ext.toLowerCase()}`;
       const filePath = path.join(uploadsDir, filename);
 
-      fs.writeFileSync(filePath, buffer);
+      let publicUrl = `/uploads/${filename}`;
+      try {
+        fs.writeFileSync(filePath, buffer);
+      } catch (writeErr) {
+        console.warn('Filesystem write not permitted, using Data URL fallback', writeErr);
+        const mimeType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.gif' ? 'image/gif' : 'image/jpeg';
+        publicUrl = `data:${mimeType};base64,${buffer.toString('base64')}`;
+      }
 
       return NextResponse.json({
         success: true,
-        url: `/uploads/${filename}`,
+        url: publicUrl,
         filename,
         size: buffer.length,
       });
@@ -75,11 +82,17 @@ export async function POST(request: Request) {
       const filename = `cvr_${cleanBase}_${Date.now()}${ext}`;
       const filePath = path.join(uploadsDir, filename);
 
-      fs.writeFileSync(filePath, buffer);
+      let publicUrl = `/uploads/${filename}`;
+      try {
+        fs.writeFileSync(filePath, buffer);
+      } catch (writeErr) {
+        console.warn('Filesystem write not permitted, maintaining dataUrl', writeErr);
+        publicUrl = dataUrl;
+      }
 
       return NextResponse.json({
         success: true,
-        url: `/uploads/${filename}`,
+        url: publicUrl,
         filename,
         size: buffer.length,
       });

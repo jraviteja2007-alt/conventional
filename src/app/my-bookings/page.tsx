@@ -36,16 +36,6 @@ export default function MyBookingsPage() {
   const [cancelReason, setCancelReason] = useState('');
   const [cancelSuccess, setCancelSuccess] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
-      .then((data) => setSettings(data))
-      .catch((err) => console.error(err));
-
-    // Auto-search default customer
-    handleSearch('+91 98480 11223');
-  }, []);
-
   const handleSearch = async (searchTerm?: string) => {
     const term = searchTerm || phoneOrEmail;
     if (!term.trim()) return;
@@ -68,6 +58,16 @@ export default function MyBookingsPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetch('/api/settings')
+      .then((res) => res.json())
+      .then((data) => setSettings(data))
+      .catch((err) => console.error(err));
+
+    // Auto-search default customer
+    handleSearch('+91 98480 11223');
+  }, []);
 
   const handleCancelBooking = async () => {
     if (!cancellingBooking) return;

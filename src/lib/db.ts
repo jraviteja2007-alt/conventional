@@ -785,71 +785,103 @@ export const DEFAULT_GALLERY: GalleryItem[] = [
   },
 ];
 
-// Helper to ensure database file exists
+// In-memory cache fallback for serverless hosting environments (Vercel, Netlify, AWS Lambda)
+let inMemoryDb: DatabaseSchema | null = null;
+
+function getDbFilePath(): string {
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NETLIFY) {
+    const tmpDir = path.join('/tmp', 'cvr_data');
+    return path.join(tmpDir, 'database.json');
+  }
+  return DB_FILE;
+}
+
+// Helper to ensure database file exists and is accessible
 function ensureDb(): DatabaseSchema {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (inMemoryDb) {
+    return inMemoryDb;
   }
 
-  if (!fs.existsSync(DB_FILE)) {
-    const initialData: DatabaseSchema = {
-      settings: DEFAULT_SETTINGS,
-      halls: DEFAULT_HALLS,
-      packages: DEFAULT_PACKAGES,
-      services: DEFAULT_SERVICES,
-      facilities: DEFAULT_FACILITIES,
-      bookings: DEFAULT_BOOKINGS,
-      enquiries: DEFAULT_ENQUIRIES,
-      reviews: DEFAULT_REVIEWS,
-      coupons: DEFAULT_COUPONS,
-      users: DEFAULT_USERS,
-      gallery: DEFAULT_GALLERY,
-      auditLogs: [
-        {
-          id: 'log-1',
-          action: 'SYSTEM_INIT',
-          details: 'CVR Convention Hall platform initialized with default hall specs & settings',
-          user: 'System',
-          timestamp: new Date().toISOString(),
-        },
-      ],
-    };
-    fs.writeFileSync(DB_FILE, JSON.stringify(initialData, null, 2), 'utf-8');
-    return initialData;
-  }
+  const targetFile = getDbFilePath();
 
-  try {
-    const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    const parsed = JSON.parse(raw) as DatabaseSchema;
-    if (!parsed.gallery || !Array.isArray(parsed.gallery) || parsed.gallery.length === 0) {
-      parsed.gallery = DEFAULT_GALLERY;
-      saveDb(parsed);
+  // 1. Try reading target file (e.g. /tmp on Vercel or data/database.json locally)
+  if (fs.existsSync(targetFile)) {
+    try {
+      const raw = fs.readFileSync(targetFile, 'utf-8');
+      const parsed = JSON.parse(raw) as DatabaseSchema;
+      if (!parsed.gallery || !Array.isArray(parsed.gallery) || parsed.gallery.length === 0) {
+        parsed.gallery = DEFAULT_GALLERY;
+      }
+      inMemoryDb = parsed;
+      return parsed;
+    } catch (err) {
+      console.warn('Error reading from targetFile, falling back to seed', err);
     }
-    return parsed;
-  } catch (err) {
-    console.error('Error reading db file, re-initializing', err);
-    return {
-      settings: DEFAULT_SETTINGS,
-      halls: DEFAULT_HALLS,
-      packages: DEFAULT_PACKAGES,
-      services: DEFAULT_SERVICES,
-      facilities: DEFAULT_FACILITIES,
-      bookings: DEFAULT_BOOKINGS,
-      enquiries: DEFAULT_ENQUIRIES,
-      reviews: DEFAULT_REVIEWS,
-      coupons: DEFAULT_COUPONS,
-      users: DEFAULT_USERS,
-      gallery: DEFAULT_GALLERY,
-      auditLogs: [],
-    };
   }
+
+  // 2. Read project seed data from data/database.json
+  if (fs.existsSync(DB_FILE)) {
+    try {
+      const raw = fs.readFileSync(DB_FILE, 'utf-8');
+      const parsed = JSON.parse(raw) as DatabaseSchema;
+      if (!parsed.gallery || !Array.isArray(parsed.gallery) || parsed.gallery.length === 0) {
+        parsed.gallery = DEFAULT_GALLERY;
+      }
+      inMemoryDb = parsed;
+      // If deployed on serverless, copy to writable /tmp
+      if (targetFile !== DB_FILE) {
+        try {
+          saveDb(parsed);
+        } catch {}
+      }
+      return parsed;
+    } catch (err) {
+      console.warn('Error reading default database file', err);
+    }
+  }
+
+  // 3. Complete fallback with built-in default data
+  const initialData: DatabaseSchema = {
+    settings: DEFAULT_SETTINGS,
+    halls: DEFAULT_HALLS,
+    packages: DEFAULT_PACKAGES,
+    services: DEFAULT_SERVICES,
+    facilities: DEFAULT_FACILITIES,
+    bookings: DEFAULT_BOOKINGS,
+    enquiries: DEFAULT_ENQUIRIES,
+    reviews: DEFAULT_REVIEWS,
+    coupons: DEFAULT_COUPONS,
+    users: DEFAULT_USERS,
+    gallery: DEFAULT_GALLERY,
+    auditLogs: [
+      {
+        id: 'log-1',
+        action: 'SYSTEM_INIT',
+        details: 'CVR Convention Hall platform initialized with default hall specs & settings',
+        user: 'System',
+        timestamp: new Date().toISOString(),
+      },
+    ],
+  };
+  inMemoryDb = initialData;
+  try {
+    saveDb(initialData);
+  } catch {}
+  return initialData;
 }
 
 function saveDb(data: DatabaseSchema): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  inMemoryDb = data;
+  const targetFile = getDbFilePath();
+  try {
+    const targetDir = path.dirname(targetFile);
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true });
+    }
+    fs.writeFileSync(targetFile, JSON.stringify(data, null, 2), 'utf-8');
+  } catch (err) {
+    console.warn('Filesystem write not permitted, maintaining in-memory database.', err);
   }
-  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
 }
 
 // Data Access Methods
