@@ -32,6 +32,11 @@ import {
   Camera,
   Image as ImageIcon,
   ExternalLink,
+  Upload,
+  HardDrive,
+  FolderUp,
+  Check,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   Booking,
@@ -79,6 +84,17 @@ function AdminDashboardContent() {
   });
   const [photoActionLoading, setPhotoActionLoading] = useState(false);
   const [photoSuccessMsg, setPhotoSuccessMsg] = useState('');
+
+  // Device File Upload & Local Storage States
+  const [photoSourceMode, setPhotoSourceMode] = useState<'upload' | 'local_storage' | 'url'>('upload');
+  const [deviceUploading, setDeviceUploading] = useState(false);
+  const [deviceUploadError, setDeviceUploadError] = useState('');
+  const [deviceUploadedFileName, setDeviceUploadedFileName] = useState('');
+  const [localStoragePhotos, setLocalStoragePhotos] = useState<
+    Array<{ id: string; name: string; url: string; dataUrl?: string; date: string; size?: string }>
+  >([]);
+  const [dragActive, setDragActive] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   // Filters & Search
   const [bookingSearch, setBookingSearch] = useState('');
@@ -138,6 +154,16 @@ function AdminDashboardContent() {
       setIsAuthenticated(true);
       setCurrentUser(JSON.parse(stored));
       loadAdminData();
+    }
+
+    // Load device local storage photo library
+    try {
+      const savedPhotos = localStorage.getItem('cvr_device_gallery_photos');
+      if (savedPhotos) {
+        setLocalStoragePhotos(JSON.parse(savedPhotos));
+      }
+    } catch (e) {
+      console.error('Error reading photos from localStorage', e);
     }
   }, []);
 
@@ -384,7 +410,10 @@ function AdminDashboardContent() {
       imageUrl: photo.imageUrl,
       caption: photo.caption || '',
     });
+    setPhotoSourceMode('upload');
     setPhotoSuccessMsg('');
+    setDeviceUploadError('');
+    setDeviceUploadedFileName('');
     const studio = document.getElementById('gallery-add-replace-studio');
     if (studio) {
       studio.scrollIntoView({ behavior: 'smooth' });
@@ -395,11 +424,118 @@ function AdminDashboardContent() {
     setEditingPhoto(null);
     setPhotoForm({
       title: '',
-      category: selectedGalleryCategory || 'MANDAPAM',
+      category: selectedGalleryCategory && selectedGalleryCategory !== 'ALL' ? selectedGalleryCategory : 'MANDAPAM',
       imageUrl: '',
       caption: '',
     });
     setPhotoSuccessMsg('');
+    setDeviceUploadError('');
+    setDeviceUploadedFileName('');
+  };
+
+  const handleDeviceFileUpload = async (file: File) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setDeviceUploadError('Please choose a valid image file (JPG, PNG, WEBP, GIF).');
+      return;
+    }
+
+    setDeviceUploading(true);
+    setDeviceUploadError('');
+    setDeviceUploadedFileName(file.name);
+
+    // Instant local preview via FileReader
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      const previewDataUrl = event.target?.result as string;
+
+      // Auto-populate title if empty
+      if (!photoForm.title) {
+        const cleanTitle = file.name
+          .replace(/\.[^/.]+$/, '')
+          .replace(/[_-]/g, ' ')
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+        setPhotoForm((prev) => ({ ...prev, title: cleanTitle }));
+      }
+
+      // Immediately display image in preview & form
+      setPhotoForm((prev) => ({ ...prev, imageUrl: previewDataUrl }));
+
+      // Send to /api/upload
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+
+        let finalUrl = previewDataUrl;
+        if (res.ok && data.success && data.url) {
+          finalUrl = data.url;
+          setPhotoForm((prev) => ({ ...prev, imageUrl: data.url }));
+        }
+
+        // Save to browser localStorage library
+        const newLocalItem = {
+          id: 'dev-' + Date.now(),
+          name: file.name,
+          url: finalUrl,
+          dataUrl: previewDataUrl,
+          date: new Date().toLocaleDateString(),
+          size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+        };
+
+        const updatedLocal = [newLocalItem, ...localStoragePhotos.filter((p) => p.name !== file.name)].slice(0, 20);
+        setLocalStoragePhotos(updatedLocal);
+        try {
+          localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(updatedLocal));
+        } catch {
+          // If storage quota exceeded for base64 data, store without dataUrl
+          const leanLocal = updatedLocal.map((item) => ({ ...item, dataUrl: undefined }));
+          localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(leanLocal));
+        }
+
+        setPhotoSuccessMsg('Photo uploaded from device successfully!');
+        setTimeout(() => setPhotoSuccessMsg(''), 3000);
+      } catch {
+        setDeviceUploadError('Server upload failed, using high-resolution local preview.');
+      } finally {
+        setDeviceUploading(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSelectFromLocalStorage = (item: { name: string; url: string; dataUrl?: string }) => {
+    const targetUrl = item.url || item.dataUrl || '';
+    setPhotoForm((prev) => ({
+      ...prev,
+      imageUrl: targetUrl,
+      title: prev.title || item.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
+    }));
+    setDeviceUploadedFileName(item.name);
+    setPhotoSuccessMsg(`Selected "${item.name}" from device local storage`);
+    setTimeout(() => setPhotoSuccessMsg(''), 2500);
+  };
+
+  const handleDeleteFromLocalStorage = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const updated = localStoragePhotos.filter((p) => p.id !== id);
+    setLocalStoragePhotos(updated);
+    try {
+      localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(updated));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleClearLocalStorage = () => {
+    if (!window.confirm('Clear all photos stored in device local storage?')) return;
+    setLocalStoragePhotos([]);
+    localStorage.removeItem('cvr_device_gallery_photos');
   };
 
   const handleSavePhoto = async (e: React.FormEvent) => {
@@ -1418,23 +1554,24 @@ function AdminDashboardContent() {
 
                 <form onSubmit={handleSavePhoto} className="space-y-5">
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Left: Input Fields */}
+                    {/* Left 2 Cols: Form Inputs & Image Source Tabs */}
                     <div className="lg:col-span-2 space-y-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                          Photo Title *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Grand Kalyana Mandapam Stage"
-                          value={photoForm.title}
-                          onChange={(e) => setPhotoForm({ ...photoForm, title: e.target.value })}
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
-                        />
-                      </div>
-
+                      {/* Photo Title & Category */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                            Photo Title *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            placeholder="e.g. Grand Kalyana Mandapam Stage"
+                            value={photoForm.title}
+                            onChange={(e) => setPhotoForm({ ...photoForm, title: e.target.value })}
+                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                          />
+                        </div>
+
                         <div>
                           <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                             Category *
@@ -1451,51 +1588,299 @@ function AdminDashboardContent() {
                             <option value="EXTERIOR">Exterior & Campus</option>
                           </select>
                         </div>
+                      </div>
 
-                        <div>
-                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                            Quick Local Preset Picker
+                      {/* Image Source Mode Selector Tabs */}
+                      <div>
+                        <div className="flex items-center justify-between mb-2">
+                          <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                            Choose Image Source for {editingPhoto ? 'Replacement' : 'Upload'} *
                           </label>
-                          <select
-                            onChange={(e) => {
-                              if (e.target.value) {
-                                setPhotoForm({ ...photoForm, imageUrl: e.target.value });
-                              }
-                            }}
-                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                          <span className="text-[11px] text-amber-400/90 font-medium">
+                            {editingPhoto ? '⚡ Replaces existing image' : '✨ Adds new image to website'}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+                          <button
+                            type="button"
+                            onClick={() => setPhotoSourceMode('upload')}
+                            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                              photoSourceMode === 'upload'
+                                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md'
+                                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                            }`}
                           >
-                            <option value="">-- Choose local image --</option>
-                            <option value="/images/hero_mandapam.jpg">Grand Mandapam Stage</option>
-                            <option value="/images/grand_auditorium.jpg">Pillarless Auditorium</option>
-                            <option value="/images/mandapam_kalasam.jpg">Vedic Kalasam Mandapam</option>
-                            <option value="/images/reception_stage.jpg">Floral Reception Stage</option>
-                            <option value="/images/sangeet_stage.jpg">Sangeet Light Stage</option>
-                            <option value="/images/mini_hall.jpg">Sannidhi Mini Banquet</option>
-                            <option value="/images/dining_hall.jpg">Annapoorna Dining Hall</option>
-                            <option value="/images/dining_buffet.jpg">Dining Buffet Counter</option>
-                            <option value="/images/bridal_suite.jpg">Luxury Bridal Suite</option>
-                            <option value="/images/groom_suite.jpg">VIP Groom Suite</option>
-                            <option value="/images/exterior_facade.jpg">Illuminated Facade</option>
-                            <option value="/images/entrance_lobby.jpg">Chandelier Lobby</option>
-                            <option value="/images/grand_entrance.jpg">Highway Entrance Arch</option>
-                          </select>
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Upload from Device</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setPhotoSourceMode('local_storage')}
+                            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all relative ${
+                              photoSourceMode === 'local_storage'
+                                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md'
+                                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                            }`}
+                          >
+                            <HardDrive className="w-3.5 h-3.5" />
+                            <span>Local Storage</span>
+                            {localStoragePhotos.length > 0 && (
+                              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-900 text-amber-300 border border-amber-400/30 text-[10px]">
+                                {localStoragePhotos.length}
+                              </span>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setPhotoSourceMode('url')}
+                            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                              photoSourceMode === 'url'
+                                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md'
+                                : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                            }`}
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>URL & Presets</span>
+                          </button>
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                          Image URL / Path *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. /images/hero_mandapam.jpg or https://images.unsplash.com/..."
-                          value={photoForm.imageUrl}
-                          onChange={(e) => setPhotoForm({ ...photoForm, imageUrl: e.target.value })}
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none font-mono text-xs"
-                        />
-                      </div>
+                      {/* MODE 1: UPLOAD FROM DEVICE */}
+                      {photoSourceMode === 'upload' && (
+                        <div className="space-y-3">
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            className="hidden"
+                            onChange={(e) => {
+                              if (e.target.files?.[0]) {
+                                handleDeviceFileUpload(e.target.files[0]);
+                              }
+                            }}
+                          />
 
+                          <div
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              setDragActive(true);
+                            }}
+                            onDragLeave={() => setDragActive(false)}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setDragActive(false);
+                              if (e.dataTransfer.files?.[0]) {
+                                handleDeviceFileUpload(e.dataTransfer.files[0]);
+                              }
+                            }}
+                            onClick={() => fileInputRef.current?.click()}
+                            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+                              dragActive
+                                ? 'border-amber-400 bg-amber-500/15 scale-[1.01]'
+                                : 'border-slate-700 hover:border-amber-400/70 bg-slate-950/70 hover:bg-slate-950'
+                            }`}
+                          >
+                            <div className="flex flex-col items-center justify-center space-y-2">
+                              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center shadow-lg">
+                                <FolderUp className="w-6 h-6 animate-pulse" />
+                              </div>
+                              <div>
+                                <p className="text-sm font-semibold text-white">
+                                  {deviceUploading
+                                    ? 'Uploading & Processing Image from Device...'
+                                    : 'Click to Upload from Device or Drag & Drop'}
+                                </p>
+                                <p className="text-xs text-slate-400 mt-0.5">
+                                  Select JPG, PNG, WEBP, or GIF from your phone or PC. Automatically saved to Local Storage.
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                disabled={deviceUploading}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  fileInputRef.current?.click();
+                                }}
+                                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs shadow-md hover:from-amber-400 hover:to-amber-500 active:scale-95 transition-all"
+                              >
+                                <Upload className="w-4 h-4" />
+                                <span>Browse Device Files</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {deviceUploadedFileName && (
+                            <div className="p-3 rounded-xl bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 text-xs flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                                <span>
+                                  Active Device File: <strong>{deviceUploadedFileName}</strong>
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => fileInputRef.current?.click()}
+                                className="text-[11px] underline text-emerald-200 hover:text-white"
+                              >
+                                Choose Another File
+                              </button>
+                            </div>
+                          )}
+
+                          {deviceUploadError && (
+                            <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-300 text-xs flex items-center gap-2">
+                              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                              <span>{deviceUploadError}</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* MODE 2: PICK FROM DEVICE LOCAL STORAGE */}
+                      {photoSourceMode === 'local_storage' && (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-slate-400">
+                              Device Local Storage Library ({localStoragePhotos.length} photos saved)
+                            </span>
+                            {localStoragePhotos.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={handleClearLocalStorage}
+                                className="text-rose-400 hover:text-rose-300 underline text-[11px]"
+                              >
+                                Clear Local Storage
+                              </button>
+                            )}
+                          </div>
+
+                          {localStoragePhotos.length === 0 ? (
+                            <div className="p-6 rounded-2xl bg-slate-950/60 border border-slate-800 text-center space-y-2">
+                              <HardDrive className="w-8 h-8 text-slate-600 mx-auto" />
+                              <p className="text-xs text-slate-300 font-semibold">
+                                No photos stored in device local storage yet
+                              </p>
+                              <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                                When you upload photos from this device, they are automatically stored in your local storage library for fast 1-click adding and replacing!
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPhotoSourceMode('upload');
+                                  fileInputRef.current?.click();
+                                }}
+                                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300 text-xs font-semibold transition-all"
+                              >
+                                <Upload className="w-3.5 h-3.5" />
+                                <span>Upload First Photo from Device →</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
+                              {localStoragePhotos.map((item) => {
+                                const isSelected = photoForm.imageUrl === (item.url || item.dataUrl);
+                                return (
+                                  <div
+                                    key={item.id}
+                                    onClick={() => handleSelectFromLocalStorage(item)}
+                                    className={`group relative rounded-xl border p-2 bg-slate-950 transition-all cursor-pointer ${
+                                      isSelected
+                                        ? 'border-amber-400 ring-2 ring-amber-400/40 bg-amber-500/10'
+                                        : 'border-slate-800 hover:border-amber-400/60 hover:bg-slate-900'
+                                    }`}
+                                  >
+                                    <div className="relative aspect-[16/10] rounded-lg overflow-hidden bg-black mb-1.5">
+                                      <img
+                                        src={item.url || item.dataUrl}
+                                        alt={item.name}
+                                        className="w-full h-full object-cover"
+                                      />
+                                      {isSelected && (
+                                        <div className="absolute inset-0 bg-amber-950/70 flex items-center justify-center">
+                                          <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px] shadow">
+                                            ✓ Selected
+                                          </span>
+                                        </div>
+                                      )}
+                                    </div>
+                                    <p className="text-[11px] font-semibold text-white truncate" title={item.name}>
+                                      {item.name}
+                                    </p>
+                                    <div className="flex items-center justify-between text-[9px] text-slate-400 mt-0.5">
+                                      <span>{item.date}</span>
+                                      <span>{item.size || ''}</span>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={(e) => handleDeleteFromLocalStorage(item.id, e)}
+                                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-slate-950/80 text-slate-400 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                                      title="Remove from device storage"
+                                    >
+                                      <Trash2 className="w-3 h-3" />
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* MODE 3: IMAGE URL & PRESET PICKERS */}
+                      {photoSourceMode === 'url' && (
+                        <div className="space-y-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                              Image URL / Public Path *
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g. /images/hero_mandapam.jpg or https://images.unsplash.com/..."
+                              value={photoForm.imageUrl}
+                              onChange={(e) => {
+                                setPhotoForm({ ...photoForm, imageUrl: e.target.value });
+                                setDeviceUploadedFileName('');
+                              }}
+                              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none font-mono text-xs"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                              Or Pick From 13 Venue Stock Photos
+                            </label>
+                            <select
+                              onChange={(e) => {
+                                if (e.target.value) {
+                                  setPhotoForm({ ...photoForm, imageUrl: e.target.value });
+                                  setDeviceUploadedFileName('');
+                                }
+                              }}
+                              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                            >
+                              <option value="">-- Choose local image preset --</option>
+                              <option value="/images/hero_mandapam.jpg">Grand Mandapam Stage</option>
+                              <option value="/images/grand_auditorium.jpg">Pillarless Auditorium</option>
+                              <option value="/images/mandapam_kalasam.jpg">Vedic Kalasam Mandapam</option>
+                              <option value="/images/reception_stage.jpg">Floral Reception Stage</option>
+                              <option value="/images/sangeet_stage.jpg">Sangeet Light Stage</option>
+                              <option value="/images/mini_hall.jpg">Sannidhi Mini Banquet</option>
+                              <option value="/images/dining_hall.jpg">Annapoorna Dining Hall</option>
+                              <option value="/images/dining_buffet.jpg">Dining Buffet Counter</option>
+                              <option value="/images/bridal_suite.jpg">Luxury Bridal Suite</option>
+                              <option value="/images/groom_suite.jpg">VIP Groom Suite</option>
+                              <option value="/images/exterior_facade.jpg">Illuminated Facade</option>
+                              <option value="/images/entrance_lobby.jpg">Chandelier Lobby</option>
+                              <option value="/images/grand_entrance.jpg">Highway Entrance Arch</option>
+                            </select>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Caption Input */}
                       <div>
                         <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                           Caption / Details
@@ -1510,36 +1895,103 @@ function AdminDashboardContent() {
                       </div>
                     </div>
 
-                    {/* Right: Live Preview Box */}
-                    <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
-                      <div>
-                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
-                          Live Image Preview:
-                        </span>
-                        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-slate-800 bg-black flex items-center justify-center">
-                          {photoForm.imageUrl ? (
-                            <img
-                              src={photoForm.imageUrl}
-                              alt="Live Preview"
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
-                              }}
-                            />
-                          ) : (
-                            <div className="text-center p-4 space-y-1">
-                              <Camera className="w-8 h-8 text-slate-600 mx-auto" />
-                              <p className="text-xs text-slate-500">Enter image URL to view preview</p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
+                    {/* Right 1 Col: Live Preview / Before-After Comparison Box */}
+                    <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+                      {editingPhoto ? (
+                        /* REPLACE MODE: Side-by-Side Comparison */
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                            <span className="text-xs font-semibold text-amber-300 uppercase tracking-wider">
+                              Before & After Comparison
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+                              Replace Mode
+                            </span>
+                          </div>
 
-                      {editingPhoto && (
-                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200">
-                          <span className="font-bold">Original:</span> {editingPhoto.title}
-                          <br />
-                          <span className="text-slate-400 truncate block">Path: {editingPhoto.imageUrl}</span>
+                          <div className="grid grid-cols-2 gap-3">
+                            {/* Current / Before */}
+                            <div className="space-y-1">
+                              <span className="text-[10px] uppercase font-bold text-slate-400 block">
+                                1. Current Live
+                              </span>
+                              <div className="aspect-[16/10] rounded-xl overflow-hidden border border-slate-700 bg-black">
+                                <img
+                                  src={editingPhoto.imageUrl}
+                                  alt="Current Live Photo"
+                                  className="w-full h-full object-cover opacity-80"
+                                />
+                              </div>
+                              <p className="text-[10px] text-slate-400 truncate" title={editingPhoto.title}>
+                                {editingPhoto.title}
+                              </p>
+                            </div>
+
+                            {/* Replacement / After */}
+                            <div className="space-y-1">
+                              <span className="text-[10px] uppercase font-bold text-amber-300 block">
+                                2. New Image
+                              </span>
+                              <div
+                                className={`aspect-[16/10] rounded-xl overflow-hidden border bg-black flex items-center justify-center ${
+                                  photoForm.imageUrl && photoForm.imageUrl !== editingPhoto.imageUrl
+                                    ? 'border-emerald-400 ring-2 ring-emerald-400/40'
+                                    : 'border-slate-800'
+                                }`}
+                              >
+                                {photoForm.imageUrl ? (
+                                  <img
+                                    src={photoForm.imageUrl}
+                                    alt="New Replacement"
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      (e.target as HTMLImageElement).src = editingPhoto.imageUrl;
+                                    }}
+                                  />
+                                ) : (
+                                  <div className="text-center p-2 text-slate-600">
+                                    <Camera className="w-5 h-5 mx-auto" />
+                                  </div>
+                                )}
+                              </div>
+                              <p className="text-[10px] font-semibold truncate text-emerald-400">
+                                {photoForm.imageUrl && photoForm.imageUrl !== editingPhoto.imageUrl
+                                  ? '✓ New Photo Loaded'
+                                  : 'Select new above'}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        /* ADD MODE: Live Preview */
+                        <div className="space-y-2">
+                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+                            Live Image Preview:
+                          </span>
+                          <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-slate-800 bg-black flex items-center justify-center">
+                            {photoForm.imageUrl ? (
+                              <img
+                                src={photoForm.imageUrl}
+                                alt="Live Preview"
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
+                                }}
+                              />
+                            ) : (
+                              <div className="text-center p-4 space-y-1">
+                                <Camera className="w-8 h-8 text-slate-600 mx-auto" />
+                                <p className="text-xs text-slate-500">
+                                  Upload from device or pick from local storage
+                                </p>
+                              </div>
+                            )}
+                          </div>
+                          {photoForm.title && (
+                            <p className="text-xs text-white font-medium truncate mt-1">
+                              {photoForm.title}
+                            </p>
+                          )}
                         </div>
                       )}
 
@@ -1552,12 +2004,12 @@ function AdminDashboardContent() {
 
                       <button
                         type="submit"
-                        disabled={photoActionLoading}
-                        className={`w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg transition-all ${
+                        disabled={photoActionLoading || !photoForm.imageUrl}
+                        className={`w-full py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg transition-all ${
                           editingPhoto
                             ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25'
                             : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 shadow-emerald-500/25'
-                        }`}
+                        } disabled:opacity-50 disabled:cursor-not-allowed`}
                       >
                         {photoActionLoading
                           ? 'Saving to Database...'

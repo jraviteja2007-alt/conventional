@@ -12,6 +12,7 @@ import {
   User,
   MapPin,
   Clock,
+  Bot,
 } from 'lucide-react';
 import { SiteSettings } from '@/types';
 
@@ -162,6 +163,21 @@ export default function Navbar({ settings }: NavbarProps) {
 
             {/* Right Action Bar */}
             <div className="hidden md:flex items-center space-x-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined') {
+                    window.dispatchEvent(new CustomEvent('open-cvr-ai-chat'));
+                  }
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-amber-500/30 hover:border-amber-400 text-amber-300 hover:text-white bg-amber-500/10 hover:bg-amber-500/20 text-xs font-semibold tracking-wide transition-all shadow-sm group"
+                title="Chat with 24/7 AI Event Concierge"
+              >
+                <Bot className="w-3.5 h-3.5 text-amber-400 group-hover:rotate-12 transition-transform" />
+                <span className="hidden xl:inline">AI Concierge</span>
+                <span className="xl:hidden">AI Chat</span>
+              </button>
+
               <Link
                 href="/my-bookings"
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-700/80 hover:border-amber-400/60 text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-900 text-xs font-semibold tracking-wide transition-all shadow-sm"
@@ -279,6 +295,20 @@ export default function Navbar({ settings }: NavbarProps) {
                     <span>WhatsApp</span>
                   </a>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    if (typeof window !== 'undefined') {
+                      window.dispatchEvent(new CustomEvent('open-cvr-ai-chat'));
+                    }
+                  }}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full bg-gradient-to-r from-amber-500/20 via-amber-400/20 to-amber-600/20 border border-amber-500/40 text-amber-300 font-bold text-xs shadow-sm hover:border-amber-400"
+                >
+                  <Bot className="w-4 h-4 text-amber-400" />
+                  <span>Chat with 24/7 AI Event Concierge</span>
+                </button>
 
                 <Link
                   href="/my-bookings"

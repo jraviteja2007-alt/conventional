@@ -53,6 +53,12 @@ export default function AiAssistantWidget() {
     }
   }, [messages, isOpen]);
 
+  useEffect(() => {
+    const handleOpenChat = () => setIsOpen(true);
+    window.addEventListener('open-cvr-ai-chat', handleOpenChat);
+    return () => window.removeEventListener('open-cvr-ai-chat', handleOpenChat);
+  }, []);
+
   const handleSendMessage = async (textToSend?: string) => {
     const query = textToSend || input;
     if (!query.trim() || loading) return;
@@ -120,18 +126,26 @@ export default function AiAssistantWidget() {
 
   return (
     <>
-      {/* Floating Trigger Button */}
+      {/* Floating Trigger Button: Iconic AI Chat Bot Button */}
       <div className="fixed bottom-6 right-6 z-40">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-2xl shadow-amber-500/40 hover:scale-105 active:scale-95 transition-all"
+            className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-600 text-slate-950 font-bold shadow-2xl shadow-amber-500/50 hover:scale-110 active:scale-95 transition-all duration-300 ring-2 ring-amber-300/80 border border-white/20"
             aria-label="Open AI Booking Assistant"
+            title="Chat with CVR AI Concierge"
           >
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping absolute -top-1 -right-1" />
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute -top-1 -right-1" />
-            <Bot className="w-5 h-5 text-slate-950" />
-            <span className="hidden sm:inline">Ask CVR AI Concierge</span>
+            {/* Live Indicator Pulse */}
+            <div className="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping absolute -top-0.5 -right-0.5" />
+            <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-slate-950 absolute -top-0.5 -right-0.5 shadow-sm" />
+
+            <Bot className="w-7 h-7 sm:w-8 sm:h-8 text-slate-950 group-hover:rotate-12 transition-transform duration-300" />
+
+            {/* Hover Tooltip / Floating Label */}
+            <div className="absolute right-full mr-3.5 px-3 py-1.5 rounded-xl bg-slate-950/95 border border-amber-500/40 text-amber-300 text-xs font-semibold whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>AI Concierge</span>
+            </div>
           </button>
         )}
       </div>
