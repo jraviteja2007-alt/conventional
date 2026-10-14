@@ -144,6 +144,15 @@ export interface Facility {
   badge?: string;
 }
 
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: 'ALL' | 'MANDAPAM' | 'STAGE' | 'DINING' | 'SUITES' | 'EXTERIOR' | string;
+  imageUrl: string;
+  caption: string;
+  createdAt?: string;
+}
+
 export interface Coupon {
   code: string;
   discountType: 'PERCENT' | 'FIXED';

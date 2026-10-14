@@ -10,11 +10,8 @@ import {
   Menu,
   X,
   User,
-  Shield,
   MapPin,
   Clock,
-  ChevronDown,
-  Navigation,
 } from 'lucide-react';
 import { SiteSettings } from '@/types';
 
@@ -41,7 +38,7 @@ export default function Navbar({ settings }: NavbarProps) {
   return (
     <header className="sticky top-0 z-50 w-full transition-all duration-300">
       {/* Top Announcement Bar */}
-      <div className="bg-gradient-to-r from-[#42040e] via-[#63091c] to-[#36030b] text-amber-100 text-xs py-1.5 px-4 sm:px-6 border-b border-amber-500/20 backdrop-blur-md">
+      <div className="bg-gradient-to-r from-[#3e040d] via-[#5c0819] to-[#30020a] text-amber-100 text-xs py-1.5 px-4 sm:px-6 border-b border-amber-500/20 backdrop-blur-md">
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
           {/* Location & Season Notice */}
           <div className="flex items-center space-x-3 text-[11px] sm:text-xs">
@@ -56,7 +53,7 @@ export default function Navbar({ settings }: NavbarProps) {
             </span>
           </div>
 
-          {/* Quick Contact & Admin Shortcut */}
+          {/* Quick Contact (Admin shortcut hidden from public website) */}
           <div className="flex items-center space-x-3 ml-auto text-[11px] sm:text-xs">
             <a
               href={`tel:${phone}`}
@@ -73,244 +70,238 @@ export default function Navbar({ settings }: NavbarProps) {
               className="flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors"
             >
               <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="hidden sm:inline">WhatsApp</span>
+              <span>WhatsApp</span>
             </a>
-            <span className="text-amber-500/30">•</span>
-            <Link
-              href="/admin"
-              className="flex items-center gap-1 text-amber-300 hover:text-amber-200 bg-black/30 hover:bg-black/50 px-2.5 py-0.5 rounded-full border border-amber-500/30 transition-all font-medium text-[10px]"
-            >
-              <Shield className="w-3 h-3 text-amber-400" />
-              <span>Admin</span>
-            </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Elevated Navigation Bar */}
-      <nav
-        className={`w-full transition-all duration-300 ${
-          scrolled
-            ? 'bg-slate-950/95 backdrop-blur-xl shadow-2xl shadow-black/80 border-b border-amber-500/25 py-2.5'
-            : 'bg-slate-950/85 backdrop-blur-lg border-b border-white/10 py-3.5'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Brand Logo & Royal Monogram */}
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/25 border-2 border-amber-200/60 group-hover:scale-105 group-hover:rotate-1 transition-all">
-              <span className="font-serif font-black text-xl text-slate-950 tracking-wider">
-                CVR
-              </span>
-              <div className="absolute -bottom-1 w-6 h-1 rounded-full bg-amber-200/80 blur-[1px]" />
-            </div>
+      {/* Main Curved Elevated Navigation Bar */}
+      <div className="w-full px-3 sm:px-6 lg:px-8 pt-2 pb-1 pointer-events-none">
+        <nav
+          className={`max-w-7xl mx-auto pointer-events-auto transition-all duration-300 rounded-2xl md:rounded-full border shadow-2xl ${
+            scrolled
+              ? 'bg-slate-950/95 backdrop-blur-xl border-amber-500/40 shadow-amber-500/10 shadow-2xl py-2 px-4 sm:px-6 ring-1 ring-amber-400/20'
+              : 'bg-slate-950/85 backdrop-blur-lg border-amber-500/25 shadow-black/80 py-2.5 px-4 sm:px-7 ring-1 ring-white/10'
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            {/* Brand Logo & Royal Monogram */}
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group">
+              <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/25 border-2 border-amber-200/60 group-hover:scale-105 group-hover:rotate-3 transition-all shrink-0">
+                <span className="font-serif font-black text-lg sm:text-xl text-slate-950 tracking-wider">
+                  CVR
+                </span>
+                <div className="absolute -bottom-0.5 w-5 h-1 rounded-full bg-amber-200/80 blur-[1px]" />
+              </div>
 
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="text-lg sm:text-xl font-serif font-bold text-white tracking-wide group-hover:text-amber-300 transition-colors">
-                  {hallName}
+              <div className="flex flex-col">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base sm:text-lg font-serif font-bold text-white tracking-wide group-hover:text-amber-300 transition-colors">
+                    {hallName}
+                  </span>
+                </div>
+                <span className="text-[9px] sm:text-[10px] font-sans tracking-[0.2em] uppercase text-amber-400 font-semibold -mt-0.5">
+                  Royal Convention & Banquet
                 </span>
               </div>
-              <span className="text-[10px] font-sans tracking-[0.2em] uppercase text-amber-400 font-semibold -mt-0.5">
-                Royal Convention & Banquet
-              </span>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center space-x-1 text-xs font-semibold text-slate-300">
-            <Link
-              href="/"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all"
-            >
-              Home
-            </Link>
-            <Link
-              href="/#about"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all"
-            >
-              About
-            </Link>
-            <Link
-              href="/#halls"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all"
-            >
-              Halls & Spaces
-            </Link>
-            <Link
-              href="/#availability"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all flex items-center gap-1"
-            >
-              <span>Availability</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            </Link>
-            <Link
-              href="/#packages"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all"
-            >
-              Packages
-            </Link>
-            <Link
-              href="/#facilities"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all"
-            >
-              Facilities
-            </Link>
-            <Link
-              href="/#gallery"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all"
-            >
-              Gallery
-            </Link>
-            <Link
-              href="/#contact"
-              className="px-3.5 py-2 rounded-xl hover:text-amber-300 hover:bg-white/5 transition-all"
-            >
-              Contact & Map
-            </Link>
-          </div>
-
-          {/* Right Action Bar */}
-          <div className="hidden md:flex items-center space-x-3">
-            <Link
-              href="/my-bookings"
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-700/80 hover:border-amber-400/60 text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-900 text-xs font-semibold tracking-wide transition-all shadow-sm"
-            >
-              <User className="w-3.5 h-3.5 text-amber-400" />
-              <span>My Bookings</span>
             </Link>
 
-            <Link
-              href="/book"
-              className="relative group overflow-hidden flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs tracking-wider uppercase shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-[1.03] active:scale-[0.98] transition-all"
-            >
-              <Calendar className="w-4 h-4 text-slate-950" />
-              <span>Book Hall</span>
-              <Sparkles className="w-3.5 h-3.5 text-slate-950 animate-pulse" />
-            </Link>
-          </div>
-
-          {/* Mobile Menu Action */}
-          <div className="lg:hidden flex items-center space-x-2">
-            <Link
-              href="/book"
-              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow"
-            >
-              Book
-            </Link>
-            <button
-              onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none"
-              aria-label="Toggle navigation menu"
-            >
-              {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Dropdown Drawer */}
-        {isOpen && (
-          <div className="lg:hidden bg-slate-950/98 backdrop-blur-2xl border-b border-amber-500/25 px-5 pt-4 pb-6 space-y-4 mt-2 animate-in slide-in-from-top duration-200 shadow-2xl">
-            <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-200">
+            {/* Desktop Navigation Links (Pill Style) */}
+            <div className="hidden lg:flex items-center space-x-1 text-xs font-semibold text-slate-300 bg-slate-900/60 px-2 py-1 rounded-full border border-white/5">
               <Link
                 href="/"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all"
               >
                 Home
               </Link>
               <Link
                 href="/#about"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all"
               >
-                About Venue
+                About
               </Link>
               <Link
                 href="/#halls"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all"
               >
                 Halls & Spaces
               </Link>
               <Link
                 href="/#availability"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all flex items-center gap-1"
               >
-                Live Calendar
+                <span>Availability</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               </Link>
               <Link
                 href="/#packages"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all"
               >
                 Packages
               </Link>
               <Link
                 href="/#facilities"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all"
               >
                 Facilities
               </Link>
               <Link
                 href="/#gallery"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all"
               >
-                Photo Gallery
+                Gallery
               </Link>
               <Link
                 href="/#contact"
-                onClick={() => setIsOpen(false)}
-                className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300"
+                className="px-3 py-1.5 rounded-full hover:text-amber-300 hover:bg-white/10 transition-all"
               >
-                Contact & Directions
+                Contact & Map
               </Link>
             </div>
 
-            <div className="pt-3 border-t border-slate-800/80 flex flex-col gap-2.5">
-              <div className="grid grid-cols-2 gap-2">
-                <a
-                  href={`tel:${phone}`}
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-semibold text-xs"
-                >
-                  <Phone className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Call Venue</span>
-                </a>
-                <a
-                  href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=Hello%20CVR%20Convention%20Hall`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600/90 text-white font-semibold text-xs"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
-
+            {/* Right Action Bar */}
+            <div className="hidden md:flex items-center space-x-2.5">
               <Link
                 href="/my-bookings"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-semibold text-xs"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-700/80 hover:border-amber-400/60 text-slate-300 hover:text-white bg-slate-900/80 hover:bg-slate-900 text-xs font-semibold tracking-wide transition-all shadow-sm"
               >
                 <User className="w-3.5 h-3.5 text-amber-400" />
-                <span>My Bookings & Invoices</span>
+                <span>My Bookings</span>
               </Link>
 
               <Link
                 href="/book"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg"
+                className="relative group overflow-hidden flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs tracking-wider uppercase shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 hover:scale-[1.03] active:scale-[0.98] transition-all"
               >
-                <Calendar className="w-4 h-4" />
-                <span>Book CVR Convention Hall</span>
+                <Calendar className="w-4 h-4 text-slate-950" />
+                <span>Book Hall</span>
+                <Sparkles className="w-3.5 h-3.5 text-slate-950 animate-pulse" />
               </Link>
             </div>
+
+            {/* Mobile Menu Action */}
+            <div className="lg:hidden flex items-center space-x-2">
+              <Link
+                href="/book"
+                className="px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow"
+              >
+                Book
+              </Link>
+              <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 focus:outline-none"
+                aria-label="Toggle navigation menu"
+              >
+                {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
-        )}
-      </nav>
+
+          {/* Mobile Dropdown Drawer (Curved) */}
+          {isOpen && (
+            <div className="lg:hidden bg-slate-950/98 backdrop-blur-2xl border border-amber-500/25 rounded-2xl p-4 space-y-4 mt-3 animate-in slide-in-from-top duration-200 shadow-2xl">
+              <div className="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-200">
+                <Link
+                  href="/"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  Home
+                </Link>
+                <Link
+                  href="/#about"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  About Venue
+                </Link>
+                <Link
+                  href="/#halls"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  Halls & Spaces
+                </Link>
+                <Link
+                  href="/#availability"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  Live Calendar
+                </Link>
+                <Link
+                  href="/#packages"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  Packages
+                </Link>
+                <Link
+                  href="/#facilities"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  Facilities
+                </Link>
+                <Link
+                  href="/#gallery"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  Photo Gallery
+                </Link>
+                <Link
+                  href="/#contact"
+                  onClick={() => setIsOpen(false)}
+                  className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-amber-400/40 hover:text-amber-300 text-center"
+                >
+                  Contact & Map
+                </Link>
+              </div>
+
+              <div className="pt-3 border-t border-slate-800/80 flex flex-col gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={`tel:${phone}`}
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-slate-900 border border-slate-800 text-slate-200 font-semibold text-xs"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Call Venue</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=Hello%20CVR%20Convention%20Hall`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-full bg-emerald-600/90 text-white font-semibold text-xs"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+
+                <Link
+                  href="/my-bookings"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full bg-slate-900 border border-slate-800 text-slate-200 font-semibold text-xs"
+                >
+                  <User className="w-3.5 h-3.5 text-amber-400" />
+                  <span>My Bookings & Invoices</span>
+                </Link>
+
+                <Link
+                  href="/book"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>Book CVR Convention Hall</span>
+                </Link>
+              </div>
+            </div>
+          )}
+        </nav>
+      </div>
     </header>
   );
 }

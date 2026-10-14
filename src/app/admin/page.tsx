@@ -29,6 +29,9 @@ import {
   TrendingUp,
   FileSpreadsheet,
   Lock,
+  Camera,
+  Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react';
 import {
   Booking,
@@ -38,6 +41,7 @@ import {
   SiteSettings,
   TimeSlot,
   User,
+  GalleryItem,
 } from '@/types';
 import { AuditLog } from '@/lib/db';
 
@@ -52,7 +56,7 @@ function AdminDashboardContent() {
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<
-    'OVERVIEW' | 'BOOKINGS' | 'BLOCKER' | 'ENQUIRIES' | 'PACKAGES' | 'HALLS' | 'SETTINGS' | 'LOGS'
+    'OVERVIEW' | 'BOOKINGS' | 'BLOCKER' | 'ENQUIRIES' | 'PACKAGES' | 'HALLS' | 'GALLERY' | 'SETTINGS' | 'LOGS'
   >('OVERVIEW');
 
   // Master Data State
@@ -62,6 +66,20 @@ function AdminDashboardContent() {
   const [halls, setHalls] = useState<Hall[]>([]);
   const [packages, setPackages] = useState<Package[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  // Gallery Management State
+  const [galleryList, setGalleryList] = useState<GalleryItem[]>([]);
+  const [galleryFilter, setGalleryFilter] = useState('ALL');
+  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [editingPhoto, setEditingPhoto] = useState<GalleryItem | null>(null);
+  const [photoForm, setPhotoForm] = useState({
+    title: '',
+    category: 'MANDAPAM',
+    imageUrl: '',
+    caption: '',
+  });
+  const [photoActionLoading, setPhotoActionLoading] = useState(false);
+  const [photoSuccessMsg, setPhotoSuccessMsg] = useState('');
 
   // Filters & Search
   const [bookingSearch, setBookingSearch] = useState('');
@@ -83,12 +101,13 @@ function AdminDashboardContent() {
   const loadAdminData = async () => {
     setLoading(true);
     try {
-      const [bookRes, enqRes, hallRes, pkgRes, setRes] = await Promise.all([
+      const [bookRes, enqRes, hallRes, pkgRes, setRes, galRes] = await Promise.all([
         fetch('/api/bookings'),
         fetch('/api/enquiries'),
         fetch('/api/halls'),
         fetch('/api/packages'),
         fetch('/api/settings'),
+        fetch('/api/gallery'),
       ]);
 
       if (bookRes.ok) setBookings(await bookRes.json());
@@ -99,6 +118,12 @@ function AdminDashboardContent() {
         const s = await setRes.json();
         setSettings(s);
         setSettingsForm(s);
+      }
+      if (galRes.ok) {
+        const gData = await galRes.json();
+        if (gData.success && Array.isArray(gData.gallery)) {
+          setGalleryList(gData.gallery);
+        }
       }
     } catch (err) {
       console.error('Failed to load admin data', err);
@@ -350,6 +375,124 @@ function AdminDashboardContent() {
     return true;
   });
 
+  // Filtered Photos
+  const filteredPhotos = galleryList.filter((p) => {
+    if (galleryFilter === 'ALL') return true;
+    return p.category.toUpperCase() === galleryFilter.toUpperCase();
+  });
+
+  // Gallery Action Handlers
+  const openAddPhotoModal = () => {
+    setEditingPhoto(null);
+    setPhotoForm({
+      title: '',
+      category: 'MANDAPAM',
+      imageUrl: '',
+      caption: '',
+    });
+    setPhotoSuccessMsg('');
+    setGalleryModalOpen(true);
+  };
+
+  const openEditPhotoModal = (photo: GalleryItem) => {
+    setEditingPhoto(photo);
+    setPhotoForm({
+      title: photo.title,
+      category: photo.category,
+      imageUrl: photo.imageUrl,
+      caption: photo.caption || '',
+    });
+    setPhotoSuccessMsg('');
+    setGalleryModalOpen(true);
+  };
+
+  const handleSavePhoto = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPhotoActionLoading(true);
+    setPhotoSuccessMsg('');
+
+    try {
+      if (editingPhoto) {
+        const res = await fetch(`/api/gallery/${editingPhoto.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(photoForm),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setPhotoSuccessMsg('Photo replaced and updated successfully!');
+          setTimeout(() => {
+            setGalleryModalOpen(false);
+            loadAdminData();
+          }, 800);
+        } else {
+          alert(data.error || 'Failed to update photo');
+        }
+      } else {
+        const res = await fetch('/api/gallery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(photoForm),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setPhotoSuccessMsg('Photo added to gallery successfully!');
+          setTimeout(() => {
+            setGalleryModalOpen(false);
+            loadAdminData();
+          }, 800);
+        } else {
+          alert(data.error || 'Failed to add photo');
+        }
+      }
+    } catch (err) {
+      console.error('Gallery save error:', err);
+      alert('Error connecting to gallery service');
+    } finally {
+      setPhotoActionLoading(false);
+    }
+  };
+
+  const handleDeletePhoto = async (id: string, title: string) => {
+    if (!window.confirm(`Are you sure you want to delete "${title}" from the website gallery?`)) {
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/gallery/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setGalleryList((prev) => prev.filter((p) => p.id !== id));
+      } else {
+        alert(data.error || 'Failed to delete photo');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Error deleting photo');
+    }
+  };
+
+  const handleResetGallery = async () => {
+    if (
+      !window.confirm(
+        'Reset all gallery photos to original seed photos? Any custom photos will be replaced.'
+      )
+    ) {
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/gallery/reset', { method: 'POST' });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setGalleryList(data.gallery || []);
+        alert('Gallery photos restored to default seed catalog!');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   // Login Screen if not authenticated
   if (!isAuthenticated) {
     return (
@@ -493,6 +636,7 @@ function AdminDashboardContent() {
             { id: 'ENQUIRIES', label: 'Enquiries & Leads', icon: MessageSquare, badge: pendingEnquiries },
             { id: 'PACKAGES', label: 'Packages & Rates', icon: Sparkles },
             { id: 'HALLS', label: 'Halls & Spaces', icon: Building2 },
+            { id: 'GALLERY', label: 'Photo & Media Gallery', icon: Camera, badge: galleryList.length },
             { id: 'SETTINGS', label: 'Business Settings', icon: Settings },
           ].map((item) => {
             const Icon = item.icon;
@@ -1173,6 +1317,346 @@ function AdminDashboardContent() {
                 </button>
               </div>
             </form>
+          )}
+
+          {/* TAB 8: PHOTOS & MEDIA GALLERY MANAGER */}
+          {activeTab === 'GALLERY' && (
+            <div className="space-y-6">
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-2xl font-serif font-bold text-white">
+                      Visual Showcase & Gallery Manager
+                    </h1>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold">
+                      {galleryList.length} Photos
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1">
+                    Manage all photographs displayed on the website gallery. Add new photos, delete old ones, or replace photos dynamically.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleResetGallery}
+                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/50 text-xs font-semibold text-slate-300 hover:text-white transition-all"
+                    title="Restore default photos"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Reset Defaults</span>
+                  </button>
+
+                  <button
+                    onClick={openAddPhotoModal}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add New Photo</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Category Filter Pills */}
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: 'ALL', label: 'All Photos', count: galleryList.length },
+                  {
+                    id: 'MANDAPAM',
+                    label: 'Royal Mandapam',
+                    count: galleryList.filter((g) => g.category.toUpperCase() === 'MANDAPAM').length,
+                  },
+                  {
+                    id: 'STAGE',
+                    label: 'Stage & Reception',
+                    count: galleryList.filter((g) => g.category.toUpperCase() === 'STAGE').length,
+                  },
+                  {
+                    id: 'DINING',
+                    label: 'Dining Plaza',
+                    count: galleryList.filter((g) => g.category.toUpperCase() === 'DINING').length,
+                  },
+                  {
+                    id: 'SUITES',
+                    label: 'Suites & Dressing',
+                    count: galleryList.filter((g) => g.category.toUpperCase() === 'SUITES').length,
+                  },
+                  {
+                    id: 'EXTERIOR',
+                    label: 'Exterior & Campus',
+                    count: galleryList.filter((g) => g.category.toUpperCase() === 'EXTERIOR').length,
+                  },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setGalleryFilter(tab.id)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                      galleryFilter === tab.id
+                        ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20'
+                        : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                        galleryFilter === tab.id
+                          ? 'bg-slate-950 text-amber-300'
+                          : 'bg-slate-800 text-slate-400'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              {/* Gallery Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredPhotos.map((photo) => (
+                  <div
+                    key={photo.id}
+                    className="bg-slate-900 border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden shadow-xl flex flex-col group transition-all"
+                  >
+                    {/* Image Preview Box */}
+                    <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
+                      <img
+                        src={photo.imageUrl}
+                        alt={photo.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
+                        }}
+                      />
+                      <div className="absolute top-3 left-3">
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-amber-500/30 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+                          {photo.category}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Content & Actions */}
+                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                      <div>
+                        <h3 className="font-serif font-bold text-white text-base line-clamp-1">
+                          {photo.title}
+                        </h3>
+                        <p className="text-xs text-slate-400 line-clamp-2 mt-1">
+                          {photo.caption || 'No description provided.'}
+                        </p>
+                        <p className="text-[10px] text-slate-500 font-mono mt-1 truncate">
+                          URL: {photo.imageUrl}
+                        </p>
+                      </div>
+
+                      {/* Action Buttons: Replace / Delete */}
+                      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                        <button
+                          onClick={() => openEditPhotoModal(photo)}
+                          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-amber-200 text-xs font-semibold transition-all border border-slate-700"
+                        >
+                          <Edit className="w-3.5 h-3.5 text-amber-400" />
+                          <span>Replace / Edit</span>
+                        </button>
+
+                        <button
+                          onClick={() => handleDeletePhoto(photo.id, photo.title)}
+                          className="flex items-center justify-center p-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-900/60 text-rose-300 hover:text-white transition-all"
+                          title="Delete photo from website"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {filteredPhotos.length === 0 && (
+                <div className="p-12 text-center bg-slate-900/60 border border-slate-800 rounded-3xl space-y-3">
+                  <Camera className="w-10 h-10 text-slate-600 mx-auto" />
+                  <p className="text-slate-400 text-sm">No photos found in this category.</p>
+                  <button
+                    onClick={openAddPhotoModal}
+                    className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold"
+                  >
+                    Add Photo Now
+                  </button>
+                </div>
+              )}
+
+              {/* ADD / REPLACE PHOTO MODAL */}
+              {galleryModalOpen && (
+                <div
+                  onClick={() => setGalleryModalOpen(false)}
+                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+                >
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-white animate-in zoom-in-95 duration-200"
+                  >
+                    <div className="flex justify-between items-start border-b border-slate-800 pb-3 mb-4">
+                      <div>
+                        <h2 className="text-lg font-serif font-bold text-white flex items-center gap-2">
+                          <Camera className="w-5 h-5 text-amber-400" />
+                          <span>{editingPhoto ? 'Replace / Edit Photo' : 'Add New Venue Photo'}</span>
+                        </h2>
+                        <p className="text-xs text-slate-400">
+                          {editingPhoto
+                            ? 'Update image link or category to replace this photo live on the website'
+                            : 'Add a new photograph to the website visual gallery'}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setGalleryModalOpen(false)}
+                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"
+                      >
+                        <XCircle className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleSavePhoto} className="space-y-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                          Photo Title *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Grand Kalyana Mandapam"
+                          value={photoForm.title}
+                          onChange={(e) => setPhotoForm({ ...photoForm, title: e.target.value })}
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                            Category *
+                          </label>
+                          <select
+                            value={photoForm.category}
+                            onChange={(e) => setPhotoForm({ ...photoForm, category: e.target.value })}
+                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          >
+                            <option value="MANDAPAM">Royal Mandapam</option>
+                            <option value="STAGE">Stage & Reception</option>
+                            <option value="DINING">Dining Plaza</option>
+                            <option value="SUITES">Suites & Dressing</option>
+                            <option value="EXTERIOR">Exterior & Campus</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                            Quick Local Preset
+                          </label>
+                          <select
+                            onChange={(e) => {
+                              if (e.target.value) {
+                                setPhotoForm({ ...photoForm, imageUrl: e.target.value });
+                              }
+                            }}
+                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          >
+                            <option value="">-- Choose local image --</option>
+                            <option value="/images/hero_mandapam.jpg">Grand Mandapam</option>
+                            <option value="/images/grand_auditorium.jpg">Pillarless Auditorium</option>
+                            <option value="/images/mandapam_kalasam.jpg">Vedic Kalasam Mandapam</option>
+                            <option value="/images/reception_stage.jpg">Floral Reception Stage</option>
+                            <option value="/images/sangeet_stage.jpg">Sangeet Light Stage</option>
+                            <option value="/images/mini_hall.jpg">Sannidhi Mini Banquet</option>
+                            <option value="/images/dining_hall.jpg">Annapoorna Dining Hall</option>
+                            <option value="/images/dining_buffet.jpg">Dining Buffet Counter</option>
+                            <option value="/images/bridal_suite.jpg">Luxury Bridal Suite</option>
+                            <option value="/images/groom_suite.jpg">VIP Groom Suite</option>
+                            <option value="/images/exterior_facade.jpg">Illuminated Facade</option>
+                            <option value="/images/entrance_lobby.jpg">Chandelier Lobby</option>
+                            <option value="/images/grand_entrance.jpg">Highway Entrance Arch</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                          Image URL / Path *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. /images/hero_mandapam.jpg or https://images.unsplash.com/..."
+                          value={photoForm.imageUrl}
+                          onChange={(e) => setPhotoForm({ ...photoForm, imageUrl: e.target.value })}
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none font-mono text-xs"
+                        />
+                      </div>
+
+                      {/* Live Image URL Preview */}
+                      {photoForm.imageUrl && (
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                            Live Image Preview:
+                          </label>
+                          <div className="relative w-full h-36 rounded-xl overflow-hidden border border-slate-700 bg-black">
+                            <img
+                              src={photoForm.imageUrl}
+                              alt="Preview"
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                          Caption / Details
+                        </label>
+                        <textarea
+                          rows={2}
+                          placeholder="Describe the hall setup, floral decoration, lighting..."
+                          value={photoForm.caption}
+                          onChange={(e) => setPhotoForm({ ...photoForm, caption: e.target.value })}
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+                        />
+                      </div>
+
+                      {photoSuccessMsg && (
+                        <div className="p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          <span>{photoSuccessMsg}</span>
+                        </div>
+                      )}
+
+                      <div className="pt-2 flex items-center justify-end gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setGalleryModalOpen(false)}
+                          className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all"
+                        >
+                          Cancel
+                        </button>
+
+                        <button
+                          type="submit"
+                          disabled={photoActionLoading}
+                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg transition-all"
+                        >
+                          {photoActionLoading
+                            ? 'Saving Photo...'
+                            : editingPhoto
+                            ? 'Replace & Update Photo'
+                            : 'Publish Photo to Website'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </main>
       </div>

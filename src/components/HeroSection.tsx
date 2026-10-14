@@ -197,7 +197,7 @@ export default function HeroSection({ settings, halls = [] }: HeroSectionProps) 
                 className="flex items-center gap-2 px-7 py-4 rounded-xl bg-slate-950/90 hover:bg-slate-900 text-amber-300 hover:text-white font-bold text-sm border-2 border-amber-500/50 hover:border-amber-400 backdrop-blur-md shadow-2xl transition-all"
               >
                 <Calendar className="w-5 h-5 text-amber-400" />
-                <span>Check Availability (Popup)</span>
+                <span>Check Availability</span>
               </button>
             </div>
 

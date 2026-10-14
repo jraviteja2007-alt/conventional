@@ -12,6 +12,7 @@ import {
   SiteSettings,
   TimeSlot,
   User,
+  GalleryItem,
 } from '@/types';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
@@ -37,6 +38,7 @@ export interface DatabaseSchema {
   coupons: Coupon[];
   users: User[];
   auditLogs: AuditLog[];
+  gallery: GalleryItem[];
 }
 
 const DEFAULT_SETTINGS: SiteSettings = {
@@ -676,6 +678,113 @@ const DEFAULT_USERS: User[] = [
   },
 ];
 
+export const DEFAULT_GALLERY: GalleryItem[] = [
+  {
+    id: 'g-1',
+    title: 'Grand Royal Wedding Mandapam',
+    category: 'MANDAPAM',
+    imageUrl: '/images/hero_mandapam.jpg',
+    caption: 'Lavishly decorated 45ft elevated floral stage with golden chandeliers and Italian marble hall.',
+    createdAt: '2026-10-01T10:00:00Z',
+  },
+  {
+    id: 'g-2',
+    title: 'Pillarless 1,500-Capacity Royal Auditorium',
+    category: 'MANDAPAM',
+    imageUrl: '/images/grand_auditorium.jpg',
+    caption: '12,000 sq ft grand auditorium with golden false ceiling lighting and unobstructed guest sightlines.',
+    createdAt: '2026-10-01T10:05:00Z',
+  },
+  {
+    id: 'g-3',
+    title: 'Traditional Vedic Muhurtham Mandapam',
+    category: 'MANDAPAM',
+    imageUrl: '/images/mandapam_kalasam.jpg',
+    caption: 'Sacred ceremonial altar adorned with golden Kalasams, brass deepam lamps, and fresh yellow marigold garlands.',
+    createdAt: '2026-10-01T10:10:00Z',
+  },
+  {
+    id: 'g-4',
+    title: 'Designer Floral Reception Stage',
+    category: 'STAGE',
+    imageUrl: '/images/reception_stage.jpg',
+    caption: 'Circular floral arch with pastel roses, fairy lights canopy, and royal couple couch.',
+    createdAt: '2026-10-01T10:15:00Z',
+  },
+  {
+    id: 'g-5',
+    title: 'Sangeet & Celebration Light Stage',
+    category: 'STAGE',
+    imageUrl: '/images/sangeet_stage.jpg',
+    caption: 'Vibrant celebration stage with illuminated fairy light drapery, floral ring arches, and majestic chandeliers.',
+    createdAt: '2026-10-01T10:20:00Z',
+  },
+  {
+    id: 'g-6',
+    title: 'Sannidhi Mini Banquet & Engagement Stage',
+    category: 'STAGE',
+    imageUrl: '/images/mini_hall.jpg',
+    caption: 'Cozy 350-capacity air-conditioned banquet hall set up for an intimate engagement ceremony.',
+    createdAt: '2026-10-01T10:25:00Z',
+  },
+  {
+    id: 'g-7',
+    title: 'Annapoorna Royal Dining Plaza',
+    category: 'DINING',
+    imageUrl: '/images/dining_hall.jpg',
+    caption: '500-seater hygienic banquet dining with granite tables and stainless steel commercial buffet.',
+    createdAt: '2026-10-01T10:30:00Z',
+  },
+  {
+    id: 'g-8',
+    title: 'Imperial Buffet & Banquet Spread',
+    category: 'DINING',
+    imageUrl: '/images/dining_buffet.jpg',
+    caption: 'Lavish food counters with copper and brass chafing dishes, live counters, and sparkling chandeliers.',
+    createdAt: '2026-10-01T10:35:00Z',
+  },
+  {
+    id: 'g-9',
+    title: 'Ensuite Luxury Bridal Dressing Salon',
+    category: 'SUITES',
+    imageUrl: '/images/bridal_suite.jpg',
+    caption: 'Hollywood illuminated vanity mirror, teakwood wardrobes, and private air-conditioned suite.',
+    createdAt: '2026-10-01T10:40:00Z',
+  },
+  {
+    id: 'g-10',
+    title: 'Executive Groom & VIP Rest Suite',
+    category: 'SUITES',
+    imageUrl: '/images/groom_suite.jpg',
+    caption: 'Ultra-luxurious dressing salon with teakwood furniture, full-length illuminated mirror, and velvet armchairs.',
+    createdAt: '2026-10-01T10:45:00Z',
+  },
+  {
+    id: 'g-11',
+    title: 'Illuminated Campus Facade at Twilight',
+    category: 'EXTERIOR',
+    imageUrl: '/images/exterior_facade.jpg',
+    caption: 'Modern luxury architectural glass exterior with warm lighting and wide paved parking bays.',
+    createdAt: '2026-10-01T10:50:00Z',
+  },
+  {
+    id: 'g-12',
+    title: 'Imperial Reception Lobby & Chandelier Foyer',
+    category: 'EXTERIOR',
+    imageUrl: '/images/entrance_lobby.jpg',
+    caption: 'Double-height entrance foyer with sparkling chandeliers, polished marble, and welcome desk.',
+    createdAt: '2026-10-01T10:55:00Z',
+  },
+  {
+    id: 'g-13',
+    title: 'Grand Highway Entrance Portico & Courtyard',
+    category: 'EXTERIOR',
+    imageUrl: '/images/grand_entrance.jpg',
+    caption: 'Illuminated golden welcome arch, landscaped palm tree driveway, and dedicated valet parking bays.',
+    createdAt: '2026-10-01T11:00:00Z',
+  },
+];
+
 // Helper to ensure database file exists
 function ensureDb(): DatabaseSchema {
   if (!fs.existsSync(DATA_DIR)) {
@@ -694,6 +803,7 @@ function ensureDb(): DatabaseSchema {
       reviews: DEFAULT_REVIEWS,
       coupons: DEFAULT_COUPONS,
       users: DEFAULT_USERS,
+      gallery: DEFAULT_GALLERY,
       auditLogs: [
         {
           id: 'log-1',
@@ -710,7 +820,12 @@ function ensureDb(): DatabaseSchema {
 
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    return JSON.parse(raw) as DatabaseSchema;
+    const parsed = JSON.parse(raw) as DatabaseSchema;
+    if (!parsed.gallery || !Array.isArray(parsed.gallery) || parsed.gallery.length === 0) {
+      parsed.gallery = DEFAULT_GALLERY;
+      saveDb(parsed);
+    }
+    return parsed;
   } catch (err) {
     console.error('Error reading db file, re-initializing', err);
     return {
@@ -724,6 +839,7 @@ function ensureDb(): DatabaseSchema {
       reviews: DEFAULT_REVIEWS,
       coupons: DEFAULT_COUPONS,
       users: DEFAULT_USERS,
+      gallery: DEFAULT_GALLERY,
       auditLogs: [],
     };
   }
@@ -1055,4 +1171,85 @@ export const db = {
     const data = ensureDb();
     return data.auditLogs;
   },
+
+  getGallery(category?: string): GalleryItem[] {
+    const data = ensureDb();
+    if (!category || category === 'ALL') {
+      return data.gallery;
+    }
+    return data.gallery.filter(
+      (g) => g.category.toUpperCase() === category.toUpperCase()
+    );
+  },
+
+  getGalleryItem(id: string): GalleryItem | undefined {
+    const data = ensureDb();
+    return data.gallery.find((g) => g.id === id);
+  },
+
+  addGalleryItem(item: Omit<GalleryItem, 'id' | 'createdAt'>): GalleryItem {
+    const data = ensureDb();
+    const newItem: GalleryItem = {
+      ...item,
+      id: 'g-' + Date.now(),
+      createdAt: new Date().toISOString(),
+    };
+    data.gallery.unshift(newItem);
+    data.auditLogs.unshift({
+      id: 'log-' + Date.now(),
+      action: 'ADD_GALLERY_IMAGE',
+      details: `Added new photo "${newItem.title}" to category ${newItem.category}`,
+      user: 'Admin',
+      timestamp: new Date().toISOString(),
+    });
+    saveDb(data);
+    return newItem;
+  },
+
+  updateGalleryItem(id: string, updates: Partial<GalleryItem>): GalleryItem | null {
+    const data = ensureDb();
+    const idx = data.gallery.findIndex((g) => g.id === id);
+    if (idx === -1) return null;
+    data.gallery[idx] = { ...data.gallery[idx], ...updates };
+    data.auditLogs.unshift({
+      id: 'log-' + Date.now(),
+      action: 'UPDATE_GALLERY_IMAGE',
+      details: `Updated photo "${data.gallery[idx].title}"`,
+      user: 'Admin',
+      timestamp: new Date().toISOString(),
+    });
+    saveDb(data);
+    return data.gallery[idx];
+  },
+
+  deleteGalleryItem(id: string): boolean {
+    const data = ensureDb();
+    const idx = data.gallery.findIndex((g) => g.id === id);
+    if (idx === -1) return false;
+    const removed = data.gallery.splice(idx, 1)[0];
+    data.auditLogs.unshift({
+      id: 'log-' + Date.now(),
+      action: 'DELETE_GALLERY_IMAGE',
+      details: `Deleted photo "${removed.title}"`,
+      user: 'Admin',
+      timestamp: new Date().toISOString(),
+    });
+    saveDb(data);
+    return true;
+  },
+
+  resetDefaultGallery(): GalleryItem[] {
+    const data = ensureDb();
+    data.gallery = [...DEFAULT_GALLERY];
+    data.auditLogs.unshift({
+      id: 'log-' + Date.now(),
+      action: 'RESET_GALLERY',
+      details: 'Reset gallery photos to default seed catalog',
+      user: 'Admin',
+      timestamp: new Date().toISOString(),
+    });
+    saveDb(data);
+    return data.gallery;
+  },
 };
+

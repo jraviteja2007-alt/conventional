@@ -208,11 +208,6 @@ export default function Footer({ settings }: FooterProps) {
             <Link href="/cancellation-policy" className="hover:text-slate-300 transition-colors">
               Cancellation & Refund Policy
             </Link>
-            <span>•</span>
-            <Link href="/admin" className="text-amber-400/80 hover:text-amber-300 flex items-center gap-1 font-medium">
-              <Shield className="w-3 h-3" />
-              <span>Admin</span>
-            </Link>
           </div>
         </div>
       </div>
