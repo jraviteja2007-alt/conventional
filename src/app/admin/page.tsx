@@ -69,8 +69,7 @@ function AdminDashboardContent() {
 
   // Gallery Management State
   const [galleryList, setGalleryList] = useState<GalleryItem[]>([]);
-  const [galleryFilter, setGalleryFilter] = useState('ALL');
-  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [selectedGalleryCategory, setSelectedGalleryCategory] = useState<string | null>(null);
   const [editingPhoto, setEditingPhoto] = useState<GalleryItem | null>(null);
   const [photoForm, setPhotoForm] = useState({
     title: '',
@@ -375,26 +374,9 @@ function AdminDashboardContent() {
     return true;
   });
 
-  // Filtered Photos
-  const filteredPhotos = galleryList.filter((p) => {
-    if (galleryFilter === 'ALL') return true;
-    return p.category.toUpperCase() === galleryFilter.toUpperCase();
-  });
 
-  // Gallery Action Handlers
-  const openAddPhotoModal = () => {
-    setEditingPhoto(null);
-    setPhotoForm({
-      title: '',
-      category: 'MANDAPAM',
-      imageUrl: '',
-      caption: '',
-    });
-    setPhotoSuccessMsg('');
-    setGalleryModalOpen(true);
-  };
-
-  const openEditPhotoModal = (photo: GalleryItem) => {
+  // Unified Add & Replace Photo Studio Handlers
+  const openEditPhotoInStudio = (photo: GalleryItem) => {
     setEditingPhoto(photo);
     setPhotoForm({
       title: photo.title,
@@ -403,7 +385,21 @@ function AdminDashboardContent() {
       caption: photo.caption || '',
     });
     setPhotoSuccessMsg('');
-    setGalleryModalOpen(true);
+    const studio = document.getElementById('gallery-add-replace-studio');
+    if (studio) {
+      studio.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const cancelStudioEdit = () => {
+    setEditingPhoto(null);
+    setPhotoForm({
+      title: '',
+      category: selectedGalleryCategory || 'MANDAPAM',
+      imageUrl: '',
+      caption: '',
+    });
+    setPhotoSuccessMsg('');
   };
 
   const handleSavePhoto = async (e: React.FormEvent) => {
@@ -420,11 +416,18 @@ function AdminDashboardContent() {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          setPhotoSuccessMsg('Photo replaced and updated successfully!');
+          setPhotoSuccessMsg('Photo updated & replaced successfully!');
           setTimeout(() => {
-            setGalleryModalOpen(false);
+            setEditingPhoto(null);
+            setPhotoForm({
+              title: '',
+              category: selectedGalleryCategory || 'MANDAPAM',
+              imageUrl: '',
+              caption: '',
+            });
+            setPhotoSuccessMsg('');
             loadAdminData();
-          }, 800);
+          }, 1000);
         } else {
           alert(data.error || 'Failed to update photo');
         }
@@ -436,11 +439,17 @@ function AdminDashboardContent() {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          setPhotoSuccessMsg('Photo added to gallery successfully!');
+          setPhotoSuccessMsg('New photo published to gallery successfully!');
           setTimeout(() => {
-            setGalleryModalOpen(false);
+            setPhotoForm({
+              title: '',
+              category: selectedGalleryCategory || 'MANDAPAM',
+              imageUrl: '',
+              caption: '',
+            });
+            setPhotoSuccessMsg('');
             loadAdminData();
-          }, 800);
+          }, 1000);
         } else {
           alert(data.error || 'Failed to add photo');
         }
@@ -1321,7 +1330,7 @@ function AdminDashboardContent() {
 
           {/* TAB 8: PHOTOS & MEDIA GALLERY MANAGER */}
           {activeTab === 'GALLERY' && (
-            <div className="space-y-6">
+            <div className="space-y-8">
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -1330,11 +1339,11 @@ function AdminDashboardContent() {
                       Visual Showcase & Gallery Manager
                     </h1>
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold">
-                      {galleryList.length} Photos
+                      {galleryList.length} Photos Live
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 mt-1">
-                    Manage all photographs displayed on the website gallery. Add new photos, delete old ones, or replace photos dynamically.
+                    Manage all photographs displayed on the website gallery. Add new photos or select and replace any photo in real-time.
                   </p>
                 </div>
 
@@ -1347,198 +1356,93 @@ function AdminDashboardContent() {
                     <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
                     <span>Reset Defaults</span>
                   </button>
-
-                  <button
-                    onClick={openAddPhotoModal}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Add New Photo</span>
-                  </button>
                 </div>
               </div>
 
-              {/* Category Filter Pills */}
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { id: 'ALL', label: 'All Photos', count: galleryList.length },
-                  {
-                    id: 'MANDAPAM',
-                    label: 'Royal Mandapam',
-                    count: galleryList.filter((g) => g.category.toUpperCase() === 'MANDAPAM').length,
-                  },
-                  {
-                    id: 'STAGE',
-                    label: 'Stage & Reception',
-                    count: galleryList.filter((g) => g.category.toUpperCase() === 'STAGE').length,
-                  },
-                  {
-                    id: 'DINING',
-                    label: 'Dining Plaza',
-                    count: galleryList.filter((g) => g.category.toUpperCase() === 'DINING').length,
-                  },
-                  {
-                    id: 'SUITES',
-                    label: 'Suites & Dressing',
-                    count: galleryList.filter((g) => g.category.toUpperCase() === 'SUITES').length,
-                  },
-                  {
-                    id: 'EXTERIOR',
-                    label: 'Exterior & Campus',
-                    count: galleryList.filter((g) => g.category.toUpperCase() === 'EXTERIOR').length,
-                  },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setGalleryFilter(tab.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-                      galleryFilter === tab.id
-                        ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20'
-                        : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span
-                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                        galleryFilter === tab.id
-                          ? 'bg-slate-950 text-amber-300'
-                          : 'bg-slate-800 text-slate-400'
+              {/* SECTION 1: UNIFIED ADD & REPLACE STUDIO (AT THE SAME LOCATION) */}
+              <div
+                id="gallery-add-replace-studio"
+                className={`rounded-3xl border p-6 sm:p-8 shadow-2xl transition-all ${
+                  editingPhoto
+                    ? 'bg-amber-950/20 border-amber-400 ring-2 ring-amber-400/30'
+                    : 'bg-slate-900/90 border-slate-800'
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold shadow-lg ${
+                        editingPhoto
+                          ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950'
+                          : 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950'
                       }`}
                     >
-                      {tab.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              {/* Gallery Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredPhotos.map((photo) => (
-                  <div
-                    key={photo.id}
-                    className="bg-slate-900 border border-slate-800 hover:border-amber-400/40 rounded-2xl overflow-hidden shadow-xl flex flex-col group transition-all"
-                  >
-                    {/* Image Preview Box */}
-                    <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
-                      <img
-                        src={photo.imageUrl}
-                        alt={photo.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
-                        }}
-                      />
-                      <div className="absolute top-3 left-3">
-                        <span className="px-2.5 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-amber-500/30 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
-                          {photo.category}
+                      {editingPhoto ? <Edit className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-lg font-serif font-bold text-white">
+                          {editingPhoto
+                            ? `Replace / Edit Photo: "${editingPhoto.title}"`
+                            : 'Add New Photo to Website Gallery'}
+                        </h2>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                            editingPhoto
+                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          }`}
+                        >
+                          {editingPhoto ? 'Replace Mode' : 'Add Mode'}
                         </span>
                       </div>
-                    </div>
-
-                    {/* Content & Actions */}
-                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                      <div>
-                        <h3 className="font-serif font-bold text-white text-base line-clamp-1">
-                          {photo.title}
-                        </h3>
-                        <p className="text-xs text-slate-400 line-clamp-2 mt-1">
-                          {photo.caption || 'No description provided.'}
-                        </p>
-                        <p className="text-[10px] text-slate-500 font-mono mt-1 truncate">
-                          URL: {photo.imageUrl}
-                        </p>
-                      </div>
-
-                      {/* Action Buttons: Replace / Delete */}
-                      <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                        <button
-                          onClick={() => openEditPhotoModal(photo)}
-                          className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-amber-200 text-xs font-semibold transition-all border border-slate-700"
-                        >
-                          <Edit className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Replace / Edit</span>
-                        </button>
-
-                        <button
-                          onClick={() => handleDeletePhoto(photo.id, photo.title)}
-                          className="flex items-center justify-center p-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-900/60 text-rose-300 hover:text-white transition-all"
-                          title="Delete photo from website"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
+                      <p className="text-xs text-slate-400">
+                        {editingPhoto
+                          ? 'Modify image URL, category, or title below to update this photo live on the website.'
+                          : 'Use this studio to publish new high-definition photographs to your website gallery.'}
+                      </p>
                     </div>
                   </div>
-                ))}
-              </div>
 
-              {filteredPhotos.length === 0 && (
-                <div className="p-12 text-center bg-slate-900/60 border border-slate-800 rounded-3xl space-y-3">
-                  <Camera className="w-10 h-10 text-slate-600 mx-auto" />
-                  <p className="text-slate-400 text-sm">No photos found in this category.</p>
-                  <button
-                    onClick={openAddPhotoModal}
-                    className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold"
-                  >
-                    Add Photo Now
-                  </button>
+                  {editingPhoto && (
+                    <button
+                      type="button"
+                      onClick={cancelStudioEdit}
+                      className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition-all"
+                    >
+                      <XCircle className="w-3.5 h-3.5 text-rose-400" />
+                      <span>Cancel & Switch to Add New</span>
+                    </button>
+                  )}
                 </div>
-              )}
 
-              {/* ADD / REPLACE PHOTO MODAL */}
-              {galleryModalOpen && (
-                <div
-                  onClick={() => setGalleryModalOpen(false)}
-                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-                >
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-white animate-in zoom-in-95 duration-200"
-                  >
-                    <div className="flex justify-between items-start border-b border-slate-800 pb-3 mb-4">
+                <form onSubmit={handleSavePhoto} className="space-y-5">
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Left: Input Fields */}
+                    <div className="lg:col-span-2 space-y-4">
                       <div>
-                        <h2 className="text-lg font-serif font-bold text-white flex items-center gap-2">
-                          <Camera className="w-5 h-5 text-amber-400" />
-                          <span>{editingPhoto ? 'Replace / Edit Photo' : 'Add New Venue Photo'}</span>
-                        </h2>
-                        <p className="text-xs text-slate-400">
-                          {editingPhoto
-                            ? 'Update image link or category to replace this photo live on the website'
-                            : 'Add a new photograph to the website visual gallery'}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => setGalleryModalOpen(false)}
-                        className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white"
-                      >
-                        <XCircle className="w-5 h-5" />
-                      </button>
-                    </div>
-
-                    <form onSubmit={handleSavePhoto} className="space-y-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                           Photo Title *
                         </label>
                         <input
                           type="text"
                           required
-                          placeholder="e.g. Grand Kalyana Mandapam"
+                          placeholder="e.g. Grand Kalyana Mandapam Stage"
                           value={photoForm.title}
                           onChange={(e) => setPhotoForm({ ...photoForm, title: e.target.value })}
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
                         />
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                             Category *
                           </label>
                           <select
                             value={photoForm.category}
                             onChange={(e) => setPhotoForm({ ...photoForm, category: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
                           >
                             <option value="MANDAPAM">Royal Mandapam</option>
                             <option value="STAGE">Stage & Reception</option>
@@ -1549,8 +1453,8 @@ function AdminDashboardContent() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
-                            Quick Local Preset
+                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                            Quick Local Preset Picker
                           </label>
                           <select
                             onChange={(e) => {
@@ -1558,10 +1462,10 @@ function AdminDashboardContent() {
                                 setPhotoForm({ ...photoForm, imageUrl: e.target.value });
                               }
                             }}
-                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
                           >
                             <option value="">-- Choose local image --</option>
-                            <option value="/images/hero_mandapam.jpg">Grand Mandapam</option>
+                            <option value="/images/hero_mandapam.jpg">Grand Mandapam Stage</option>
                             <option value="/images/grand_auditorium.jpg">Pillarless Auditorium</option>
                             <option value="/images/mandapam_kalasam.jpg">Vedic Kalasam Mandapam</option>
                             <option value="/images/reception_stage.jpg">Floral Reception Stage</option>
@@ -1579,7 +1483,7 @@ function AdminDashboardContent() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                           Image URL / Path *
                         </label>
                         <input
@@ -1588,31 +1492,12 @@ function AdminDashboardContent() {
                           placeholder="e.g. /images/hero_mandapam.jpg or https://images.unsplash.com/..."
                           value={photoForm.imageUrl}
                           onChange={(e) => setPhotoForm({ ...photoForm, imageUrl: e.target.value })}
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none font-mono text-xs"
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none font-mono text-xs"
                         />
                       </div>
 
-                      {/* Live Image URL Preview */}
-                      {photoForm.imageUrl && (
-                        <div>
-                          <label className="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                            Live Image Preview:
-                          </label>
-                          <div className="relative w-full h-36 rounded-xl overflow-hidden border border-slate-700 bg-black">
-                            <img
-                              src={photoForm.imageUrl}
-                              alt="Preview"
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
-                              }}
-                            />
-                          </div>
-                        </div>
-                      )}
-
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                           Caption / Details
                         </label>
                         <textarea
@@ -1620,42 +1505,302 @@ function AdminDashboardContent() {
                           placeholder="Describe the hall setup, floral decoration, lighting..."
                           value={photoForm.caption}
                           onChange={(e) => setPhotoForm({ ...photoForm, caption: e.target.value })}
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"
                         />
                       </div>
+                    </div>
+
+                    {/* Right: Live Preview Box */}
+                    <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                      <div>
+                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+                          Live Image Preview:
+                        </span>
+                        <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-slate-800 bg-black flex items-center justify-center">
+                          {photoForm.imageUrl ? (
+                            <img
+                              src={photoForm.imageUrl}
+                              alt="Live Preview"
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
+                              }}
+                            />
+                          ) : (
+                            <div className="text-center p-4 space-y-1">
+                              <Camera className="w-8 h-8 text-slate-600 mx-auto" />
+                              <p className="text-xs text-slate-500">Enter image URL to view preview</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {editingPhoto && (
+                        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200">
+                          <span className="font-bold">Original:</span> {editingPhoto.title}
+                          <br />
+                          <span className="text-slate-400 truncate block">Path: {editingPhoto.imageUrl}</span>
+                        </div>
+                      )}
 
                       {photoSuccessMsg && (
                         <div className="p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                           <span>{photoSuccessMsg}</span>
                         </div>
                       )}
 
-                      <div className="pt-2 flex items-center justify-end gap-3">
-                        <button
-                          type="button"
-                          onClick={() => setGalleryModalOpen(false)}
-                          className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all"
+                      <button
+                        type="submit"
+                        disabled={photoActionLoading}
+                        className={`w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg transition-all ${
+                          editingPhoto
+                            ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25'
+                            : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 shadow-emerald-500/25'
+                        }`}
+                      >
+                        {photoActionLoading
+                          ? 'Saving to Database...'
+                          : editingPhoto
+                          ? 'Save & Replace Photo (Live)'
+                          : 'Publish New Photo to Website'}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              {/* SECTION 2: CATEGORY-FIRST PHOTO EXPLORER */}
+              <div className="space-y-4">
+                {/* When NO category is selected: Just Show Categories */}
+                {selectedGalleryCategory === null ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h2 className="text-xl font-serif font-bold text-white flex items-center gap-2">
+                          <Building2 className="w-5 h-5 text-amber-400" />
+                          <span>Select a Photo Category</span>
+                        </h2>
+                        <p className="text-xs text-slate-400">
+                          Click any category below to browse, replace, or edit its specific photos
+                        </p>
+                      </div>
+
+                      <button
+                        onClick={() => setSelectedGalleryCategory('ALL')}
+                        className="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-all"
+                      >
+                        Browse All Categories ({galleryList.length}) →
+                      </button>
+                    </div>
+
+                    {/* 5 Big Visual Category Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {[
+                        {
+                          id: 'MANDAPAM',
+                          title: 'Royal Mandapam & Auditorium',
+                          desc: 'Flagship wedding stage, 1,500-capacity auditorium & Vedic altars',
+                          cover: '/images/hero_mandapam.jpg',
+                          count: galleryList.filter((g) => g.category.toUpperCase() === 'MANDAPAM').length,
+                        },
+                        {
+                          id: 'STAGE',
+                          title: 'Stage & Reception',
+                          desc: 'Designer floral arch, Sangeet fairy lights, and mini banquet stages',
+                          cover: '/images/reception_stage.jpg',
+                          count: galleryList.filter((g) => g.category.toUpperCase() === 'STAGE').length,
+                        },
+                        {
+                          id: 'DINING',
+                          title: 'Dining Plaza & Banquet',
+                          desc: '500-seater Annapoorna dining hall & royal buffet food counters',
+                          cover: '/images/dining_buffet.jpg',
+                          count: galleryList.filter((g) => g.category.toUpperCase() === 'DINING').length,
+                        },
+                        {
+                          id: 'SUITES',
+                          title: 'Suites & Dressing Salons',
+                          desc: 'Ensuite luxury bridal dressing salon and VIP groom suites',
+                          cover: '/images/bridal_suite.jpg',
+                          count: galleryList.filter((g) => g.category.toUpperCase() === 'SUITES').length,
+                        },
+                        {
+                          id: 'EXTERIOR',
+                          title: 'Exterior & Campus',
+                          desc: 'Architectural facade, chandelier entrance foyer, and highway portico',
+                          cover: '/images/exterior_facade.jpg',
+                          count: galleryList.filter((g) => g.category.toUpperCase() === 'EXTERIOR').length,
+                        },
+                      ].map((cat) => (
+                        <div
+                          key={cat.id}
+                          onClick={() => {
+                            setSelectedGalleryCategory(cat.id);
+                            setPhotoForm((prev) => ({ ...prev, category: cat.id }));
+                          }}
+                          className="group bg-slate-900 border border-slate-800 hover:border-amber-400/60 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-amber-500/10 transition-all cursor-pointer flex flex-col"
                         >
-                          Cancel
+                          <div className="relative aspect-[16/10] overflow-hidden bg-slate-950">
+                            <img
+                              src={cat.cover}
+                              alt={cat.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                            <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-amber-500/30 text-amber-300 font-bold text-xs">
+                              {cat.count} Photos
+                            </div>
+                          </div>
+
+                          <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                              <h3 className="font-serif font-bold text-white text-lg group-hover:text-amber-300 transition-colors">
+                                {cat.title}
+                              </h3>
+                              <p className="text-xs text-slate-400 mt-1 line-clamp-2">
+                                {cat.desc}
+                              </p>
+                            </div>
+
+                            <div className="pt-2 flex items-center justify-between text-xs font-semibold text-amber-400 group-hover:translate-x-1 transition-transform">
+                              <span>Select Category & View Photos</span>
+                              <span>→</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  /* When a Category IS selected: Show all photos in that category */
+                  <div className="space-y-6 animate-in fade-in duration-200">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => setSelectedGalleryCategory(null)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
+                        >
+                          <span>← Back to All Categories</span>
                         </button>
 
-                        <button
-                          type="submit"
-                          disabled={photoActionLoading}
-                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg transition-all"
-                        >
-                          {photoActionLoading
-                            ? 'Saving Photo...'
-                            : editingPhoto
-                            ? 'Replace & Update Photo'
-                            : 'Publish Photo to Website'}
-                        </button>
+                        <div>
+                          <h2 className="text-lg font-serif font-bold text-white flex items-center gap-2">
+                            <span>
+                              {selectedGalleryCategory === 'ALL'
+                                ? 'All Website Photographs'
+                                : `${selectedGalleryCategory} Photos`}
+                            </span>
+                            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">
+                              {
+                                galleryList.filter((g) =>
+                                  selectedGalleryCategory === 'ALL'
+                                    ? true
+                                    : g.category.toUpperCase() === selectedGalleryCategory.toUpperCase()
+                                ).length
+                              }{' '}
+                              Photos
+                            </span>
+                          </h2>
+                        </div>
                       </div>
-                    </form>
+
+                      <button
+                        onClick={() => {
+                          cancelStudioEdit();
+                          setPhotoForm((prev) => ({
+                            ...prev,
+                            category: selectedGalleryCategory === 'ALL' ? 'MANDAPAM' : selectedGalleryCategory,
+                          }));
+                          const studio = document.getElementById('gallery-add-replace-studio');
+                          if (studio) studio.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-all"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Photo to This Category</span>
+                      </button>
+                    </div>
+
+                    {/* Photos Grid in the Selected Category */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {galleryList
+                        .filter((g) =>
+                          selectedGalleryCategory === 'ALL'
+                            ? true
+                            : g.category.toUpperCase() === selectedGalleryCategory.toUpperCase()
+                        )
+                        .map((photo) => (
+                          <div
+                            key={photo.id}
+                            className={`bg-slate-900 border rounded-2xl overflow-hidden shadow-xl flex flex-col group transition-all ${
+                              editingPhoto?.id === photo.id
+                                ? 'border-amber-400 ring-2 ring-amber-400/40'
+                                : 'border-slate-800 hover:border-amber-400/50'
+                            }`}
+                          >
+                            {/* Image Preview Box */}
+                            <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
+                              <img
+                                src={photo.imageUrl}
+                                alt={photo.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
+                                }}
+                              />
+                              <div className="absolute top-3 left-3">
+                                <span className="px-2.5 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-amber-500/30 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
+                                  {photo.category}
+                                </span>
+                              </div>
+
+                              {editingPhoto?.id === photo.id && (
+                                <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold text-[10px] uppercase shadow">
+                                  Currently Editing
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Details & Actions */}
+                            <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                              <div>
+                                <h3 className="font-serif font-bold text-white text-base line-clamp-1">
+                                  {photo.title}
+                                </h3>
+                                <p className="text-xs text-slate-400 line-clamp-2 mt-1">
+                                  {photo.caption || 'No description provided.'}
+                                </p>
+                                <p className="text-[10px] text-slate-500 font-mono mt-1 truncate">
+                                  URL: {photo.imageUrl}
+                                </p>
+                              </div>
+
+                              {/* Action Buttons: Replace / Delete */}
+                              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                                <button
+                                  onClick={() => openEditPhotoInStudio(photo)}
+                                  className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-amber-200 text-xs font-semibold transition-all border border-slate-700"
+                                >
+                                  <Edit className="w-3.5 h-3.5 text-amber-400" />
+                                  <span>Replace / Edit</span>
+                                </button>
+
+                                <button
+                                  onClick={() => handleDeletePhoto(photo.id, photo.title)}
+                                  className="flex items-center justify-center p-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-900/60 text-rose-300 hover:text-white transition-all"
+                                  title="Delete photo from website"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
         </main>

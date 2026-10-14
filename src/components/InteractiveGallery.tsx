@@ -176,7 +176,7 @@ export default function InteractiveGallery() {
   }, [lightboxIndex, filteredItems.length]);
 
   return (
-    <section id="gallery" className="py-24 bg-slate-900/60 border-t border-b border-white/5 relative">
+    <section id="gallery" className="py-24 bg-slate-900/60 border-t border-b border-white/5 relative scroll-mt-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
