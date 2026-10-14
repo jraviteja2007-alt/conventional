@@ -394,6 +394,44 @@
   ],
   "bookings": [
     {
+      "hallId": "hall-grand-kalyana",
+      "hallName": "Grand Kalyana Mandapam (Royal Hall)",
+      "customerName": "RAVITEJA JAVVADI",
+      "customerEmail": "24hu1a42a4@gmail.com",
+      "customerPhone": "8125502902",
+      "customerAddress": "ongolu",
+      "customerNotes": "",
+      "eventType": "Royal Wedding & Reception",
+      "eventDate": "2026-10-27",
+      "timeSlot": "FULL_DAY",
+      "guestCount": 1000,
+      "packageId": "pkg-gold",
+      "packageName": "Gold Elegance Package",
+      "selectedServices": [],
+      "pricing": {
+        "hallBasePrice": 175000,
+        "packagePrice": 135000,
+        "servicesTotal": 0,
+        "subtotal": 175000,
+        "discountAmount": 0,
+        "taxableAmount": 175000,
+        "gstPercent": 18,
+        "gstAmount": 31500,
+        "grandTotal": 206500,
+        "advanceRequired": 51625,
+        "advancePaid": 51625,
+        "balanceRemaining": 154875
+      },
+      "bookingStatus": "CONFIRMED",
+      "paymentStatus": "PARTIAL",
+      "paymentMethod": "Razorpay UPI / Cards",
+      "transactionId": "TXN-RAZOR-436844",
+      "id": "book-1791994296564",
+      "bookingNumber": "CVR-2026-7517",
+      "createdAt": "2026-10-14T16:11:36.564Z",
+      "updatedAt": "2026-10-14T16:11:36.564Z"
+    },
+    {
       "id": "book-101",
       "bookingNumber": "CVR-2026-0891",
       "hallId": "hall-grand-kalyana",
@@ -436,13 +474,13 @@
         "advancePaid": 73986,
         "balanceRemaining": 221958
       },
-      "bookingStatus": "CONFIRMED",
+      "bookingStatus": "CANCELLED",
       "paymentStatus": "PARTIAL",
       "paymentMethod": "UPI / Netbanking",
       "transactionId": "TXN-RAZOR-998241",
-      "internalNotes": "VIP Event. Police permission obtained for evening music.",
+      "internalNotes": "Cancelled by customer. Reason: ",
       "createdAt": "2026-10-01T10:30:00Z",
-      "updatedAt": "2026-10-02T14:15:00Z"
+      "updatedAt": "2026-10-14T16:12:48.142Z"
     },
     {
       "id": "book-102",
@@ -652,6 +690,20 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "log-1791994368142",
+      "action": "UPDATE_BOOKING",
+      "details": "Updated booking CVR-2026-0891 (Status: CANCELLED)",
+      "user": "Admin/System",
+      "timestamp": "2026-10-14T16:12:48.142Z"
+    },
+    {
+      "id": "log-1791994296564",
+      "action": "NEW_BOOKING",
+      "details": "Created booking CVR-2026-7517 for RAVITEJA JAVVADI (2026-10-27)",
+      "user": "RAVITEJA JAVVADI",
+      "timestamp": "2026-10-14T16:11:36.564Z"
+    },
     {
       "id": "log-1791967193079",
       "action": "DELETE_GALLERY_IMAGE",
