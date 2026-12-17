@@ -100,7 +100,7 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
                 className="w-full h-full object-cover object-center animate-pulse"
                 style={{ animationDuration: `${6 + idx * 2}s` }}
               />
-              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 text-[10px] text-amber-300 font-serif font-semibold backdrop-blur-sm">
+              <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 text-[10px] text-[#A64857] font-serif font-semibold backdrop-blur-sm">
                 {img.title}
               </div>
             </div>
@@ -112,8 +112,8 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(2,6,23,0.85)_100%)]" />
 
         {/* Floating Gallery Indicator Pill at Top */}
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-950/90 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-2 shadow-2xl backdrop-blur-md">
-          <Camera className="w-3.5 h-3.5 text-amber-400" />
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white/95 border border-[#E2A8B2] text-[#8F3A49] text-xs font-semibold flex items-center gap-2 shadow-2xl backdrop-blur-md">
+          <Camera className="w-3.5 h-3.5 text-[#9E4554]" />
           <span>AKHEEL EVENTS Convention Hall Preview</span>
         </div>
       </div>
@@ -121,27 +121,27 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
       {/* MODAL CARD */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 bg-slate-950/95 backdrop-blur-2xl border-2 border-amber-500/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-white animate-in zoom-in-95 duration-200 ring-1 ring-white/15 my-8"
+        className="relative z-10 bg-[#FFF8F9]/95 backdrop-blur-2xl border-2 border-[#D995A0] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-[#142347] animate-in zoom-in-95 duration-200 ring-1 ring-white/15 my-8"
       >
         {/* Top Header */}
         <div className="flex justify-between items-start border-b border-white/10 pb-4 mb-5">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
-              <Sparkles className="w-3 h-3 text-amber-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F8DCE1] border border-[#E2A8B2] text-[#A64857] text-[11px] font-bold uppercase tracking-wider">
+              <Sparkles className="w-3 h-3 text-[#9E4554]" />
               <span>Real-Time Slot Engine</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-amber-400" />
+            <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#142347] flex items-center gap-2">
+              <Calendar className="w-5 h-5 text-[#9E4554]" />
               <span>Check Hall Availability</span>
             </h3>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-[#364468]">
               Select date, space & slot for immediate live booking status
             </p>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-400/50 hover:bg-slate-800 text-slate-300 hover:text-white transition-colors"
+            className="p-2 rounded-xl bg-white border border-[#E8BFC6] hover:border-[#B85D6B]/50 hover:bg-[#F9DDE2] text-[#364468] hover:text-[#142347] transition-colors"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -151,13 +151,18 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
         {/* Form */}
         <form onSubmit={handleCheckAvailability} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="avail-hall"
+              className="block text-xs font-semibold text-[#233359] uppercase tracking-wider mb-1.5"
+            >
               Select Hall / Space
             </label>
             <select
+              id="avail-hall"
+              name="hallId"
               value={selectedHall}
               onChange={(e) => setSelectedHall(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+              className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
             >
               {halls.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -168,13 +173,18 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="avail-event-type"
+              className="block text-xs font-semibold text-[#233359] uppercase tracking-wider mb-1.5"
+            >
               Event Type
             </label>
             <select
+              id="avail-event-type"
+              name="eventType"
               value={eventType}
               onChange={(e) => setEventType(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+              className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
             >
               <option value="Royal Wedding & Reception">Royal Wedding & Reception</option>
               <option value="Wedding Muhurtham">Wedding Muhurtham (Morning)</option>
@@ -189,27 +199,37 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+              <label
+                htmlFor="avail-date"
+                className="block text-xs font-semibold text-[#233359] uppercase tracking-wider mb-1.5"
+              >
                 Event Date
               </label>
               <input
+                id="avail-date"
+                name="eventDate"
                 type="date"
                 required
                 min="2026-01-01"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none [color-scheme:dark]"
+                className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2 text-sm text-[#142347] focus:outline-none [color-scheme:light]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+              <label
+                htmlFor="avail-slot"
+                className="block text-xs font-semibold text-[#233359] uppercase tracking-wider mb-1.5"
+              >
                 Time Slot
               </label>
               <select
+                id="avail-slot"
+                name="timeSlot"
                 value={timeSlot}
                 onChange={(e) => setTimeSlot(e.target.value as any)}
-                className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
+                className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2 text-sm text-[#142347] focus:outline-none"
               >
                 <option value="FULL_DAY">Full Day (6 AM - 11 PM)</option>
                 <option value="MORNING">Morning (6 AM - 2 PM)</option>
@@ -219,33 +239,38 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-200 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="avail-guests"
+              className="block text-xs font-semibold text-[#233359] uppercase tracking-wider mb-1.5"
+            >
               Expected Guests
             </label>
             <div className="relative">
               <input
+                id="avail-guests"
+                name="guestCount"
                 type="number"
                 value={guestCount}
                 min="50"
                 max="3000"
                 step="50"
                 onChange={(e) => setGuestCount(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none pl-9"
+                className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2 text-sm text-[#142347] focus:outline-none pl-9"
               />
-              <Users className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <Users className="w-4 h-4 text-[#625565] absolute left-3 top-2.5" />
             </div>
           </div>
 
           <button
             type="submit"
             disabled={checking}
-            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] transition-all"
+            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] via-[#EBAEB6] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#D995A0]/30 flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] transition-all"
           >
             {checking ? (
               <span>Checking Live Slot...</span>
             ) : (
               <>
-                <Calendar className="w-4 h-4 text-slate-950" />
+                <Calendar className="w-4 h-4 text-[#142347]" />
                 <span>Verify Slot Availability</span>
               </>
             )}
@@ -257,22 +282,22 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
           <div
             className={`mt-4 p-4 rounded-2xl border text-xs animate-in fade-in duration-200 ${
               checkResult.available
-                ? 'bg-emerald-950/90 border-emerald-500/50 text-emerald-100 shadow-xl'
-                : 'bg-rose-950/90 border-rose-500/50 text-rose-100 shadow-xl'
+                ? 'bg-emerald-50/90 border-emerald-500/50 text-emerald-100 shadow-xl'
+                : 'bg-rose-50/90 border-rose-500/50 text-rose-100 shadow-xl'
             }`}
           >
             <div className="flex items-start gap-2.5">
               {checkResult.available ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
               ) : (
-                <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
               )}
               <div className="space-y-2 flex-1">
                 <p className="font-semibold text-sm leading-snug">{checkResult.message}</p>
                 {checkResult.available && (
                   <button
                     onClick={handleProceedToBook}
-                    className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-md"
+                    className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-[#142347] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-md"
                   >
                     <span>Proceed to Book This Date</span>
                     <ArrowRight className="w-4 h-4" />

@@ -155,20 +155,20 @@ export default function PackagesAdminPanel({
     <div className="space-y-6 animate-in fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-serif font-bold text-white">
+          <h1 className="text-2xl font-serif font-bold text-[#142347]">
             Convention Hall &amp; Event Packages
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#625565]">
             Manage both Convention Hall rental packages and configurable Event Management packages
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800">
+        <div className="inline-flex p-1 rounded-xl bg-white border border-[#E8BFC6]">
           <button
             type="button"
             onClick={() => setSubTab('EVENT')}
             className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
-              subTab === 'EVENT' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+              subTab === 'EVENT' ? 'bg-[#F0B4BE] text-[#142347]' : 'text-[#364468]'
             }`}
           >
             <ClipboardList className="w-3.5 h-3.5" />
@@ -178,7 +178,7 @@ export default function PackagesAdminPanel({
             type="button"
             onClick={() => setSubTab('HALL')}
             className={`px-4 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
-              subTab === 'HALL' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+              subTab === 'HALL' ? 'bg-[#F0B4BE] text-[#142347]' : 'text-[#364468]'
             }`}
           >
             <Building2 className="w-3.5 h-3.5" />
@@ -192,17 +192,17 @@ export default function PackagesAdminPanel({
         <div className="space-y-6">
           <form
             onSubmit={handleSaveEventPackage}
-            className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4"
+            className="p-6 rounded-3xl bg-white border border-[#E8BFC6] space-y-4"
           >
             <div className="flex justify-between items-center">
-              <h3 className="font-serif font-bold text-base text-white">
+              <h3 className="font-serif font-bold text-base text-[#142347]">
                 {editingEp ? `Edit Event Package: ${editingEp.name}` : 'Create Event Management Package'}
               </h3>
               {editingEp && (
                 <button
                   type="button"
                   onClick={resetEpForm}
-                  className="text-xs text-amber-400 underline"
+                  className="text-xs text-[#9E4554] underline"
                 >
                   Cancel Edit
                 </button>
@@ -211,17 +211,23 @@ export default function PackagesAdminPanel({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
+                id="admin-ep-name"
+                name="epName"
+                aria-label="Event Package Name"
                 type="text"
                 required
                 placeholder="Package Name"
                 value={epName}
                 onChange={(e) => setEpName(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <select
+                id="admin-ep-category"
+                name="epCategoryId"
+                aria-label="Event Package Category"
                 value={epCategoryId}
                 onChange={(e) => setEpCategoryId(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               >
                 {eventCategories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -230,19 +236,25 @@ export default function PackagesAdminPanel({
                 ))}
               </select>
               <input
+                id="admin-ep-badge"
+                name="epBadge"
+                aria-label="Event Package Badge"
                 type="text"
                 placeholder="Badge (e.g. Customizable)"
                 value={epBadge}
                 onChange={(e) => setEpBadge(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select
+                id="admin-ep-pricing-type"
+                name="epPricingType"
+                aria-label="Event Package Pricing Type"
                 value={epPricingType}
                 onChange={(e) => setEpPricingType(e.target.value as 'FIXED' | 'CUSTOM_QUOTE')}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               >
                 <option value="CUSTOM_QUOTE">Custom Quotation (Recommended)</option>
                 <option value="FIXED">Fixed Starting Price</option>
@@ -250,43 +262,55 @@ export default function PackagesAdminPanel({
 
               {epPricingType === 'FIXED' && (
                 <input
+                  id="admin-ep-price"
+                  name="epPrice"
+                  aria-label="Starting Price in INR"
                   type="number"
                   placeholder="Starting Price (INR)"
                   value={epPrice}
                   onChange={(e) => setEpPrice(e.target.value)}
-                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                  className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
                 />
               )}
             </div>
 
             <textarea
+              id="admin-ep-desc"
+              name="epDesc"
+              aria-label="Event Package Description"
               rows={2}
               placeholder="Description"
               value={epDesc}
               onChange={(e) => setEpDesc(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <textarea
+                id="admin-ep-services"
+                name="epServicesText"
+                aria-label="Included Services"
                 rows={3}
                 placeholder="Included Services (one per line)"
                 value={epServicesText}
                 onChange={(e) => setEpServicesText(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <textarea
+                id="admin-ep-addons"
+                name="epAddonsText"
+                aria-label="Optional Add-ons"
                 rows={3}
                 placeholder="Optional Add-ons (one per line)"
                 value={epAddonsText}
                 onChange={(e) => setEpAddonsText(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
 
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>{editingEp ? 'Update Event Package' : 'Create Event Package'}</span>
@@ -297,36 +321,36 @@ export default function PackagesAdminPanel({
             {eventPackages.map((ep) => (
               <div
                 key={ep.id}
-                className={`p-5 rounded-2xl bg-slate-900 border space-y-3 ${
-                  ep.isActive ? 'border-slate-800' : 'border-slate-800/50 opacity-60'
+                className={`p-5 rounded-2xl bg-white border space-y-3 ${
+                  ep.isActive ? 'border-[#E8BFC6]' : 'border-[#F0D2D8] opacity-60'
                 }`}
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <span className="text-[10px] font-bold text-rose-400 uppercase">
+                    <span className="text-[10px] font-bold text-rose-700 uppercase">
                       {ep.eventCategoryName}
                     </span>
-                    <h4 className="font-serif font-bold text-base text-white">{ep.name}</h4>
+                    <h4 className="font-serif font-bold text-base text-[#142347]">{ep.name}</h4>
                   </div>
                   <button
                     type="button"
                     onClick={() => toggleEventPkgActive(ep)}
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      ep.isActive ? 'bg-emerald-950 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                      ep.isActive ? 'bg-emerald-50 text-emerald-800' : 'bg-[#F8DCE1] text-[#625565]'
                     }`}
                   >
                     {ep.isActive ? 'Active' : 'Inactive'}
                   </button>
                 </div>
 
-                <div className="text-sm font-bold text-amber-400">
+                <div className="text-sm font-bold text-[#9E4554]">
                   {ep.pricingType === 'FIXED' && ep.price
                     ? `₹${ep.price.toLocaleString('en-IN')}`
                     : 'Custom Quotation'}
                 </div>
-                <p className="text-xs text-slate-400">{ep.description}</p>
+                <p className="text-xs text-[#625565]">{ep.description}</p>
 
-                <div className="flex gap-2 pt-2 border-t border-slate-800">
+                <div className="flex gap-2 pt-2 border-t border-[#E8BFC6]">
                   <button
                     type="button"
                     onClick={() => {
@@ -340,7 +364,7 @@ export default function PackagesAdminPanel({
                       setEpServicesText(ep.includedServices.join('\n'));
                       setEpAddonsText(ep.optionalAddons.join('\n'));
                     }}
-                    className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-semibold flex items-center justify-center gap-1"
+                    className="flex-1 py-1.5 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs text-[#A64857] font-semibold flex items-center justify-center gap-1"
                   >
                     <Edit className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -348,7 +372,7 @@ export default function PackagesAdminPanel({
                   <button
                     type="button"
                     onClick={() => deleteEventPkg(ep.id)}
-                    className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400"
+                    className="p-1.5 rounded-lg bg-[#FDF2F4] border border-[#E8BFC6] text-[#625565] hover:text-rose-700"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -364,17 +388,17 @@ export default function PackagesAdminPanel({
         <div className="space-y-6">
           <form
             onSubmit={handleSaveHallPackage}
-            className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4"
+            className="p-6 rounded-3xl bg-white border border-[#E8BFC6] space-y-4"
           >
             <div className="flex justify-between items-center">
-              <h3 className="font-serif font-bold text-base text-white">
+              <h3 className="font-serif font-bold text-base text-[#142347]">
                 {editingHp ? `Edit Hall Package: ${editingHp.name}` : 'Add Convention Hall Package'}
               </h3>
               {editingHp && (
                 <button
                   type="button"
                   onClick={resetHpForm}
-                  className="text-xs text-amber-400 underline"
+                  className="text-xs text-[#9E4554] underline"
                 >
                   Cancel Edit
                 </button>
@@ -383,25 +407,34 @@ export default function PackagesAdminPanel({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
+                id="admin-hp-name"
+                name="hpName"
+                aria-label="Hall Package Name"
                 type="text"
                 required
                 placeholder="Package Name"
                 value={hpName}
                 onChange={(e) => setHpName(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <input
+                id="admin-hp-price"
+                name="hpPrice"
+                aria-label="Hall Package Price"
                 type="number"
                 required
                 placeholder="Price (INR)"
                 value={hpPrice}
                 onChange={(e) => setHpPrice(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <select
+                id="admin-hp-hall"
+                name="hpHallId"
+                aria-label="Hall Package Hall"
                 value={hpHallId}
                 onChange={(e) => setHpHallId(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               >
                 {halls.map((h) => (
                   <option key={h.id} value={h.id}>
@@ -413,48 +446,63 @@ export default function PackagesAdminPanel({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <select
+                id="admin-hp-duration"
+                name="hpDuration"
+                aria-label="Hall Package Duration"
                 value={hpDuration}
                 onChange={(e) => setHpDuration(e.target.value as any)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               >
                 <option value="Full Day">Full Day</option>
                 <option value="Morning">Morning</option>
                 <option value="Evening">Evening</option>
               </select>
               <input
+                id="admin-hp-guests"
+                name="hpGuests"
+                aria-label="Hall Package Guest Capacity"
                 type="number"
                 placeholder="Guest Capacity"
                 value={hpGuests}
                 onChange={(e) => setHpGuests(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <input
+                id="admin-hp-badge"
+                name="hpBadge"
+                aria-label="Hall Package Badge"
                 type="text"
                 placeholder="Badge (e.g. Most Popular)"
                 value={hpBadge}
                 onChange={(e) => setHpBadge(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
 
             <textarea
+              id="admin-hp-desc"
+              name="hpDesc"
+              aria-label="Hall Package Description"
               rows={2}
               placeholder="Package Description"
               value={hpDesc}
               onChange={(e) => setHpDesc(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
             <textarea
+              id="admin-hp-services"
+              name="hpServicesText"
+              aria-label="Included Hall Services"
               rows={3}
               placeholder="Included Hall Services (one per line)"
               value={hpServicesText}
               onChange={(e) => setHpServicesText(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
 
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>{editingHp ? 'Update Hall Package' : 'Add Hall Package'}</span>
@@ -465,21 +513,21 @@ export default function PackagesAdminPanel({
             {hallPackages.map((pkg) => (
               <div
                 key={pkg.id}
-                className="p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-3"
+                className="p-5 rounded-2xl bg-white border border-[#E8BFC6] space-y-3"
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <span className="text-[10px] font-bold text-amber-400 uppercase">
+                    <span className="text-[10px] font-bold text-[#9E4554] uppercase">
                       {pkg.badge || 'Hall Package'}
                     </span>
-                    <h4 className="font-serif font-bold text-base text-white">{pkg.name}</h4>
+                    <h4 className="font-serif font-bold text-base text-[#142347]">{pkg.name}</h4>
                   </div>
-                  <div className="text-lg font-serif font-bold text-amber-400">
+                  <div className="text-lg font-serif font-bold text-[#9E4554]">
                     ₹{pkg.price.toLocaleString('en-IN')}
                   </div>
                 </div>
-                <p className="text-xs text-slate-400">{pkg.description}</p>
-                <div className="flex gap-2 pt-2 border-t border-slate-800">
+                <p className="text-xs text-[#625565]">{pkg.description}</p>
+                <div className="flex gap-2 pt-2 border-t border-[#E8BFC6]">
                   <button
                     type="button"
                     onClick={() => {
@@ -493,7 +541,7 @@ export default function PackagesAdminPanel({
                       setHpDesc(pkg.description);
                       setHpServicesText(pkg.includedServices.join('\n'));
                     }}
-                    className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-semibold flex items-center justify-center gap-1"
+                    className="flex-1 py-1.5 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs text-[#A64857] font-semibold flex items-center justify-center gap-1"
                   >
                     <Edit className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -501,7 +549,7 @@ export default function PackagesAdminPanel({
                   <button
                     type="button"
                     onClick={() => deleteHallPkg(pkg.id)}
-                    className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400"
+                    className="p-1.5 rounded-lg bg-[#FDF2F4] border border-[#E8BFC6] text-[#625565] hover:text-rose-700"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

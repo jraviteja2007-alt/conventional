@@ -109,19 +109,19 @@ export default function InteractiveGallery() {
   return (
     <section
       id="gallery"
-      className="py-24 bg-slate-900/60 border-t border-b border-white/5 relative scroll-mt-32"
+      className="py-24 bg-[#FFF8F9] border-t border-b border-white/5 relative scroll-mt-32"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Camera className="w-3.5 h-3.5" />
             <span>Venue & Event Media Gallery</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
             AKHEEL EVENTS Gallery
           </h2>
-          <p className="text-sm sm:text-base text-slate-400">
+          <p className="text-sm sm:text-base text-[#625565]">
             Browse verified photographs and media from our convention hall spaces, stage decorations, and events managed by Akheel Events.
           </p>
 
@@ -135,16 +135,16 @@ export default function InteractiveGallery() {
                   onClick={() => setActiveCategory(cat)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
                     activeCategory === cat
-                      ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                      ? 'bg-[#F0B4BE] text-[#142347] font-bold shadow-md shadow-[#D995A0]/25'
+                      : 'bg-[#F8DCE1] text-[#364468] hover:bg-[#F2C6CE] hover:text-[#142347]'
                   }`}
                 >
                   <span>{cat === 'ALL' ? 'All Media' : cat}</span>
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                       activeCategory === cat
-                        ? 'bg-slate-950 text-amber-300'
-                        : 'bg-slate-900 text-slate-400'
+                        ? 'bg-[#FDF2F4] text-[#A64857]'
+                        : 'bg-white text-[#625565]'
                     }`}
                   >
                     {count}
@@ -157,12 +157,12 @@ export default function InteractiveGallery() {
 
         {/* Gallery Grid */}
         {filteredItems.length === 0 ? (
-          <div className="py-16 text-center rounded-3xl border border-dashed border-slate-800 bg-slate-950/60">
-            <Camera className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-            <h3 className="text-lg font-serif font-bold text-white">
+          <div className="py-16 text-center rounded-3xl border border-dashed border-[#E8BFC6] bg-[#FDF2F4]/90">
+            <Camera className="w-10 h-10 text-[#8C7A88] mx-auto mb-3" />
+            <h3 className="text-lg font-serif font-bold text-[#142347]">
               No Media Uploaded Yet in &ldquo;{activeCategory}&rdquo;
             </h3>
-            <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
+            <p className="text-xs text-[#625565] mt-1 max-w-md mx-auto">
               Only approved, genuine Akheel Events photographs and videos are displayed here. Administrators can upload project media anytime from the Admin Dashboard.
             </p>
           </div>
@@ -172,7 +172,7 @@ export default function InteractiveGallery() {
               <div
                 key={item.id}
                 onClick={() => openLightbox(idx)}
-                className="group relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 cursor-pointer shadow-lg hover:border-amber-400/50 hover:shadow-2xl hover:shadow-amber-500/10 transition-all duration-300 aspect-[16/10]"
+                className="group relative rounded-2xl overflow-hidden bg-[#FDF2F4] border border-[#E8BFC6] cursor-pointer shadow-lg hover:border-[#B85D6B]/50 hover:shadow-2xl hover:shadow-[#D995A0]/15 transition-all duration-300 aspect-[16/10]"
               >
                 {item.mediaType === 'video' && item.videoUrl ? (
                   <video
@@ -189,11 +189,11 @@ export default function InteractiveGallery() {
                     loading="lazy"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/90 via-[#142347]/25 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
 
                 {/* Category Badge */}
                 <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5">
-                  <span className="px-2.5 py-1 rounded-md bg-slate-950/80 backdrop-blur-md border border-amber-500/30 text-[10px] font-bold text-amber-400 uppercase tracking-wider">
+                  <span className="px-2.5 py-1 rounded-md bg-[#FFF6F8]/95 backdrop-blur-md border border-[#E2A8B2] text-[10px] font-bold text-[#9E4554] uppercase tracking-wider">
                     {mapLegacyCategory(item.category)}
                   </span>
                   {item.mediaType === 'video' && (
@@ -204,16 +204,16 @@ export default function InteractiveGallery() {
                   )}
                 </div>
 
-                <div className="absolute top-3.5 right-3.5 p-2 rounded-full bg-slate-950/80 backdrop-blur-md text-white opacity-0 group-hover:opacity-100 transition-opacity border border-white/10">
-                  <Maximize2 className="w-4 h-4 text-amber-400" />
+                <div className="absolute top-3.5 right-3.5 p-2 rounded-full bg-[#FFF6F8]/95 backdrop-blur-md text-[#142347] opacity-0 group-hover:opacity-100 transition-opacity border border-white/10">
+                  <Maximize2 className="w-4 h-4 text-[#9E4554]" />
                 </div>
 
                 {/* Title & Caption */}
                 <div className="absolute bottom-4 left-4 right-4 text-left">
-                  <h4 className="text-base font-serif font-bold text-white group-hover:text-amber-300 transition-colors">
+                  <h4 className="text-base font-serif font-bold text-white group-hover:text-[#F7CBD1] transition-colors">
                     {item.title}
                   </h4>
-                  <p className="text-xs text-slate-300 line-clamp-1 mt-0.5">{item.caption}</p>
+                  <p className="text-xs text-[#F2DCE0] line-clamp-1 mt-0.5">{item.caption}</p>
                 </div>
               </div>
             ))}
@@ -228,7 +228,7 @@ export default function InteractiveGallery() {
           >
             <button
               onClick={closeLightbox}
-              className="absolute top-6 right-6 p-3 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white z-50 border border-white/15 hover:border-amber-400/50 transition-all"
+              className="absolute top-6 right-6 p-3 rounded-full bg-white/90 hover:bg-[#F9DDE2] text-[#142347] z-50 border border-white/15 hover:border-[#B85D6B]/50 transition-all"
               aria-label="Close Lightbox"
             >
               <X className="w-6 h-6" />
@@ -236,7 +236,7 @@ export default function InteractiveGallery() {
 
             <button
               onClick={handlePrev}
-              className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 p-3 sm:p-4 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white z-50 border border-white/15 hover:border-amber-400/50 transition-all"
+              className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 p-3 sm:p-4 rounded-full bg-white/90 hover:bg-[#F9DDE2] text-[#142347] z-50 border border-white/15 hover:border-[#B85D6B]/50 transition-all"
               aria-label="Previous Image"
             >
               <ChevronLeft className="w-6 h-6" />
@@ -244,7 +244,7 @@ export default function InteractiveGallery() {
 
             <button
               onClick={handleNext}
-              className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 p-3 sm:p-4 rounded-full bg-slate-900/80 hover:bg-slate-800 text-white z-50 border border-white/15 hover:border-amber-400/50 transition-all"
+              className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 p-3 sm:p-4 rounded-full bg-white/90 hover:bg-[#F9DDE2] text-[#142347] z-50 border border-white/15 hover:border-[#B85D6B]/50 transition-all"
               aria-label="Next Image"
             >
               <ChevronRight className="w-6 h-6" />
@@ -273,14 +273,14 @@ export default function InteractiveGallery() {
               </div>
 
               <div className="mt-4 text-center space-y-1 max-w-xl">
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold uppercase tracking-wider border border-amber-500/30">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F6CFD6] text-[#142347] text-[10px] font-bold uppercase tracking-wider border border-[#E2A8B2]">
                   {mapLegacyCategory(filteredItems[lightboxIndex].category)}
                 </span>
                 <h3 className="text-xl font-serif font-bold text-white">
                   {filteredItems[lightboxIndex].title}
                 </h3>
-                <p className="text-sm text-slate-300">{filteredItems[lightboxIndex].caption}</p>
-                <div className="text-xs text-amber-400 font-medium pt-1">
+                <p className="text-sm text-[#FCE8EC]">{filteredItems[lightboxIndex].caption}</p>
+                <div className="text-xs text-[#F4C7CC] font-medium pt-1">
                   {lightboxIndex + 1} of {filteredItems.length}
                 </div>
               </div>

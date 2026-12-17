@@ -19,7 +19,7 @@ async function PackagesPageContent() {
   const eventPackages = db.getEventPackages(true);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col">
+    <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col">
       <Navbar settings={settings} />
       <main className="flex-1">
         <PackagesSection
@@ -36,7 +36,7 @@ async function PackagesPageContent() {
 
 export default function PackagesPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 text-white p-10">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FDF2F4] text-[#142347] p-10">Loading...</div>}>
       <PackagesPageContent />
     </Suspense>
   );

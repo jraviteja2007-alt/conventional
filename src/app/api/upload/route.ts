@@ -2,6 +2,20 @@ import { NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 
+const ALLOWED_IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+const ALLOWED_VIDEO_EXTS = new Set(['.mp4', '.webm']);
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB
+
+const MIME_BY_EXT: Record<string, string> = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+};
+
 export async function POST(request: Request) {
   try {
     const contentType = request.headers.get('content-type') || '';
@@ -23,12 +37,31 @@ export async function POST(request: Request) {
       const bytes = await file.arrayBuffer();
       const buffer = Buffer.from(bytes);
 
-      const ext = path.extname(file.name) || '.jpg';
+      if (buffer.length === 0 || buffer.length > MAX_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { success: false, message: 'File size must be between 1 byte and 20 MB' },
+          { status: 400 }
+        );
+      }
+
+      const rawExt = (path.extname(file.name) || '.jpg').toLowerCase();
+      const isAllowed = ALLOWED_IMAGE_EXTS.has(rawExt) || ALLOWED_VIDEO_EXTS.has(rawExt);
+      if (!isAllowed) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Unsupported file type. Allowed: jpg, jpeg, png, webp, gif, mp4, webm.',
+          },
+          { status: 400 }
+        );
+      }
+
+      const ext = rawExt;
       const cleanBase = path
         .basename(file.name, ext)
         .replace(/[^a-zA-Z0-9_-]/g, '_')
         .slice(0, 30);
-      const filename = `ae_${cleanBase || 'media'}_${Date.now()}${ext.toLowerCase()}`;
+      const filename = `ae_${cleanBase || 'media'}_${Date.now()}${ext}`;
       const filePath = path.join(uploadsDir, filename);
 
       let publicUrl = `/uploads/${filename}`;
@@ -39,19 +72,7 @@ export async function POST(request: Request) {
         fs.writeFileSync(filePath, buffer);
       } catch (writeErr) {
         console.warn('Filesystem write not permitted, using Data URL fallback', writeErr);
-        const lowerExt = ext.toLowerCase();
-        const mimeType =
-          lowerExt === '.png'
-            ? 'image/png'
-            : lowerExt === '.webp'
-            ? 'image/webp'
-            : lowerExt === '.gif'
-            ? 'image/gif'
-            : lowerExt === '.mp4'
-            ? 'video/mp4'
-            : lowerExt === '.webm'
-            ? 'video/webm'
-            : 'image/jpeg';
+        const mimeType = MIME_BY_EXT[ext] || 'image/jpeg';
         publicUrl = `data:${mimeType};base64,${buffer.toString('base64')}`;
       }
 
@@ -76,17 +97,27 @@ export async function POST(request: Request) {
         );
       }
 
-      const match = dataUrl.match(/^data:(image|video)\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+      const match = dataUrl.match(/^data:(image|video)\/(jpeg|jpg|png|webp|gif|mp4|webm);base64,(.+)$/i);
       if (!match) {
         return NextResponse.json(
-          { success: false, message: 'Invalid base64 media data' },
+          {
+            success: false,
+            message: 'Invalid or unsupported base64 media format (allowed: jpg, png, webp, gif, mp4, webm)',
+          },
           { status: 400 }
         );
       }
 
-      const ext = `.${match[2] === 'jpeg' ? 'jpg' : match[2]}`;
+      const subtype = match[2].toLowerCase();
+      const ext = `.${subtype === 'jpeg' ? 'jpg' : subtype}`;
       const base64Data = match[3];
       const buffer = Buffer.from(base64Data, 'base64');
+      if (buffer.length === 0 || buffer.length > MAX_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { success: false, message: 'Media payload exceeds 20 MB limit' },
+          { status: 400 }
+        );
+      }
 
       const cleanBase = customName
         ? customName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30)

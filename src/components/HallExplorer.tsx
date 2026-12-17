@@ -28,19 +28,19 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
   const selectedHall = halls.find((h) => h.id === activeTab) || halls[0];
 
   return (
-    <section id="halls" className="py-24 bg-slate-950 text-white relative">
+    <section id="halls" className="py-24 bg-[#FDF2F4] text-[#142347] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
               <Crown className="w-3.5 h-3.5" />
               <span>Architectural Elegance</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
               Explore Our Grand Event Spaces
             </h2>
-            <p className="text-sm sm:text-base text-slate-400">
+            <p className="text-sm sm:text-base text-[#625565]">
               From grand 1,500-guest wedding ceremonies to corporate symposiums, explore our versatile air-conditioned halls and dining arenas in Tangutur.
             </p>
           </div>
@@ -48,14 +48,14 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowComparison(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-semibold text-xs tracking-wide transition-all shadow-md"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#F9DDE2] border border-[#E2A8B2] text-[#A64857] font-semibold text-xs tracking-wide transition-all shadow-md"
             >
-              <Scale className="w-4 h-4 text-amber-400" />
+              <Scale className="w-4 h-4 text-[#9E4554]" />
               <span>Compare All Halls</span>
             </button>
             <Link
               href="/book"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-md hover:scale-[1.02] transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-md hover:scale-[1.02] transition-all"
             >
               <span>Book Space</span>
               <ArrowRight className="w-4 h-4" />
@@ -64,7 +64,7 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
         </div>
 
         {/* Hall Selection Tabs */}
-        <div className="flex flex-wrap gap-3 pb-8 border-b border-slate-800">
+        <div className="flex flex-wrap gap-3 pb-8 border-b border-[#E8BFC6]">
           {halls.map((hall) => {
             const isActive = hall.id === activeTab;
             return (
@@ -73,18 +73,18 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                 onClick={() => setActiveTab(hall.id)}
                 className={`flex items-center gap-3 px-5 py-3 rounded-2xl border text-sm font-semibold transition-all ${
                   isActive
-                    ? 'bg-amber-500/10 border-amber-400 text-amber-300 shadow-lg shadow-amber-500/10'
-                    : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+                    ? 'bg-[#FCE8EC] border-[#C46B79] text-[#A64857] shadow-lg shadow-[#D995A0]/15'
+                    : 'bg-[#FFF8F9] border-[#E8BFC6] text-[#625565] hover:text-[#142347] hover:border-[#C97C88]'
                 }`}
               >
                 <div
                   className={`w-2.5 h-2.5 rounded-full ${
-                    isActive ? 'bg-amber-400 ring-4 ring-amber-400/20' : 'bg-slate-600'
+                    isActive ? 'bg-[#E598A4] ring-4 ring-[#E2A8B2]/40' : 'bg-[#D6A4AE]'
                   }`}
                 />
                 <span className="font-serif">{hall.name}</span>
                 {hall.isPopular && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold uppercase">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#F0B4BE] text-[#142347] font-bold uppercase">
                     Popular
                   </span>
                 )}
@@ -95,7 +95,7 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
 
         {/* Active Hall Showcase Card */}
         {selectedHall && (
-          <div className="mt-8 bg-slate-900/70 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+          <div className="mt-8 bg-white/90 border border-[#E8BFC6] rounded-3xl overflow-hidden shadow-2xl">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
               {/* Left: Gallery Image Preview */}
               <div className="lg:col-span-7 relative min-h-[380px] lg:min-h-[520px]">
@@ -105,28 +105,28 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                   fill
                   className="object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/85 via-[#142347]/20 to-transparent" />
 
                 {/* Floating Badge */}
-                <div className="absolute top-6 left-6 px-3.5 py-1.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-amber-400/40 text-amber-300 text-xs font-semibold flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <div className="absolute top-6 left-6 px-3.5 py-1.5 rounded-full bg-[#FFF6F8]/95 backdrop-blur-md border border-[#D995A0] text-[#A64857] text-xs font-semibold flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#9E4554]" />
                   <span>{selectedHall.tagline}</span>
                 </div>
 
                 {/* Bottom stats inside image */}
                 <div className="absolute bottom-6 left-6 right-6 flex flex-wrap gap-3">
-                  <div className="bg-slate-950/85 backdrop-blur-md border border-white/10 rounded-xl px-4 py-2 text-xs">
-                    <span className="text-slate-400 block text-[10px]">Total Area</span>
+                  <div className="bg-[#142347]/90 backdrop-blur-md border border-[#F4C7CC]/30 rounded-xl px-4 py-2 text-xs">
+                    <span className="text-[#E6CED4] block text-[10px]">Total Area</span>
                     <strong className="text-white text-sm font-serif">
                       {selectedHall.areaSqFt.toLocaleString('en-IN')} Sq.Ft
                     </strong>
                   </div>
-                  <div className="bg-slate-950/85 backdrop-blur-md border border-white/10 rounded-xl px-4 py-2 text-xs">
-                    <span className="text-slate-400 block text-[10px]">Dimensions</span>
+                  <div className="bg-[#142347]/90 backdrop-blur-md border border-[#F4C7CC]/30 rounded-xl px-4 py-2 text-xs">
+                    <span className="text-[#E6CED4] block text-[10px]">Dimensions</span>
                     <strong className="text-white text-sm font-serif">{selectedHall.dimensions}</strong>
                   </div>
-                  <div className="bg-slate-950/85 backdrop-blur-md border border-white/10 rounded-xl px-4 py-2 text-xs">
-                    <span className="text-slate-400 block text-[10px]">Ceiling Clearance</span>
+                  <div className="bg-[#142347]/90 backdrop-blur-md border border-[#F4C7CC]/30 rounded-xl px-4 py-2 text-xs">
+                    <span className="text-[#E6CED4] block text-[10px]">Ceiling Clearance</span>
                     <strong className="text-white text-sm font-serif">{selectedHall.heightFt} Feet High</strong>
                   </div>
                 </div>
@@ -136,74 +136,74 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
               <div className="lg:col-span-5 p-7 sm:p-9 flex flex-col justify-between space-y-6">
                 <div>
                   <div className="space-y-2">
-                    <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+                    <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#142347]">
                       {selectedHall.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#364468] leading-relaxed">
                       {selectedHall.description}
                     </p>
                   </div>
 
                   {/* Capacity & Infrastructure Badges */}
                   <div className="grid grid-cols-2 gap-3 my-6">
-                    <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                      <div className="flex items-center gap-2 text-amber-400 text-xs mb-1">
+                    <div className="p-3 rounded-xl bg-[#FDF2F4] border border-[#E8BFC6]">
+                      <div className="flex items-center gap-2 text-[#9E4554] text-xs mb-1">
                         <Users className="w-4 h-4" />
                         <span>Seating Capacity</span>
                       </div>
-                      <div className="text-lg font-bold text-white font-serif">
+                      <div className="text-lg font-bold text-[#142347] font-serif">
                         {selectedHall.capacitySeated} Guests
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#625565]">
                         Up to {selectedHall.capacityFloating} Floating
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                      <div className="flex items-center gap-2 text-cyan-400 text-xs mb-1">
+                    <div className="p-3 rounded-xl bg-[#FDF2F4] border border-[#E8BFC6]">
+                      <div className="flex items-center gap-2 text-[#142347] text-xs mb-1">
                         <Snowflake className="w-4 h-4" />
                         <span>Dining Capacity</span>
                       </div>
-                      <div className="text-lg font-bold text-white font-serif">
+                      <div className="text-lg font-bold text-[#142347] font-serif">
                         {selectedHall.diningCapacity} Seated
                       </div>
-                      <div className="text-[11px] text-slate-400">Per batch dining</div>
+                      <div className="text-[11px] text-[#625565]">Per batch dining</div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
-                      <div className="flex items-center gap-2 text-emerald-400 text-xs mb-1">
+                    <div className="p-3 rounded-xl bg-[#FDF2F4] border border-[#E8BFC6]">
+                      <div className="flex items-center gap-2 text-emerald-700 text-xs mb-1">
                         <Car className="w-4 h-4" />
                         <span>Parking Allowance</span>
                       </div>
-                      <div className="text-base font-bold text-white font-serif">
+                      <div className="text-base font-bold text-[#142347] font-serif">
                         {selectedHall.parkingCapacityCars} Cars
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-[#625565]">
                         + {selectedHall.parkingCapacityBikes} Two-wheelers
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div className="p-3 rounded-xl bg-[#FDF2F4] border border-[#E8BFC6]">
                       <div className="flex items-center gap-2 text-purple-400 text-xs mb-1">
                         <BedDouble className="w-4 h-4" />
                         <span>AC Suites Included</span>
                       </div>
-                      <div className="text-base font-bold text-white font-serif">
+                      <div className="text-base font-bold text-[#142347] font-serif">
                         {selectedHall.roomsIncluded} Deluxe Rooms
                       </div>
-                      <div className="text-[11px] text-slate-400">Attached restrooms</div>
+                      <div className="text-[11px] text-[#625565]">Attached restrooms</div>
                     </div>
                   </div>
 
                   {/* Key Features List */}
                   <div>
-                    <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
+                    <h4 className="text-xs font-semibold text-[#625565] uppercase tracking-wider mb-2.5">
                       Space Highlights & Amenities
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {selectedHall.features.slice(0, 6).map((feat, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-xs text-slate-300">
-                          <Check className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                        <div key={idx} className="flex items-start gap-2 text-xs text-[#364468]">
+                          <Check className="w-3.5 h-3.5 text-[#9E4554] shrink-0 mt-0.5" />
                           <span>{feat}</span>
                         </div>
                       ))}
@@ -212,19 +212,19 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                 </div>
 
                 {/* Base Pricing & Direct Booking */}
-                <div className="pt-6 border-t border-slate-800 space-y-4">
+                <div className="pt-6 border-t border-[#E8BFC6] space-y-4">
                   <div className="flex items-baseline justify-between">
                     <div>
-                      <span className="text-xs text-slate-400">Base Rental Starts From</span>
-                      <div className="text-2xl font-serif font-bold text-amber-400">
+                      <span className="text-xs text-[#625565]">Base Rental Starts From</span>
+                      <div className="text-2xl font-serif font-bold text-[#9E4554]">
                         ₹{selectedHall.basePriceMorning.toLocaleString('en-IN')}{' '}
-                        <span className="text-xs font-sans text-slate-400">/ Morning Slot</span>
+                        <span className="text-xs font-sans text-[#625565]">/ Morning Slot</span>
                       </div>
                     </div>
 
-                    <div className="text-right text-xs text-slate-400">
+                    <div className="text-right text-xs text-[#625565]">
                       <span>Full Day Access</span>
-                      <div className="text-sm font-semibold text-white">
+                      <div className="text-sm font-semibold text-[#142347]">
                         ₹{selectedHall.basePriceFullDay.toLocaleString('en-IN')}
                       </div>
                     </div>
@@ -232,7 +232,7 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
 
                   <Link
                     href={`/book?hallId=${selectedHall.id}`}
-                    className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] via-[#EBAEB6] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#D995A0]/30 flex items-center justify-center gap-2 transition-all"
                   >
                     <span>Proceed to Book {selectedHall.name}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -246,18 +246,18 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
         {/* Side-by-Side Comparison Modal */}
         {showComparison && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
-            <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
-              <div className="flex justify-between items-center border-b border-slate-800 pb-4">
+            <div className="bg-white border border-[#DFB0B8] rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
+              <div className="flex justify-between items-center border-b border-[#E8BFC6] pb-4">
                 <div>
-                  <h3 className="text-2xl font-serif font-bold text-white flex items-center gap-2">
-                    <Scale className="w-6 h-6 text-amber-400" />
+                  <h3 className="text-2xl font-serif font-bold text-[#142347] flex items-center gap-2">
+                    <Scale className="w-6 h-6 text-[#9E4554]" />
                     <span>Hall Comparison Matrix</span>
                   </h3>
-                  <p className="text-xs text-slate-400">Compare capacities, dimensions, and rental options</p>
+                  <p className="text-xs text-[#625565]">Compare capacities, dimensions, and rental options</p>
                 </div>
                 <button
                   onClick={() => setShowComparison(false)}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300"
+                  className="p-2 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#364468]"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -267,26 +267,26 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-slate-800 text-slate-400">
+                    <tr className="border-b border-[#E8BFC6] text-[#625565]">
                       <th className="py-3 px-4 font-semibold uppercase tracking-wider">Metric</th>
                       {halls.map((h) => (
-                        <th key={h.id} className="py-3 px-4 font-bold text-amber-400 font-serif text-base">
+                        <th key={h.id} className="py-3 px-4 font-bold text-[#9E4554] font-serif text-base">
                           {h.name}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                  <tbody className="divide-y divide-[#EBC7CE]/60 text-[#364468]">
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Total Area</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Total Area</td>
                       {halls.map((h) => (
-                        <td key={h.id} className="py-3 px-4 font-medium text-white">
+                        <td key={h.id} className="py-3 px-4 font-medium text-[#142347]">
                           {h.areaSqFt.toLocaleString('en-IN')} sq.ft
                         </td>
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Dimensions</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Dimensions</td>
                       {halls.map((h) => (
                         <td key={h.id} className="py-3 px-4">
                           {h.dimensions}
@@ -294,15 +294,15 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Seating Capacity</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Seating Capacity</td>
                       {halls.map((h) => (
-                        <td key={h.id} className="py-3 px-4 font-bold text-emerald-400">
+                        <td key={h.id} className="py-3 px-4 font-bold text-emerald-700">
                           {h.capacitySeated} Guests
                         </td>
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Floating Capacity</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Floating Capacity</td>
                       {halls.map((h) => (
                         <td key={h.id} className="py-3 px-4">
                           {h.capacityFloating} Guests
@@ -310,7 +310,7 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Dining Capacity</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Dining Capacity</td>
                       {halls.map((h) => (
                         <td key={h.id} className="py-3 px-4 font-semibold text-cyan-300">
                           {h.diningCapacity} Seated
@@ -318,23 +318,23 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Morning Slot Rate</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Morning Slot Rate</td>
                       {halls.map((h) => (
-                        <td key={h.id} className="py-3 px-4 font-bold text-amber-400">
+                        <td key={h.id} className="py-3 px-4 font-bold text-[#9E4554]">
                           ₹{h.basePriceMorning.toLocaleString('en-IN')}
                         </td>
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Full Day Rate</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Full Day Rate</td>
                       {halls.map((h) => (
-                        <td key={h.id} className="py-3 px-4 font-bold text-amber-400">
+                        <td key={h.id} className="py-3 px-4 font-bold text-[#9E4554]">
                           ₹{h.basePriceFullDay.toLocaleString('en-IN')}
                         </td>
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">AC Guest Rooms</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">AC Guest Rooms</td>
                       {halls.map((h) => (
                         <td key={h.id} className="py-3 px-4">
                           {h.roomsIncluded} Rooms
@@ -342,7 +342,7 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                       ))}
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-semibold text-slate-400">Car Parking</td>
+                      <td className="py-3 px-4 font-semibold text-[#625565]">Car Parking</td>
                       {halls.map((h) => (
                         <td key={h.id} className="py-3 px-4">
                           {h.parkingCapacityCars} Cars
@@ -353,10 +353,10 @@ export default function HallExplorer({ halls = [] }: HallExplorerProps) {
                 </table>
               </div>
 
-              <div className="flex justify-end pt-4 border-t border-slate-800">
+              <div className="flex justify-end pt-4 border-t border-[#E8BFC6]">
                 <button
                   onClick={() => setShowComparison(false)}
-                  className="px-6 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider"
+                  className="px-6 py-2.5 rounded-xl bg-[#F0B4BE] text-[#142347] font-bold text-xs uppercase tracking-wider"
                 >
                   Close Comparison
                 </button>

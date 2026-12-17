@@ -27,25 +27,25 @@ export default function LocationSection({ settings }: LocationSectionProps) {
   const whatsapp = settings?.whatsapp || '+919440258592';
 
   return (
-    <section id="contact" className="py-24 bg-slate-900/50 text-white relative border-t border-white/5">
+    <section id="contact" className="py-24 bg-[#FFF8F9] text-[#142347] relative border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Navigation className="w-3.5 h-3.5" />
             <span>Prime Highway Connectivity</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
             Location, Directions & Map
           </h2>
-          <p className="text-sm sm:text-base text-slate-400">
+          <p className="text-sm sm:text-base text-[#625565]">
             Conveniently situated right near the Indian Petrol Station on Kondepi Road, Tangutur. Effortlessly accessible for guests arriving via NH16, Ongole, and Prakasam district.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Interactive Map Embed (7 Columns) */}
-          <div className="lg:col-span-7 bg-slate-950 rounded-3xl border border-slate-800 overflow-hidden shadow-2xl relative min-h-[400px]">
+          <div className="lg:col-span-7 bg-[#FDF2F4] rounded-3xl border border-[#E8BFC6] overflow-hidden shadow-2xl relative min-h-[400px]">
             <iframe
               src={googleMapsEmbed}
               width="100%"
@@ -58,16 +58,16 @@ export default function LocationSection({ settings }: LocationSectionProps) {
               className="w-full h-full filter invert-[0.9] hue-rotate-180 contrast-125"
             />
             {/* Overlay Banner */}
-            <div className="absolute bottom-4 left-4 right-4 bg-slate-950/90 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-2xl flex items-center justify-between text-xs">
+            <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md border border-[#DFB0B8]/80 p-3.5 rounded-2xl flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-rose-400 shrink-0" />
-                <span className="text-white font-medium truncate">{brandName}, Tangutur (Lat: 15.3434, Long: 80.0301)</span>
+                <MapPin className="w-4 h-4 text-rose-700 shrink-0" />
+                <span className="text-[#142347] font-medium truncate">{brandName}, Tangutur (Lat: 15.3434, Long: 80.0301)</span>
               </div>
               <a
                 href={googleMapsLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold shrink-0 flex items-center gap-1 hover:bg-amber-400 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#F0B4BE] text-[#142347] font-bold shrink-0 flex items-center gap-1 hover:bg-[#E7A3AD] transition-colors"
               >
                 <span>Navigate</span>
                 <ExternalLink className="w-3 h-3" />
@@ -76,60 +76,60 @@ export default function LocationSection({ settings }: LocationSectionProps) {
           </div>
 
           {/* Right: Distance Guide & Fast Contact (5 Columns) */}
-          <div className="lg:col-span-5 bg-slate-950 rounded-3xl border border-slate-800 p-7 flex flex-col justify-between shadow-2xl space-y-6">
+          <div className="lg:col-span-5 bg-[#FDF2F4] rounded-3xl border border-[#E8BFC6] p-7 flex flex-col justify-between shadow-2xl space-y-6">
             <div className="space-y-6">
               <div>
-                <h3 className="text-xl font-serif font-bold text-white">
+                <h3 className="text-xl font-serif font-bold text-[#142347]">
                   Visit &amp; Tour {brandName}
                 </h3>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-[#625565] mt-1 leading-relaxed">
                   {address}
                 </p>
-                <div className="text-xs text-amber-400 font-semibold mt-2">
+                <div className="text-xs text-[#9E4554] font-semibold mt-2">
                   Landmark: {landmark}
                 </div>
               </div>
 
               {/* Transit Distance Highlights */}
               <div className="space-y-3">
-                <h4 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                <h4 className="text-xs font-semibold text-[#625565] uppercase tracking-wider">
                   Transit & Landmark Proximity
                 </h4>
 
-                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800/80 flex items-center justify-between text-xs">
+                <div className="p-3.5 rounded-2xl bg-white border border-[#ECC6CD] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Car className="w-4 h-4 text-emerald-400" />
-                    <span className="text-slate-200">From Ongole City Center (NH16)</span>
+                    <Car className="w-4 h-4 text-emerald-700" />
+                    <span className="text-[#233359]">From Ongole City Center (NH16)</span>
                   </div>
-                  <strong className="text-amber-400 font-serif">15 km (18 mins)</strong>
+                  <strong className="text-[#9E4554] font-serif">15 km (18 mins)</strong>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800/80 flex items-center justify-between text-xs">
+                <div className="p-3.5 rounded-2xl bg-white border border-[#ECC6CD] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Train className="w-4 h-4 text-cyan-400" />
-                    <span className="text-slate-200">From Tangutur Railway Station</span>
+                    <Train className="w-4 h-4 text-[#142347]" />
+                    <span className="text-[#233359]">From Tangutur Railway Station</span>
                   </div>
-                  <strong className="text-amber-400 font-serif">2.0 km (4 mins)</strong>
+                  <strong className="text-[#9E4554] font-serif">2.0 km (4 mins)</strong>
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800/80 flex items-center justify-between text-xs">
+                <div className="p-3.5 rounded-2xl bg-white border border-[#ECC6CD] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
                     <Building className="w-4 h-4 text-purple-400" />
-                    <span className="text-slate-200">From Singarayakonda Bus Stand</span>
+                    <span className="text-[#233359]">From Singarayakonda Bus Stand</span>
                   </div>
-                  <strong className="text-amber-400 font-serif">11 km (15 mins)</strong>
+                  <strong className="text-[#9E4554] font-serif">11 km (15 mins)</strong>
                 </div>
               </div>
             </div>
 
             {/* Quick Contact Action CTAs */}
-            <div className="space-y-3 pt-6 border-t border-slate-800">
+            <div className="space-y-3 pt-6 border-t border-[#E8BFC6]">
               <div className="grid grid-cols-2 gap-3">
                 <a
                   href={`tel:${phone}`}
-                  className="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-slate-700 transition-all"
+                  className="py-3 px-4 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#142347] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 border border-[#DFB0B8] transition-all"
                 >
-                  <Phone className="w-4 h-4 text-amber-400" />
+                  <Phone className="w-4 h-4 text-[#9E4554]" />
                   <span>Call Venue</span>
                 </a>
 
@@ -148,7 +148,7 @@ export default function LocationSection({ settings }: LocationSectionProps) {
                 href={googleMapsLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/20"
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#D995A0]/25"
               >
                 <Navigation className="w-4 h-4" />
                 <span>Open Google Maps Directions</span>

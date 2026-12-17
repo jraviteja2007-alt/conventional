@@ -17,7 +17,7 @@ async function GalleryPageContent() {
   const settings = db.getSettings();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col">
+    <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col">
       <Navbar settings={settings} />
       <main className="flex-1">
         <InteractiveGallery />
@@ -30,7 +30,7 @@ async function GalleryPageContent() {
 
 export default function GalleryPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 text-white p-10">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FDF2F4] text-[#142347] p-10">Loading...</div>}>
       <GalleryPageContent />
     </Suspense>
   );

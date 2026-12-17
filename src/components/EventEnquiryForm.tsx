@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import Link from 'next/link';
 import {
   Send,
@@ -38,6 +38,7 @@ export default function EventEnquiryForm({
   allowModeSwitch = true,
   onSubmitted,
 }: EventEnquiryFormProps) {
+  const uid = useId();
   const [enquiryType, setEnquiryType] = useState<EventEnquiryType>(defaultMode);
   const [categories, setCategories] = useState<EventCategory[]>([]);
   const [services, setServices] = useState<EventServiceItem[]>([]);
@@ -166,28 +167,28 @@ export default function EventEnquiryForm({
 
   if (createdEnquiry) {
     return (
-      <div className="py-10 px-6 text-center space-y-4 bg-slate-950/90 border border-emerald-500/40 rounded-2xl">
-        <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
+      <div className="py-10 px-6 text-center space-y-4 bg-white/95 border border-emerald-500/40 rounded-2xl">
+        <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-700 flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-8 h-8" />
         </div>
-        <div className="inline-block px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-xs font-bold">
+        <div className="inline-block px-3 py-1 rounded-full bg-[#F8DCE1] border border-[#E2A8B2] text-[#A64857] font-mono text-xs font-bold">
           Ref: {createdEnquiry.enquiryNumber}
         </div>
-        <h3 className="text-2xl font-serif font-bold text-white">
+        <h3 className="text-2xl font-serif font-bold text-[#142347]">
           Event Enquiry Submitted!
         </h3>
-        <p className="text-sm text-slate-300 max-w-lg mx-auto">
-          Thank you, <strong className="text-amber-300">{createdEnquiry.customerName}</strong>. We have recorded your{' '}
-          <span className="text-white font-semibold">{createdEnquiry.eventCategory}</span> enquiry. Our team will review your requirements and prepare a tailored quotation for your approval.
+        <p className="text-sm text-[#364468] max-w-lg mx-auto">
+          Thank you, <strong className="text-[#A64857]">{createdEnquiry.customerName}</strong>. We have recorded your{' '}
+          <span className="text-[#142347] font-semibold">{createdEnquiry.eventCategory}</span> enquiry. Our team will review your requirements and prepare a tailored quotation for your approval.
         </p>
-        <p className="text-[11px] text-slate-400 max-w-md mx-auto">
+        <p className="text-[11px] text-[#625565] max-w-md mx-auto">
           Note: Submitting an enquiry does not lock a hall slot or confirm a booking. Confirmation occurs after quotation approval and advance payment.
         </p>
 
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <Link
             href="/my-bookings"
-            className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider"
+            className="px-5 py-2.5 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase tracking-wider"
           >
             Track Enquiry & Quotations
           </Link>
@@ -198,7 +199,7 @@ export default function EventEnquiryForm({
               setAdditionalRequirements('');
               setSelectedServiceIds([]);
             }}
-            className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold"
+            className="px-5 py-2.5 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#142347] text-xs font-semibold"
           >
             Submit Another Enquiry
           </button>
@@ -211,9 +212,9 @@ export default function EventEnquiryForm({
     <form onSubmit={handleSubmit} className="space-y-5">
       {allowModeSwitch && (
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+          <span className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-2">
             Enquiry Type
-          </label>
+          </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {[
               {
@@ -244,16 +245,16 @@ export default function EventEnquiryForm({
                   onClick={() => setEnquiryType(mode.id)}
                   className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
                     active
-                      ? 'bg-amber-500/15 border-amber-400 text-white shadow-md'
-                      : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-white'
+                      ? 'bg-[#F8DCE1] border-[#C46B79] text-[#142347] shadow-md'
+                      : 'bg-white/90 border-[#E8BFC6] text-[#625565] hover:text-[#142347]'
                   }`}
                 >
                   <Icon
-                    className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-amber-400' : 'text-slate-500'}`}
+                    className={`w-4 h-4 mt-0.5 shrink-0 ${active ? 'text-[#9E4554]' : 'text-[#7B6B7A]'}`}
                   />
                   <div>
                     <div className="text-xs font-bold">{mode.label}</div>
-                    <div className="text-[10px] text-slate-400">{mode.sub}</div>
+                    <div className="text-[10px] text-[#625565]">{mode.sub}</div>
                   </div>
                 </button>
               );
@@ -265,43 +266,61 @@ export default function EventEnquiryForm({
       {/* Customer Basic Info */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-name`}
+            className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+          >
             Customer Name *
           </label>
           <input
+            id={`${uid}-name`}
+            name="customerName"
+            autoComplete="name"
             type="text"
             required
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
             placeholder="Your full name"
-            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-phone`}
+            className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+          >
             Mobile Number *
           </label>
           <input
+            id={`${uid}-phone`}
+            name="customerPhone"
+            autoComplete="tel"
             type="tel"
             required
             value={customerPhone}
             onChange={(e) => setCustomerPhone(e.target.value)}
             placeholder="+91 98480 12345"
-            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-email`}
+            className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+          >
             Email Address
           </label>
           <input
+            id={`${uid}-email`}
+            name="customerEmail"
+            autoComplete="email"
             type="email"
             value={customerEmail}
             onChange={(e) => setCustomerEmail(e.target.value)}
             placeholder="name@example.com"
-            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
         </div>
       </div>
@@ -309,13 +328,18 @@ export default function EventEnquiryForm({
       {/* Event Details */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-category`}
+            className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+          >
             Event Category *
           </label>
           <select
+            id={`${uid}-category`}
+            name="eventCategory"
             value={eventCategory}
             onChange={(e) => setEventCategory(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           >
             {categories.length > 0 ? (
               categories.map((cat) => (
@@ -338,56 +362,76 @@ export default function EventEnquiryForm({
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-date`}
+            className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+          >
             Preferred Event Date
           </label>
           <input
+            id={`${uid}-date`}
+            name="preferredDate"
             type="date"
             value={preferredDate}
             onChange={(e) => setPreferredDate(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none [color-scheme:dark]"
+            className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none [color-scheme:light]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-guests`}
+            className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+          >
             Expected Guests
           </label>
           <input
+            id={`${uid}-guests`}
+            name="guestCount"
             type="number"
             min="10"
             value={guestCount}
             onChange={(e) => setGuestCount(e.target.value)}
             placeholder="e.g. 500"
-            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+          <label
+            htmlFor={`${uid}-budget`}
+            className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+          >
             Estimated Budget
           </label>
           <input
+            id={`${uid}-budget`}
+            name="estimatedBudget"
             type="text"
             value={estimatedBudget}
             onChange={(e) => setEstimatedBudget(e.target.value)}
             placeholder="e.g. ₹1.5L – ₹3L / Flexible"
-            className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+            className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
         </div>
       </div>
 
       {/* Location or Hall + Slot Selection */}
       {(enquiryType === 'COMPLETE_SOLUTION' || enquiryType === 'HALL_ONLY') && halls.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-900/70 border border-amber-500/25">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-white/90 border border-[#E6B3BC]">
           <div>
-            <label className="block text-xs font-semibold text-amber-300 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor={`${uid}-hall`}
+              className="block text-xs font-semibold text-[#A64857] uppercase tracking-wider mb-1.5"
+            >
               Preferred Convention Hall
             </label>
             <select
+              id={`${uid}-hall`}
+              name="hallId"
               value={hallId}
               onChange={(e) => setHallId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
             >
               {halls.map((h) => (
                 <option key={h.id} value={h.id}>
@@ -397,13 +441,18 @@ export default function EventEnquiryForm({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-amber-300 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor={`${uid}-slot`}
+              className="block text-xs font-semibold text-[#A64857] uppercase tracking-wider mb-1.5"
+            >
               Preferred Time Slot
             </label>
             <select
+              id={`${uid}-slot`}
+              name="timeSlot"
               value={timeSlot}
               onChange={(e) => setTimeSlot(e.target.value as TimeSlot)}
-              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
             >
               <option value="FULL_DAY">Full Day</option>
               <option value="MORNING">Morning Slot</option>
@@ -414,27 +463,37 @@ export default function EventEnquiryForm({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor={`${uid}-location`}
+              className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+            >
               Preferred Location / Venue
             </label>
             <input
+              id={`${uid}-location`}
+              name="preferredLocation"
               type="text"
               value={preferredLocation}
               onChange={(e) => setPreferredLocation(e.target.value)}
               placeholder="e.g. Tangutur, Ongole, or Akheel Convention Hall"
-              className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+              className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
             />
           </div>
 
           {eventPackages.length > 0 && (
             <div>
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+              <label
+                htmlFor={`${uid}-package`}
+                className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+              >
                 Event Package Reference (Optional)
               </label>
               <select
+                id={`${uid}-package`}
+                name="packageId"
                 value={packageId}
                 onChange={(e) => setPackageId(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
               >
                 <option value="">Custom Requirements (No Package Selected)</option>
                 {eventPackages.map((ep) => (
@@ -451,9 +510,9 @@ export default function EventEnquiryForm({
       {/* Required Services Selection (Configurable from Admin!) */}
       {enquiryType !== 'HALL_ONLY' && services.length > 0 && (
         <div>
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+          <span className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-2">
             Required Event Planning Services (Select all needed)
-          </label>
+          </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {services.map((srv) => {
               const checked = selectedServiceIds.includes(srv.id);
@@ -464,19 +523,19 @@ export default function EventEnquiryForm({
                   onClick={() => toggleService(srv.id)}
                   className={`p-3 rounded-xl border text-left transition-all flex items-start justify-between gap-2 ${
                     checked
-                      ? 'bg-amber-500/15 border-amber-400 text-white'
-                      : 'bg-slate-900/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                      ? 'bg-[#F8DCE1] border-[#C46B79] text-[#142347]'
+                      : 'bg-[#FFF8F9] border-[#E8BFC6] text-[#364468] hover:border-[#C97C88]'
                   }`}
                 >
                   <div>
                     <div className="text-xs font-bold">{srv.name}</div>
-                    <div className="text-[10px] text-slate-400">{srv.categoryLabel}</div>
+                    <div className="text-[10px] text-[#625565]">{srv.categoryLabel}</div>
                   </div>
                   <div
                     className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 ${
                       checked
-                        ? 'bg-amber-500 border-amber-500 text-slate-950'
-                        : 'border-slate-700 text-transparent'
+                        ? 'bg-[#F0B4BE] border-[#B85D6B] text-[#142347]'
+                        : 'border-[#DFB0B8] text-transparent'
                     }`}
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
@@ -490,21 +549,26 @@ export default function EventEnquiryForm({
 
       {/* Additional Requirements */}
       <div>
-        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+        <label
+          htmlFor={`${uid}-notes`}
+          className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+        >
           Additional Requirements / Notes
         </label>
         <textarea
+          id={`${uid}-notes`}
+          name="additionalRequirements"
           rows={3}
           value={additionalRequirements}
           onChange={(e) => setAdditionalRequirements(e.target.value)}
           placeholder="Describe your theme preferences, schedule, decor concepts, or specific questions..."
-          className="w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+          className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
         />
       </div>
 
       {errorMsg && (
-        <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-500/40 text-rose-800 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-rose-700 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -513,7 +577,7 @@ export default function EventEnquiryForm({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition-all disabled:opacity-60"
+          className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg shadow-[#D995A0]/25 flex items-center justify-center gap-2 transition-all disabled:opacity-60"
         >
           {submitting ? (
             <span>Submitting Enquiry...</span>
@@ -528,7 +592,7 @@ export default function EventEnquiryForm({
             </>
           )}
         </button>
-        <p className="text-[11px] text-slate-500 text-center">
+        <p className="text-[11px] text-[#7B6B7A] text-center">
           Submitting an enquiry initiates consultation & quotation—no payment or slot lock is made until you approve.
         </p>
       </div>

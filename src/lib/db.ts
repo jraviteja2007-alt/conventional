@@ -124,8 +124,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
   bufferHours: 2,
   cancellationNoticeDays: 15,
   refundPercentage: 80,
-  primaryColor: '#7A0C22',
-  accentColor: '#D4AF37',
+  primaryColor: '#F4C7CC',
+  accentColor: '#142347',
   aboutContent: DEFAULT_ABOUT_CONTENT,
   divisionsContent: DEFAULT_DIVISIONS_CONTENT,
   socialLinks: {

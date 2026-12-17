@@ -15,42 +15,42 @@ export default function EnquirySection({ settings }: EnquirySectionProps) {
   const emailContact = settings?.email || 'bookings@akheelevents.com';
 
   return (
-    <section className="py-20 bg-slate-950 text-white relative border-t border-white/5">
+    <section className="py-20 bg-[#FDF2F4] text-[#142347] relative border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 border border-slate-800 rounded-3xl p-6 sm:p-10 lg:p-12 shadow-2xl">
+        <div className="bg-gradient-to-br from-white via-[#FFF7F9] to-[#FCE8EC] border border-[#E8BFC6] rounded-3xl p-6 sm:p-10 lg:p-12 shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Left Column: Heading & Direct Contact */}
             <div className="lg:col-span-4 space-y-5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Event & Venue Enquiries</span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
                 Plan Your Celebration with {brandName}
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#364468] leading-relaxed">
                 Whether you need event planning & management, convention hall booking details, or a combined quotation for both, share your requirements and our team will prepare a customized proposal.
               </p>
 
-              <div className="pt-4 space-y-3 text-xs text-slate-300 border-t border-slate-800">
+              <div className="pt-4 space-y-3 text-xs text-[#364468] border-t border-[#E8BFC6]">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-[#F6CFD6] text-[#9E4554] flex items-center justify-center shrink-0">
                     <Phone className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px]">Direct Phone Assistance</span>
-                    <a href={`tel:${phoneContact}`} className="text-white font-bold text-sm hover:text-amber-300">
+                    <span className="text-[#625565] block text-[10px]">Direct Phone Assistance</span>
+                    <a href={`tel:${phoneContact}`} className="text-[#142347] font-bold text-sm hover:text-[#8E3545]">
                       {phoneContact}
                     </a>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-700 flex items-center justify-center shrink-0">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px]">Email Enquiries</span>
-                    <a href={`mailto:${emailContact}`} className="text-white font-bold text-sm hover:text-amber-300">
+                    <span className="text-[#625565] block text-[10px]">Email Enquiries</span>
+                    <a href={`mailto:${emailContact}`} className="text-[#142347] font-bold text-sm hover:text-[#8E3545]">
                       {emailContact}
                     </a>
                   </div>
@@ -59,7 +59,7 @@ export default function EnquirySection({ settings }: EnquirySectionProps) {
             </div>
 
             {/* Right Column: Rich Event & Venue Enquiry Form */}
-            <div className="lg:col-span-8 bg-slate-950/80 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div className="lg:col-span-8 bg-[#FFF6F8]/95 border border-[#E8BFC6] rounded-2xl p-6 sm:p-8 shadow-xl">
               <EventEnquiryForm defaultMode="EVENT_MANAGEMENT" allowModeSwitch={true} />
             </div>
           </div>

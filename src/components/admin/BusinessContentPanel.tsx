@@ -83,66 +83,84 @@ export default function BusinessContentPanel({
   return (
     <div className="space-y-8 animate-in fade-in max-w-4xl">
       <div>
-        <h1 className="text-2xl font-serif font-bold text-white flex items-center gap-2">
-          <FileText className="w-6 h-6 text-amber-400" />
+        <h1 className="text-2xl font-serif font-bold text-[#142347] flex items-center gap-2">
+          <FileText className="w-6 h-6 text-[#9E4554]" />
           <span>Business Content, Branding &amp; Testimonials</span>
         </h1>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#625565]">
           Update AKHEEL EVENTS branding, configurable tagline, hero copy, About Us narrative, social links, and testimonials
         </p>
       </div>
 
       <form
         onSubmit={handleSave}
-        className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6"
+        className="bg-white border border-[#E8BFC6] rounded-3xl p-6 sm:p-8 space-y-6"
       >
-        <h2 className="font-serif font-bold text-base text-amber-400 border-b border-slate-800 pb-2">
+        <h2 className="font-serif font-bold text-base text-[#9E4554] border-b border-[#E8BFC6] pb-2">
           Brand Identity &amp; Homepage Hero
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-business-name"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Business Name
             </label>
             <input
+              id="bc-business-name"
+              name="businessName"
               type="text"
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-positioning"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Brand Positioning
             </label>
             <input
+              id="bc-positioning"
+              name="brandPositioning"
               type="text"
               value={form.brandPositioning || ''}
               onChange={(e) => setForm({ ...form, brandPositioning: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-monogram"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Monogram / Logo URL
             </label>
             <div className="flex gap-2">
               <input
+                id="bc-monogram"
+                name="monogram"
                 type="text"
                 maxLength={4}
                 placeholder="AE"
                 value={form.monogram || ''}
                 onChange={(e) => setForm({ ...form, monogram: e.target.value })}
-                className="w-16 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white text-center"
+                className="w-16 bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-2.5 py-2 text-xs text-[#142347] text-center"
               />
               <input
+                id="bc-logo-url"
+                name="logoUrl"
+                aria-label="Logo Image URL"
                 type="text"
                 placeholder="Logo Image URL (optional)"
                 value={form.logoUrl || ''}
                 onChange={(e) => setForm({ ...form, logoUrl: e.target.value })}
-                className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="flex-1 bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
           </div>
@@ -150,51 +168,71 @@ export default function BusinessContentPanel({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-tagline"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Configurable Official Tagline
             </label>
             <input
+              id="bc-tagline"
+              name="tagline"
               type="text"
               value={form.tagline}
               onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-hero-headline"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Hero Headline
             </label>
             <input
+              id="bc-hero-headline"
+              name="heroHeadline"
               type="text"
               value={form.heroHeadline || ''}
               onChange={(e) => setForm({ ...form, heroHeadline: e.target.value })}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+          <label
+            htmlFor="bc-hero-description"
+            className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+          >
             Hero Supporting Description
           </label>
           <textarea
+            id="bc-hero-description"
+            name="heroDescription"
             rows={2}
             value={form.heroDescription || ''}
             onChange={(e) => setForm({ ...form, heroDescription: e.target.value })}
-            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+            className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
           />
         </div>
 
-        <h2 className="font-serif font-bold text-base text-amber-400 border-b border-slate-800 pb-2 pt-2">
+        <h2 className="font-serif font-bold text-base text-[#9E4554] border-b border-[#E8BFC6] pb-2 pt-2">
           About Akheel Events Content
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-about-intro"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Business Introduction
             </label>
             <textarea
+              id="bc-about-intro"
+              name="aboutIntro"
               rows={3}
               value={form.aboutContent?.intro || ''}
               onChange={(e) =>
@@ -203,14 +241,19 @@ export default function BusinessContentPanel({
                   aboutContent: { ...(form.aboutContent || ({} as any)), intro: e.target.value },
                 })
               }
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-about-story"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Our Story
             </label>
             <textarea
+              id="bc-about-story"
+              name="aboutStory"
               rows={3}
               value={form.aboutContent?.story || ''}
               onChange={(e) =>
@@ -219,14 +262,19 @@ export default function BusinessContentPanel({
                   aboutContent: { ...(form.aboutContent || ({} as any)), story: e.target.value },
                 })
               }
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-about-mission"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Mission
             </label>
             <textarea
+              id="bc-about-mission"
+              name="aboutMission"
               rows={2}
               value={form.aboutContent?.mission || ''}
               onChange={(e) =>
@@ -235,14 +283,19 @@ export default function BusinessContentPanel({
                   aboutContent: { ...(form.aboutContent || ({} as any)), mission: e.target.value },
                 })
               }
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+            <label
+              htmlFor="bc-about-vision"
+              className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+            >
               Vision
             </label>
             <textarea
+              id="bc-about-vision"
+              name="aboutVision"
               rows={2}
               value={form.aboutContent?.vision || ''}
               onChange={(e) =>
@@ -251,30 +304,38 @@ export default function BusinessContentPanel({
                   aboutContent: { ...(form.aboutContent || ({} as any)), vision: e.target.value },
                 })
               }
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-slate-300 uppercase mb-1">
+          <label
+            htmlFor="bc-why-choose-us"
+            className="block text-[11px] font-semibold text-[#364468] uppercase mb-1"
+          >
             Why Choose Us Points (one per line)
           </label>
           <textarea
+            id="bc-why-choose-us"
+            name="whyChooseUs"
             rows={4}
             value={whyChooseText}
             onChange={(e) => setWhyChooseText(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+            className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
           />
         </div>
 
-        <h2 className="font-serif font-bold text-base text-amber-400 border-b border-slate-800 pb-2 pt-2 flex items-center gap-2">
+        <h2 className="font-serif font-bold text-base text-[#9E4554] border-b border-[#E8BFC6] pb-2 pt-2 flex items-center gap-2">
           <Globe className="w-4 h-4" />
           <span>Social Media Links</span>
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <input
+            id="bc-social-instagram"
+            name="socialInstagram"
+            aria-label="Instagram URL"
             type="text"
             placeholder="Instagram URL"
             value={form.socialLinks?.instagram || ''}
@@ -284,9 +345,12 @@ export default function BusinessContentPanel({
                 socialLinks: { ...(form.socialLinks || {}), instagram: e.target.value },
               })
             }
-            className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+            className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
           />
           <input
+            id="bc-social-facebook"
+            name="socialFacebook"
+            aria-label="Facebook URL"
             type="text"
             placeholder="Facebook URL"
             value={form.socialLinks?.facebook || ''}
@@ -296,9 +360,12 @@ export default function BusinessContentPanel({
                 socialLinks: { ...(form.socialLinks || {}), facebook: e.target.value },
               })
             }
-            className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+            className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
           />
           <input
+            id="bc-social-youtube"
+            name="socialYoutube"
+            aria-label="YouTube URL"
             type="text"
             placeholder="YouTube URL"
             value={form.socialLinks?.youtube || ''}
@@ -308,9 +375,12 @@ export default function BusinessContentPanel({
                 socialLinks: { ...(form.socialLinks || {}), youtube: e.target.value },
               })
             }
-            className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+            className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
           />
           <input
+            id="bc-social-twitter"
+            name="socialTwitter"
+            aria-label="Website or X URL"
             type="text"
             placeholder="Website / X URL"
             value={form.socialLinks?.twitter || ''}
@@ -320,12 +390,12 @@ export default function BusinessContentPanel({
                 socialLinks: { ...(form.socialLinks || {}), twitter: e.target.value },
               })
             }
-            className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+            className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
           />
         </div>
 
         {savedMsg && (
-          <div className="p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-500/40 text-emerald-800 text-xs flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4" />
             <span>Business content &amp; branding saved successfully!</span>
           </div>
@@ -334,7 +404,7 @@ export default function BusinessContentPanel({
         <button
           type="submit"
           disabled={saving}
-          className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center gap-2"
+          className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] text-[#142347] font-bold text-xs uppercase tracking-wider flex items-center gap-2"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Saving Content...' : 'Save Business Content'}</span>
@@ -342,36 +412,36 @@ export default function BusinessContentPanel({
       </form>
 
       {/* Testimonials Moderation */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-        <h2 className="font-serif font-bold text-lg text-white flex items-center gap-2">
-          <Star className="w-5 h-5 text-amber-400" />
+      <div className="bg-white border border-[#E8BFC6] rounded-3xl p-6 space-y-4">
+        <h2 className="font-serif font-bold text-lg text-[#142347] flex items-center gap-2">
+          <Star className="w-5 h-5 text-[#9E4554]" />
           <span>Customer Testimonials ({reviews.length})</span>
         </h2>
         <div className="space-y-3">
           {reviews.map((rev) => (
             <div
               key={rev.id}
-              className="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="p-4 rounded-2xl bg-[#FDF2F4] border border-[#E8BFC6] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <strong className="text-sm text-white">{rev.customerName}</strong>
-                  <span className="text-xs text-amber-400">({rev.rating}/5)</span>
+                  <strong className="text-sm text-[#142347]">{rev.customerName}</strong>
+                  <span className="text-xs text-[#9E4554]">({rev.rating}/5)</span>
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded font-bold ${
-                      rev.isApproved ? 'bg-emerald-950 text-emerald-300' : 'bg-slate-800 text-slate-400'
+                      rev.isApproved ? 'bg-emerald-50 text-emerald-800' : 'bg-[#F8DCE1] text-[#625565]'
                     }`}
                   >
                     {rev.isApproved ? 'Visible' : 'Hidden'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 italic">&ldquo;{rev.comment}&rdquo;</p>
+                <p className="text-xs text-[#625565] italic">&ldquo;{rev.comment}&rdquo;</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => toggleReview(rev)}
-                  className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300"
+                  className="p-2 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#A64857]"
                   title={rev.isApproved ? 'Hide testimonial' : 'Approve & show'}
                 >
                   {rev.isApproved ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -379,7 +449,7 @@ export default function BusinessContentPanel({
                 <button
                   type="button"
                   onClick={() => deleteReview(rev.id)}
-                  className="p-2 rounded-lg bg-rose-950/60 hover:bg-rose-900 text-rose-300"
+                  className="p-2 rounded-lg bg-rose-50 hover:bg-rose-900 text-rose-800"
                   title="Delete testimonial"
                 >
                   <Trash2 className="w-4 h-4" />

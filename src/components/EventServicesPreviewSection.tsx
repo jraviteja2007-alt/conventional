@@ -25,20 +25,20 @@ export default function EventServicesPreviewSection({
   return (
     <section
       id="event-services"
-      className="py-24 bg-slate-950 text-white relative border-t border-white/5"
+      className="py-24 bg-[#FDF2F4] text-[#142347] relative border-t border-white/5"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-800 text-xs font-semibold uppercase tracking-wider">
               <ClipboardList className="w-3.5 h-3.5" />
               <span>Division 02 • Event Planning &amp; Management</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
               Event Planning Services &amp; Categories
             </h2>
-            <p className="text-sm sm:text-base text-slate-400">
+            <p className="text-sm sm:text-base text-[#625565]">
               Select an event category to explore configurable planning services and request a custom quotation—available independently or alongside our convention hall.
             </p>
           </div>
@@ -46,16 +46,16 @@ export default function EventServicesPreviewSection({
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
               href="/event-services"
-              className="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-semibold text-xs flex items-center gap-2 transition-all"
+              className="px-5 py-3 rounded-xl bg-white hover:bg-[#F9DDE2] border border-[#E2A8B2] text-[#A64857] font-semibold text-xs flex items-center gap-2 transition-all"
             >
               <span>Explore All Event Services</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/book?mode=event"
-              className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#7A0C22] to-[#9b1330] text-white font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition-all"
+              className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#142347] to-[#233B73] text-white font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition-all"
             >
-              <FileText className="w-4 h-4 text-amber-300" />
+              <FileText className="w-4 h-4 text-[#F4C7CC]" />
               <span>Request a Quote</span>
             </Link>
           </div>
@@ -63,7 +63,7 @@ export default function EventServicesPreviewSection({
 
         {/* Featured Event Categories Grid */}
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#9E4554] mb-5">
             Featured Event Categories ({activeCategories.length})
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -71,31 +71,31 @@ export default function EventServicesPreviewSection({
               <Link
                 key={cat.id}
                 href={`/event-services?category=${encodeURIComponent(cat.slug)}`}
-                className="group rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-400/50 overflow-hidden shadow-xl transition-all flex flex-col justify-between"
+                className="group rounded-2xl bg-white/90 border border-[#E8BFC6] hover:border-[#B85D6B]/50 overflow-hidden shadow-xl transition-all flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
+                  <div className="relative aspect-[16/10] bg-[#FDF2F4] overflow-hidden">
                     <Image
                       src={cat.coverImage || '/images/reception_stage.jpg'}
                       alt={cat.title}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/85 via-[#142347]/20 to-transparent" />
                     {cat.startingPrice ? (
-                      <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-amber-500/30 text-[10px] font-bold text-amber-300">
+                      <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#142347]/90 border border-[#F4C7CC]/40 text-[10px] font-bold text-[#F9D5DA]">
                         From ₹{cat.startingPrice.toLocaleString('en-IN')}
                       </span>
                     ) : null}
                   </div>
                   <div className="p-4 space-y-1.5">
-                    <h4 className="font-serif font-bold text-base text-white group-hover:text-amber-300 transition-colors">
+                    <h4 className="font-serif font-bold text-base text-[#142347] group-hover:text-[#8E3545] transition-colors">
                       {cat.title}
                     </h4>
-                    <p className="text-xs text-slate-400 line-clamp-2">{cat.description}</p>
+                    <p className="text-xs text-[#625565] line-clamp-2">{cat.description}</p>
                   </div>
                 </div>
-                <div className="px-4 pb-4 pt-2 flex items-center justify-between text-xs font-semibold text-amber-400">
+                <div className="px-4 pb-4 pt-2 flex items-center justify-between text-xs font-semibold text-[#9E4554]">
                   <span>Explore &amp; Enquire</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -106,20 +106,20 @@ export default function EventServicesPreviewSection({
 
         {/* Active Service Catalogue Preview */}
         {activeServices.length > 0 && (
-          <div className="rounded-3xl bg-slate-900/60 border border-slate-800 p-6 sm:p-8 space-y-5">
+          <div className="rounded-3xl bg-[#FFF8F9] border border-[#E8BFC6] p-6 sm:p-8 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="text-lg font-serif font-bold text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-amber-400" />
+                <h3 className="text-lg font-serif font-bold text-[#142347] flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#9E4554]" />
                   <span>Configurable Event Management Services</span>
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#625565]">
                   Select the services you need in your event enquiry; final availability and scope are confirmed during quotation review.
                 </p>
               </div>
               <Link
                 href="/event-services#catalogue"
-                className="text-xs font-semibold text-amber-400 hover:text-amber-300 shrink-0"
+                className="text-xs font-semibold text-[#9E4554] hover:text-[#8E3545] shrink-0"
               >
                 View Full Service Catalogue →
               </Link>
@@ -129,12 +129,12 @@ export default function EventServicesPreviewSection({
               {activeServices.slice(0, 6).map((srv) => (
                 <div
                   key={srv.id}
-                  className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/80 flex items-start gap-2.5"
+                  className="p-3.5 rounded-xl bg-[#FFF6F8]/95 border border-[#ECC6CD] flex items-start gap-2.5"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-white">{srv.name}</div>
-                    <div className="text-[11px] text-slate-400 line-clamp-1">{srv.description}</div>
+                    <div className="text-xs font-bold text-[#142347]">{srv.name}</div>
+                    <div className="text-[11px] text-[#625565] line-clamp-1">{srv.description}</div>
                   </div>
                 </div>
               ))}

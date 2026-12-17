@@ -96,30 +96,35 @@ export default function EventEnquiriesPanel({
     <div className="space-y-6 animate-in fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-serif font-bold text-white flex items-center gap-2">
-            <ClipboardList className="w-6 h-6 text-amber-400" />
+          <h1 className="text-2xl font-serif font-bold text-[#142347] flex items-center gap-2">
+            <ClipboardList className="w-6 h-6 text-[#9E4554]" />
             <span>Event Enquiries &amp; Lead Management</span>
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#625565]">
             Track event management enquiries, internal notes, status pipeline, and generate quotations
           </p>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div className="bg-white border border-[#E8BFC6] rounded-2xl p-4 space-y-3">
         <div className="flex flex-col sm:flex-row gap-3">
           <input
+            id="admin-enquiry-search"
+            name="enquirySearch"
+            aria-label="Search event enquiries"
             type="text"
-            value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by customer, phone, ref #, or category..."
-            className="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+            className="flex-1 bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3.5 py-2 text-xs text-[#142347] focus:outline-none focus:border-[#142347]"
           />
           <select
+            id="admin-enquiry-status-filter"
+            name="enquiryStatusFilter"
+            aria-label="Filter enquiries by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none"
+            className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3.5 py-2 text-xs text-[#142347] focus:outline-none"
           >
             <option value="ALL">All Statuses ({enquiries.length})</option>
             {STATUS_OPTIONS.map((st) => (
@@ -133,7 +138,7 @@ export default function EventEnquiriesPanel({
 
       {/* Enquiry Cards */}
       {filtered.length === 0 ? (
-        <div className="p-10 rounded-3xl bg-slate-900/50 border border-slate-800 text-center text-xs text-slate-400">
+        <div className="p-10 rounded-3xl bg-[#FFF8F9] border border-[#E8BFC6] text-center text-xs text-[#625565]">
           No event enquiries matching your filters.
         </div>
       ) : (
@@ -141,20 +146,20 @@ export default function EventEnquiriesPanel({
           {filtered.map((enq) => (
             <div
               key={enq.id}
-              className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4"
+              className="p-5 rounded-2xl bg-white border border-[#E8BFC6] flex flex-col justify-between space-y-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-bold text-amber-400">
+                  <span className="font-mono text-[11px] font-bold text-[#9E4554]">
                     {enq.enquiryNumber}
                   </span>
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
                       enq.status === 'NEW'
-                        ? 'bg-rose-950 text-rose-300'
+                        ? 'bg-rose-50 text-rose-800'
                         : enq.status === 'APPROVED' || enq.status === 'COMPLETED'
-                        ? 'bg-emerald-950 text-emerald-300'
-                        : 'bg-amber-950 text-amber-300'
+                        ? 'bg-emerald-50 text-emerald-800'
+                        : 'bg-[#FCE8EC] text-[#A64857]'
                     }`}
                   >
                     {enq.status.replace('_', ' ')}
@@ -162,16 +167,16 @@ export default function EventEnquiriesPanel({
                 </div>
 
                 <div>
-                  <h3 className="font-serif font-bold text-base text-white">{enq.customerName}</h3>
-                  <div className="text-xs text-amber-400">{enq.customerPhone}</div>
+                  <h3 className="font-serif font-bold text-base text-[#142347]">{enq.customerName}</h3>
+                  <div className="text-xs text-[#9E4554]">{enq.customerPhone}</div>
                   {enq.customerEmail && (
-                    <div className="text-[11px] text-slate-400">{enq.customerEmail}</div>
+                    <div className="text-[11px] text-[#625565]">{enq.customerEmail}</div>
                   )}
                 </div>
 
-                <div className="text-[11px] text-slate-300 space-y-0.5 pt-1">
+                <div className="text-[11px] text-[#364468] space-y-0.5 pt-1">
                   <div>
-                    Category: <strong className="text-white">{enq.eventCategory}</strong> (
+                    Category: <strong className="text-[#142347]">{enq.eventCategory}</strong> (
                     {enq.enquiryType.replace('_', ' ')})
                   </div>
                   {enq.preferredDate && <div>Preferred Date: {enq.preferredDate}</div>}
@@ -185,13 +190,13 @@ export default function EventEnquiriesPanel({
                     {enq.requiredServiceNames.slice(0, 3).map((s, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300"
+                        className="px-2 py-0.5 rounded bg-[#FDF2F4] border border-[#E8BFC6] text-[10px] text-[#364468]"
                       >
                         {s}
                       </span>
                     ))}
                     {enq.requiredServiceNames.length > 3 && (
-                      <span className="text-[10px] text-amber-400">
+                      <span className="text-[10px] text-[#9E4554]">
                         +{enq.requiredServiceNames.length - 3} more
                       </span>
                     )}
@@ -199,19 +204,19 @@ export default function EventEnquiriesPanel({
                 )}
               </div>
 
-              <div className="pt-3 border-t border-slate-800 space-y-2">
+              <div className="pt-3 border-t border-[#E8BFC6] space-y-2">
                 <div className="flex gap-1.5">
                   <button
                     type="button"
                     onClick={() => openDetail(enq)}
-                    className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+                    className="flex-1 py-1.5 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs font-semibold text-[#142347]"
                   >
                     Details &amp; Notes
                   </button>
                   <button
                     type="button"
                     onClick={() => onCreateQuotationFromEnquiry(enq)}
-                    className="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center justify-center gap-1"
+                    className="flex-1 py-1.5 rounded-lg bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] text-xs font-bold flex items-center justify-center gap-1"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Prepare Quote</span>
@@ -221,9 +226,9 @@ export default function EventEnquiriesPanel({
                 <div className="flex items-center justify-between gap-1.5">
                   <a
                     href={`tel:${enq.customerPhone}`}
-                    className="flex-1 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-center text-[11px] text-slate-300 hover:text-white flex items-center justify-center gap-1"
+                    className="flex-1 py-1.5 rounded-lg bg-[#FDF2F4] border border-[#E8BFC6] text-center text-[11px] text-[#364468] hover:text-[#142347] flex items-center justify-center gap-1"
                   >
-                    <Phone className="w-3 h-3 text-amber-400" />
+                    <Phone className="w-3 h-3 text-[#9E4554]" />
                     <span>Call</span>
                   </a>
                   <a
@@ -240,7 +245,7 @@ export default function EventEnquiriesPanel({
                   <button
                     type="button"
                     onClick={() => handleDelete(enq.id)}
-                    className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400"
+                    className="p-1.5 rounded-lg bg-[#FDF2F4] border border-[#E8BFC6] text-[#625565] hover:text-rose-700"
                     title="Delete enquiry"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
@@ -255,24 +260,24 @@ export default function EventEnquiriesPanel({
       {/* Detail & Status Modal */}
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+          <div className="bg-white border border-[#DFB0B8] rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+            <div className="flex justify-between items-center border-b border-[#E8BFC6] pb-3">
               <div>
-                <span className="font-mono text-xs text-amber-400 font-bold">
+                <span className="font-mono text-xs text-[#9E4554] font-bold">
                   {selected.enquiryNumber}
                 </span>
-                <h3 className="font-serif font-bold text-lg text-white">{selected.customerName}</h3>
+                <h3 className="font-serif font-bold text-lg text-[#142347]">{selected.customerName}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="p-2 rounded-xl bg-slate-800 text-slate-300"
+                className="p-2 rounded-xl bg-[#F8DCE1] text-[#364468]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="text-xs text-slate-300 space-y-2 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+            <div className="text-xs text-[#364468] space-y-2 bg-[#FDF2F4] p-4 rounded-2xl border border-[#E8BFC6]">
               <div>
                 <strong>Event:</strong> {selected.eventCategory} ({selected.enquiryType})
               </div>
@@ -298,7 +303,7 @@ export default function EventEnquiriesPanel({
                 {selected.additionalRequirements || 'None provided'}
               </div>
               {selected.customerResponse && (
-                <div className="text-emerald-300">
+                <div className="text-emerald-800">
                   <strong>Customer Response:</strong> {selected.customerResponse}
                 </div>
               )}
@@ -306,13 +311,18 @@ export default function EventEnquiriesPanel({
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
+                <label
+                  htmlFor="admin-enquiry-detail-status"
+                  className="block text-xs font-semibold text-[#364468] uppercase mb-1"
+                >
                   Enquiry Status
                 </label>
                 <select
+                  id="admin-enquiry-detail-status"
+                  name="enquiryStatus"
                   value={statusInput}
                   onChange={(e) => setStatusInput(e.target.value as EventEnquiryStatus)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white"
+                  className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3.5 py-2 text-xs text-[#142347]"
                 >
                   {STATUS_OPTIONS.map((st) => (
                     <option key={st} value={st}>
@@ -323,20 +333,25 @@ export default function EventEnquiriesPanel({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
+                <label
+                  htmlFor="admin-enquiry-detail-notes"
+                  className="block text-xs font-semibold text-[#364468] uppercase mb-1"
+                >
                   Internal Manager Notes
                 </label>
                 <textarea
+                  id="admin-enquiry-detail-notes"
+                  name="managerNotes"
                   rows={3}
                   value={notesInput}
                   onChange={(e) => setNotesInput(e.target.value)}
                   placeholder="Record call summary, discussion points, or follow-up actions..."
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white"
+                  className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3.5 py-2 text-xs text-[#142347]"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap justify-between gap-2 pt-3 border-t border-slate-800">
+            <div className="flex flex-wrap justify-between gap-2 pt-3 border-t border-[#E8BFC6]">
               <button
                 type="button"
                 onClick={() => {
@@ -344,7 +359,7 @@ export default function EventEnquiriesPanel({
                   setSelected(null);
                   onCreateQuotationFromEnquiry(target);
                 }}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#A64857] text-xs font-bold flex items-center gap-1.5"
               >
                 <FileText className="w-4 h-4" />
                 <span>Create Quotation</span>
@@ -354,7 +369,7 @@ export default function EventEnquiriesPanel({
                 type="button"
                 onClick={handleSaveDetail}
                 disabled={saving}
-                className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase flex items-center gap-1.5"
+                className="px-5 py-2 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase flex items-center gap-1.5"
               >
                 {saving ? <CheckCircle2 className="w-4 h-4" /> : <Save className="w-4 h-4" />}
                 <span>{saving ? 'Saving...' : 'Save Updates'}</span>

@@ -82,40 +82,40 @@ export default function EventServicesClient({
   return (
     <div className="space-y-20">
       {/* HERO BANNER */}
-      <section className="relative py-16 sm:py-20 bg-gradient-to-b from-[#3e040d]/60 via-slate-950 to-slate-950 border-b border-white/5">
+      <section className="relative py-16 sm:py-20 bg-gradient-to-b from-[#FCE6EA] via-[#FDF2F4] to-[#FDF2F4] border-b border-[#ECCBD1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-5">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs font-bold uppercase tracking-wider">
-              <ClipboardList className="w-4 h-4 text-amber-400" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-800 text-xs font-bold uppercase tracking-wider">
+              <ClipboardList className="w-4 h-4 text-[#9E4554]" />
               <span>{settings.name} • Division 02</span>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-serif font-bold text-white tracking-tight">
+            <h1 className="text-3xl sm:text-5xl font-serif font-bold text-[#142347] tracking-tight">
               Event Planning &amp; Management
             </h1>
-            <p className="text-sm sm:text-lg text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-lg text-[#364468] leading-relaxed">
               Independent, customizable event planning across weddings, receptions, corporate gatherings, and private celebrations—hosted at our convention hall or at your preferred venue.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
               <button
                 type="button"
                 onClick={scrollToEnquiry}
-                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
+                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
               >
                 <FileText className="w-4 h-4" />
                 <span>Request an Event Quote</span>
               </button>
               <Link
                 href="/book?mode=complete"
-                className="px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-amber-300 font-semibold text-xs flex items-center gap-2"
+                className="px-6 py-3.5 rounded-xl bg-white hover:bg-[#F9DDE2] border border-[#E2A8B2] text-[#A64857] font-semibold text-xs flex items-center gap-2"
               >
                 <Layers className="w-4 h-4" />
                 <span>Combine With Convention Hall</span>
               </Link>
               <Link
                 href="/convention-hall"
-                className="px-5 py-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white font-semibold text-xs flex items-center gap-2"
+                className="px-5 py-3.5 rounded-xl bg-[#FDF2F4] border border-[#E8BFC6] hover:border-[#C97C88] text-[#364468] hover:text-[#142347] font-semibold text-xs flex items-center gap-2"
               >
-                <Building2 className="w-4 h-4 text-amber-400" />
+                <Building2 className="w-4 h-4 text-[#9E4554]" />
                 <span>View Convention Hall</span>
               </Link>
             </div>
@@ -126,10 +126,10 @@ export default function EventServicesClient({
       {/* EVENT CATEGORIES EXPLORER */}
       <section id="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#142347]">
             Explore Event Categories
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-[#625565]">
             Select an event category below to view relevant planning services, packages, and request a tailored quotation.
           </p>
         </div>
@@ -145,8 +145,8 @@ export default function EventServicesClient({
                 onClick={() => setSelectedCategoryId(cat.id)}
                 className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
                   active
-                    ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-lg shadow-amber-500/20'
-                    : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+                    ? 'bg-[#F0B4BE] text-[#142347] border-[#C46B79] shadow-lg shadow-[#D995A0]/25'
+                    : 'bg-white text-[#364468] border-[#E8BFC6] hover:border-[#C97C88] hover:text-[#142347]'
                 }`}
               >
                 {cat.title}
@@ -157,28 +157,28 @@ export default function EventServicesClient({
 
         {/* Selected Category Detail Card */}
         {selectedCategory && (
-          <div className="bg-slate-900/80 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+          <div className="bg-white/90 border border-[#E8BFC6] rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
             {/* Cover Image */}
-            <div className="lg:col-span-5 relative min-h-[300px] bg-slate-950">
+            <div className="lg:col-span-5 relative min-h-[300px] bg-[#FDF2F4]">
               <img
                 src={selectedCategory.coverImage || '/images/reception_stage.jpg'}
                 alt={selectedCategory.title}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/90 via-[#142347]/35 to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 space-y-2">
-                <span className="inline-block px-3 py-1 rounded-full bg-slate-950/85 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider">
+                <span className="inline-block px-3 py-1 rounded-full bg-[#142347]/90 border border-[#F4C7CC]/50 text-[#F9D5DA] text-[11px] font-bold uppercase tracking-wider">
                   Event Category
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white">
                   {selectedCategory.title}
                 </h3>
                 {selectedCategory.startingPrice ? (
-                  <p className="text-xs text-amber-300 font-semibold">
+                  <p className="text-xs text-[#F9D5DA] font-semibold">
                     Configured Starting Estimate: ₹{selectedCategory.startingPrice.toLocaleString('en-IN')}
                   </p>
                 ) : (
-                  <p className="text-xs text-slate-300">
+                  <p className="text-xs text-[#FCE8EC]">
                     Custom Quotation Based on Scope &amp; Services
                   </p>
                 )}
@@ -188,24 +188,24 @@ export default function EventServicesClient({
             {/* Details, Available Services & CTAs */}
             <div className="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-between space-y-6">
               <div className="space-y-5">
-                <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+                <p className="text-sm sm:text-base text-[#233359] leading-relaxed">
                   {selectedCategory.description}
                 </p>
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-amber-400 mb-3">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#9E4554] mb-3">
                     Configurable Services for {selectedCategory.title}
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {categoryServices.map((srv) => (
                       <div
                         key={srv.id}
-                        className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex items-start gap-2"
+                        className="p-3 rounded-xl bg-[#FFF6F8]/95 border border-[#E8BFC6] flex items-start gap-2"
                       >
-                        <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <Check className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-xs font-bold text-white">{srv.name}</div>
-                          <div className="text-[11px] text-slate-400 line-clamp-1">
+                          <div className="text-xs font-bold text-[#142347]">{srv.name}</div>
+                          <div className="text-[11px] text-[#625565] line-clamp-1">
                             {srv.categoryLabel}
                           </div>
                         </div>
@@ -216,22 +216,22 @@ export default function EventServicesClient({
 
                 {categoryPackages.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-rose-300 mb-2.5">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-rose-800 mb-2.5">
                       Related Event Packages
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {categoryPackages.map((pkg) => (
                         <div
                           key={pkg.id}
-                          className="p-3.5 rounded-xl bg-slate-950 border border-rose-500/25 flex flex-col justify-between gap-2"
+                          className="p-3.5 rounded-xl bg-[#FDF2F4] border border-rose-500/25 flex flex-col justify-between gap-2"
                         >
                           <div>
-                            <div className="text-xs font-bold text-white">{pkg.name}</div>
-                            <div className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
+                            <div className="text-xs font-bold text-[#142347]">{pkg.name}</div>
+                            <div className="text-[11px] text-[#625565] mt-0.5 line-clamp-2">
                               {pkg.description}
                             </div>
                           </div>
-                          <div className="text-xs font-bold text-amber-400">
+                          <div className="text-xs font-bold text-[#9E4554]">
                             {pkg.pricingType === 'FIXED' && pkg.price
                               ? `₹${pkg.price.toLocaleString('en-IN')}`
                               : 'Custom Quotation'}
@@ -243,11 +243,11 @@ export default function EventServicesClient({
                 )}
               </div>
 
-              <div className="pt-4 border-t border-slate-800 flex flex-wrap gap-3">
+              <div className="pt-4 border-t border-[#E8BFC6] flex flex-wrap gap-3">
                 <button
                   type="button"
                   onClick={scrollToEnquiry}
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
                 >
                   <span>Enquire for {selectedCategory.title}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -255,9 +255,9 @@ export default function EventServicesClient({
                 <button
                   type="button"
                   onClick={scrollToEnquiry}
-                  className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 flex items-center gap-2"
+                  className="px-5 py-3 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#142347] font-semibold text-xs border border-[#DFB0B8] flex items-center gap-2"
                 >
-                  <FileText className="w-4 h-4 text-amber-400" />
+                  <FileText className="w-4 h-4 text-[#9E4554]" />
                   <span>Request a Quote</span>
                 </button>
               </div>
@@ -269,14 +269,14 @@ export default function EventServicesClient({
       {/* CONFIGURABLE SERVICE CATALOGUE */}
       <section id="catalogue" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="space-y-2 max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Active Service Catalogue</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#142347]">
             Event Management Services
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400">
+          <p className="text-xs sm:text-sm text-[#625565]">
             Below are the active event management services currently configured by our team. Every service can be tailored to your event requirements and confirmed via formal quotation.
           </p>
         </div>
@@ -285,27 +285,27 @@ export default function EventServicesClient({
           {activeServices.map((srv) => (
             <div
               key={srv.id}
-              className="p-6 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-400/40 transition-all flex flex-col justify-between space-y-4"
+              className="p-6 rounded-2xl bg-white/90 border border-[#E8BFC6] hover:border-[#C97380] transition-all flex flex-col justify-between space-y-4"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F8DCE1] text-[#A64857] border border-[#E6B3BC]">
                     {srv.categoryLabel}
                   </span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                 </div>
-                <h3 className="font-serif font-bold text-lg text-white">{srv.name}</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{srv.description}</p>
+                <h3 className="font-serif font-bold text-lg text-[#142347]">{srv.name}</h3>
+                <p className="text-xs text-[#625565] leading-relaxed">{srv.description}</p>
               </div>
 
-              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <span className="text-slate-400">
+              <div className="pt-3 border-t border-[#ECC6CD] flex items-center justify-between text-xs">
+                <span className="text-[#625565]">
                   {srv.estimatedRateNote || 'Quoted per requirement'}
                 </span>
                 <button
                   type="button"
                   onClick={scrollToEnquiry}
-                  className="text-amber-400 hover:text-amber-300 font-semibold"
+                  className="text-[#9E4554] hover:text-[#8E3545] font-semibold"
                 >
                   Include in Quote →
                 </button>
@@ -317,15 +317,15 @@ export default function EventServicesClient({
 
       {/* DEDICATED EVENT ENQUIRY FORM */}
       <section id="event-enquiry-form" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div className="rounded-3xl bg-slate-900/90 border border-amber-500/30 p-6 sm:p-10 shadow-2xl space-y-6">
-          <div className="border-b border-slate-800 pb-4 space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+        <div className="rounded-3xl bg-white/95 border border-[#E2A8B2] p-6 sm:p-10 shadow-2xl space-y-6">
+          <div className="border-b border-[#E8BFC6] pb-4 space-y-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#9E4554]">
               Event Enquiry &amp; Quotation Workflow
             </span>
-            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#142347]">
               Submit Your Event Requirements
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
+            <p className="text-xs sm:text-sm text-[#625565]">
               Submit an independent event planning enquiry or choose Hall + Event Management to receive a combined quotation.
             </p>
           </div>

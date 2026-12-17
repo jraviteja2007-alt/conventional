@@ -306,15 +306,15 @@ function BookingContent() {
 
   if (loadingData) {
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-white">
-        <div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-4" />
+      <div className="min-h-screen bg-[#FDF2F4] flex flex-col items-center justify-center text-[#142347]">
+        <div className="w-12 h-12 border-4 border-[#C46B79] border-t-transparent rounded-full animate-spin mb-4" />
         <p className="font-serif text-lg tracking-wide">Loading {brandName} Portal...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
+    <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col justify-between">
       <Navbar settings={settings || undefined} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -322,11 +322,11 @@ function BookingContent() {
         {currentStep < 5 && (
           <div className="space-y-4">
             <div className="text-center space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{brandName} — Choose Your Service Path</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
                 Book a Hall or Request Event Management
               </h1>
             </div>
@@ -336,18 +336,18 @@ function BookingContent() {
                 type="button"
                 onClick={() => setBookingMode('hall')}
                 className={`p-5 rounded-2xl border text-left transition-all flex items-start gap-3 ${bookingMode === 'hall'
-                    ? 'bg-amber-500/15 border-amber-400 ring-2 ring-amber-400/20 shadow-xl'
-                    : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
+                    ? 'bg-[#F8DCE1] border-[#C46B79] ring-2 ring-[#E2A8B2]/40 shadow-xl'
+                    : 'bg-white/90 border-[#E8BFC6] hover:border-[#C97C88]'
                   }`}
               >
-                <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-400 shrink-0">
+                <div className="p-2.5 rounded-xl bg-[#F6CFD6] text-[#9E4554] shrink-0">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-serif font-bold text-base text-white">
+                  <div className="font-serif font-bold text-base text-[#142347]">
                     1. Convention Hall Booking
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#625565] mt-1">
                     Check live slot availability, choose a hall package, and reserve your venue dates.
                   </p>
                 </div>
@@ -358,17 +358,17 @@ function BookingContent() {
                 onClick={() => setBookingMode('event')}
                 className={`p-5 rounded-2xl border text-left transition-all flex items-start gap-3 ${bookingMode === 'event'
                     ? 'bg-rose-500/15 border-rose-400 ring-2 ring-rose-400/20 shadow-xl'
-                    : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
+                    : 'bg-white/90 border-[#E8BFC6] hover:border-[#C97C88]'
                   }`}
               >
-                <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 shrink-0">
+                <div className="p-2.5 rounded-xl bg-rose-500/20 text-rose-700 shrink-0">
                   <ClipboardList className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-serif font-bold text-base text-white">
+                  <div className="font-serif font-bold text-base text-[#142347]">
                     2. Event Management Enquiry
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#625565] mt-1">
                     Submit event planning requirements without booking a hall and receive a custom quotation.
                   </p>
                 </div>
@@ -379,17 +379,17 @@ function BookingContent() {
                 onClick={() => setBookingMode('complete')}
                 className={`p-5 rounded-2xl border text-left transition-all flex items-start gap-3 ${bookingMode === 'complete'
                     ? 'bg-emerald-500/15 border-emerald-400 ring-2 ring-emerald-400/20 shadow-xl'
-                    : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
+                    : 'bg-white/90 border-[#E8BFC6] hover:border-[#C97C88]'
                   }`}
               >
-                <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 shrink-0">
+                <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-700 shrink-0">
                   <Layers className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-serif font-bold text-base text-white">
+                  <div className="font-serif font-bold text-base text-[#142347]">
                     3. Complete Event Solution
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#625565] mt-1">
                     Combine our Convention Hall + Event Planning Services for a unified quotation.
                   </p>
                 </div>
@@ -400,13 +400,13 @@ function BookingContent() {
 
         {/* JOURNEY B & C: EVENT MANAGEMENT ENQUIRY / COMPLETE SOLUTION */}
         {(bookingMode === 'event' || bookingMode === 'complete') && currentStep < 5 && (
-          <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6 animate-in fade-in">
-            <div className="border-b border-slate-800 pb-4">
-              <h2 className="text-2xl font-serif font-bold text-white flex items-center gap-2">
+          <div className="bg-white/95 border border-[#E8BFC6] rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6 animate-in fade-in">
+            <div className="border-b border-[#E8BFC6] pb-4">
+              <h2 className="text-2xl font-serif font-bold text-[#142347] flex items-center gap-2">
                 {bookingMode === 'complete' ? (
-                  <Layers className="w-6 h-6 text-emerald-400" />
+                  <Layers className="w-6 h-6 text-emerald-700" />
                 ) : (
-                  <ClipboardList className="w-6 h-6 text-rose-400" />
+                  <ClipboardList className="w-6 h-6 text-rose-700" />
                 )}
                 <span>
                   {bookingMode === 'complete'
@@ -414,7 +414,7 @@ function BookingContent() {
                     : 'Event Planning & Management Enquiry'}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[#625565] mt-1">
                 {bookingMode === 'complete'
                   ? 'Select your preferred convention hall, event date, and planning services to receive a combined quotation.'
                   : 'Tell us about your event category, preferred date, location, and required planning services.'}
@@ -449,16 +449,16 @@ function BookingContent() {
                       <div className="flex flex-col items-center gap-1.5">
                         <div
                           className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all ${isPassed
-                              ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
+                              ? 'bg-emerald-500 text-[#142347] shadow-md shadow-emerald-500/20'
                               : isActive
-                                ? 'bg-amber-500 text-slate-950 ring-4 ring-amber-500/20 shadow-lg shadow-amber-500/30'
-                                : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                ? 'bg-[#F0B4BE] text-[#142347] ring-4 ring-[#E598A4]/40 shadow-lg shadow-[#D995A0]/30'
+                                : 'bg-[#F8DCE1] text-[#625565] border border-[#DFB0B8]'
                             }`}
                         >
                           {isPassed ? <Check className="w-4 h-4 stroke-[3]" /> : s.step}
                         </div>
                         <span
-                          className={`text-[11px] font-medium hidden sm:block ${isActive ? 'text-amber-400 font-bold' : 'text-slate-400'
+                          className={`text-[11px] font-medium hidden sm:block ${isActive ? 'text-[#9E4554] font-bold' : 'text-[#625565]'
                             }`}
                         >
                           {s.label}
@@ -466,7 +466,7 @@ function BookingContent() {
                       </div>
                       {idx < 3 && (
                         <div
-                          className={`flex-1 h-0.5 mx-2 -mt-4 transition-all ${isPassed ? 'bg-emerald-500' : 'bg-slate-800'
+                          className={`flex-1 h-0.5 mx-2 -mt-4 transition-all ${isPassed ? 'bg-emerald-500' : 'bg-[#F8DCE1]'
                             }`}
                         />
                       )}
@@ -478,13 +478,13 @@ function BookingContent() {
 
             {/* STEP 1: Hall, Date, Slot & Guests */}
             {currentStep === 1 && (
-              <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in">
-                <div className="border-b border-slate-800 pb-4">
-                  <h2 className="text-xl font-serif font-bold text-white flex items-center gap-2">
-                    <Building2 className="w-5 h-5 text-amber-400" />
+              <div className="bg-white/95 border border-[#E8BFC6] rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in">
+                <div className="border-b border-[#E8BFC6] pb-4">
+                  <h2 className="text-xl font-serif font-bold text-[#142347] flex items-center gap-2">
+                    <Building2 className="w-5 h-5 text-[#9E4554]" />
                     <span>Step 1: Select Convention Hall Space &amp; Time Slot</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#625565] mt-1">
                     All hall bookings are backed by real-time slot conflict verification.
                   </p>
                 </div>
@@ -497,33 +497,33 @@ function BookingContent() {
                         key={h.id}
                         onClick={() => setHallId(h.id)}
                         className={`p-5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${selected
-                            ? 'bg-amber-500/10 border-amber-400 ring-2 ring-amber-400/20 shadow-lg shadow-amber-500/10'
-                            : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                            ? 'bg-[#FCE8EC] border-[#C46B79] ring-2 ring-[#E2A8B2]/40 shadow-lg shadow-[#D995A0]/15'
+                            : 'bg-[#FFF6F8]/95 border-[#E8BFC6] hover:border-[#C97C88]'
                           }`}
                       >
                         <div>
                           <div className="flex justify-between items-start mb-2">
-                            <h3 className="font-serif font-bold text-base text-white">{h.name}</h3>
-                            {selected && <CheckCircle2 className="w-5 h-5 text-amber-400" />}
+                            <h3 className="font-serif font-bold text-base text-[#142347]">{h.name}</h3>
+                            {selected && <CheckCircle2 className="w-5 h-5 text-[#9E4554]" />}
                           </div>
-                          <p className="text-xs text-slate-400 line-clamp-2 mb-3">{h.description}</p>
-                          <div className="space-y-1 text-xs text-slate-300">
-                            <div className="flex items-center gap-1.5 text-amber-300">
+                          <p className="text-xs text-[#625565] line-clamp-2 mb-3">{h.description}</p>
+                          <div className="space-y-1 text-xs text-[#364468]">
+                            <div className="flex items-center gap-1.5 text-[#A64857]">
                               <Users className="w-3.5 h-3.5" />
                               <span>
                                 {h.capacitySeated} Seating / {h.capacityFloating} Floating
                               </span>
                             </div>
-                            <div className="flex items-center gap-1.5 text-slate-400">
+                            <div className="flex items-center gap-1.5 text-[#625565]">
                               <Clock className="w-3.5 h-3.5" />
                               <span>Dining: {h.diningCapacity} Seated</span>
                             </div>
                           </div>
                         </div>
 
-                        <div className="pt-4 mt-4 border-t border-slate-800 flex justify-between items-baseline">
-                          <span className="text-[11px] text-slate-400">Starts at</span>
-                          <strong className="text-amber-400 font-serif text-base">
+                        <div className="pt-4 mt-4 border-t border-[#E8BFC6] flex justify-between items-baseline">
+                          <span className="text-[11px] text-[#625565]">Starts at</span>
+                          <strong className="text-[#9E4554] font-serif text-base">
                             ₹{h.basePriceMorning.toLocaleString('en-IN')}
                           </strong>
                         </div>
@@ -532,15 +532,20 @@ function BookingContent() {
                   })}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-slate-800">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-[#E8BFC6]">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    <label
+                      htmlFor="book-event-type"
+                      className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-2"
+                    >
                       Event Category
                     </label>
                     <select
+                      id="book-event-type"
+                      name="eventType"
                       value={eventType}
                       onChange={(e) => setEventType(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none"
+                      className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-3 text-sm text-[#142347] focus:outline-none"
                     >
                       <option value="Royal Wedding & Reception">Royal Wedding &amp; Reception</option>
                       <option value="Wedding Muhurtham">Wedding Muhurtham</option>
@@ -554,26 +559,36 @@ function BookingContent() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    <label
+                      htmlFor="book-event-date"
+                      className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-2"
+                    >
                       Event Date
                     </label>
                     <input
+                      id="book-event-date"
+                      name="eventDate"
                       type="date"
                       value={eventDate}
                       min="2026-01-01"
                       onChange={(e) => setEventDate(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none [color-scheme:dark]"
+                      className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-3 text-sm text-[#142347] focus:outline-none [color-scheme:light]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                    <label
+                      htmlFor="book-time-slot"
+                      className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-2"
+                    >
                       Booking Slot
                     </label>
                     <select
+                      id="book-time-slot"
+                      name="timeSlot"
                       value={timeSlot}
                       onChange={(e) => setTimeSlot(e.target.value as TimeSlot)}
-                      className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-3 text-sm text-white focus:outline-none"
+                      className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-3 text-sm text-[#142347] focus:outline-none"
                     >
                       <option value="FULL_DAY">Full Day (6:00 AM – 11:30 PM)</option>
                       <option value="MORNING">Morning (6:00 AM – 2:00 PM)</option>
@@ -584,23 +599,28 @@ function BookingContent() {
 
                 <div className="pt-2">
                   <div className="flex justify-between items-center mb-2">
-                    <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                    <label
+                      htmlFor="book-guest-count"
+                      className="text-xs font-semibold text-[#364468] uppercase tracking-wider"
+                    >
                       Expected Guest Attendance
                     </label>
-                    <span className="text-amber-400 font-serif font-bold text-base">
+                    <span className="text-[#9E4554] font-serif font-bold text-base">
                       {guestCount} Guests
                     </span>
                   </div>
                   <input
+                    id="book-guest-count"
+                    name="guestCount"
                     type="range"
                     min="100"
                     max="2000"
                     step="50"
                     value={guestCount}
                     onChange={(e) => setGuestCount(parseInt(e.target.value, 10))}
-                    className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500"
+                    className="w-full h-2 bg-[#F8DCE1] rounded-lg appearance-none cursor-pointer accent-[#B85D6B]"
                   />
-                  <div className="flex justify-between text-[11px] text-slate-500 mt-1">
+                  <div className="flex justify-between text-[11px] text-[#7B6B7A] mt-1">
                     <span>100 Guests</span>
                     <span>800 Guests</span>
                     <span>2,000+ Guests</span>
@@ -608,18 +628,18 @@ function BookingContent() {
                 </div>
 
                 {availabilityError && (
-                  <div className="p-4 rounded-xl bg-rose-950/80 border border-rose-500/40 text-rose-200 text-xs flex items-center gap-3">
-                    <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+                  <div className="p-4 rounded-xl bg-rose-50 border border-rose-500/40 text-rose-800 text-xs flex items-center gap-3">
+                    <AlertCircle className="w-5 h-5 text-rose-700 shrink-0" />
                     <span>{availabilityError}</span>
                   </div>
                 )}
 
-                <div className="flex justify-end pt-4 border-t border-slate-800">
+                <div className="flex justify-end pt-4 border-t border-[#E8BFC6]">
                   <button
                     type="button"
                     onClick={handleNextFromStep1}
                     disabled={checkingAvailability}
-                    className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
+                    className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
                   >
                     {checkingAvailability ? (
                       <span>Checking Live Slot...</span>
@@ -636,13 +656,13 @@ function BookingContent() {
 
             {/* STEP 2: Package Selection */}
             {currentStep === 2 && (
-              <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in">
-                <div className="border-b border-slate-800 pb-4">
-                  <h2 className="text-xl font-serif font-bold text-white flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-amber-400" />
+              <div className="bg-white/95 border border-[#E8BFC6] rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in">
+                <div className="border-b border-[#E8BFC6] pb-4">
+                  <h2 className="text-xl font-serif font-bold text-[#142347] flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#9E4554]" />
                     <span>Step 2: Choose Convention Hall Package</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#625565] mt-1">
                     Select a hall package or continue with base hall rental.
                   </p>
                 </div>
@@ -657,47 +677,47 @@ function BookingContent() {
                           key={pkg.id}
                           onClick={() => setPackageId(selected ? '' : pkg.id)}
                           className={`p-5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${selected
-                              ? 'bg-amber-500/15 border-amber-400 ring-2 ring-amber-400/20 shadow-xl shadow-amber-500/20'
-                              : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                              ? 'bg-[#F8DCE1] border-[#C46B79] ring-2 ring-[#E2A8B2]/40 shadow-xl shadow-[#D995A0]/25'
+                              : 'bg-[#FFF6F8]/95 border-[#E8BFC6] hover:border-[#C97C88]'
                             }`}
                         >
                           <div>
                             <div className="flex justify-between items-start mb-2">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E4554]">
                                 {pkg.badge || 'Package'}
                               </span>
-                              {selected && <CheckCircle2 className="w-4 h-4 text-amber-400" />}
+                              {selected && <CheckCircle2 className="w-4 h-4 text-[#9E4554]" />}
                             </div>
 
-                            <h3 className="font-serif font-bold text-base text-white">{pkg.name}</h3>
-                            <div className="text-2xl font-serif font-bold text-white my-3">
+                            <h3 className="font-serif font-bold text-base text-[#142347]">{pkg.name}</h3>
+                            <div className="text-2xl font-serif font-bold text-[#142347] my-3">
                               ₹{pkg.price.toLocaleString('en-IN')}
                             </div>
 
-                            <p className="text-xs text-slate-400 mb-4">{pkg.description}</p>
+                            <p className="text-xs text-[#625565] mb-4">{pkg.description}</p>
 
-                            <div className="space-y-2 border-t border-slate-800/80 pt-3">
-                              <span className="text-[10px] uppercase font-bold text-slate-400">
+                            <div className="space-y-2 border-t border-[#ECC6CD] pt-3">
+                              <span className="text-[10px] uppercase font-bold text-[#625565]">
                                 Included:
                               </span>
                               {pkg.includedServices.slice(0, 4).map((s, idx) => (
                                 <div
                                   key={idx}
-                                  className="flex items-start gap-1.5 text-xs text-slate-300"
+                                  className="flex items-start gap-1.5 text-xs text-[#364468]"
                                 >
-                                  <Check className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+                                  <Check className="w-3.5 h-3.5 text-[#9E4554] shrink-0 mt-0.5" />
                                   <span className="line-clamp-1">{s}</span>
                                 </div>
                               ))}
                             </div>
                           </div>
 
-                          <div className="pt-4 mt-4 border-t border-slate-800">
+                          <div className="pt-4 mt-4 border-t border-[#E8BFC6]">
                             <button
                               type="button"
                               className={`w-full py-2 rounded-lg text-xs font-bold uppercase ${selected
-                                  ? 'bg-amber-500 text-slate-950'
-                                  : 'bg-slate-800 text-slate-300'
+                                  ? 'bg-[#F0B4BE] text-[#142347]'
+                                  : 'bg-[#F8DCE1] text-[#364468]'
                                 }`}
                             >
                               {selected ? 'Selected' : 'Select'}
@@ -708,11 +728,11 @@ function BookingContent() {
                     })}
                 </div>
 
-                <div className="flex justify-between pt-4 border-t border-slate-800">
+                <div className="flex justify-between pt-4 border-t border-[#E8BFC6]">
                   <button
                     type="button"
                     onClick={() => setCurrentStep(1)}
-                    className="py-3 px-6 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs flex items-center gap-2"
+                    className="py-3 px-6 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#364468] font-semibold text-xs flex items-center gap-2"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Back</span>
@@ -721,7 +741,7 @@ function BookingContent() {
                   <button
                     type="button"
                     onClick={() => setCurrentStep(3)}
-                    className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
+                    className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
                   >
                     <span>Next: Add-on Services</span>
                     <ArrowRight className="w-4 h-4" />
@@ -732,13 +752,13 @@ function BookingContent() {
 
             {/* STEP 3: Add-on Services */}
             {currentStep === 3 && (
-              <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in">
-                <div className="border-b border-slate-800 pb-4">
-                  <h2 className="text-xl font-serif font-bold text-white flex items-center gap-2">
-                    <Tag className="w-5 h-5 text-amber-400" />
+              <div className="bg-white/95 border border-[#E8BFC6] rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in">
+                <div className="border-b border-[#E8BFC6] pb-4">
+                  <h2 className="text-xl font-serif font-bold text-[#142347] flex items-center gap-2">
+                    <Tag className="w-5 h-5 text-[#9E4554]" />
                     <span>Step 3: Additional Hall Services (Optional)</span>
                   </h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#625565] mt-1">
                     Add optional venue enhancements or skip directly to checkout.
                   </p>
                 </div>
@@ -751,21 +771,21 @@ function BookingContent() {
                         key={srv.id}
                         onClick={() => toggleService(srv)}
                         className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-start justify-between gap-4 ${isSelected
-                            ? 'bg-amber-500/10 border-amber-400 ring-2 ring-amber-400/20'
-                            : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                            ? 'bg-[#FCE8EC] border-[#C46B79] ring-2 ring-[#E2A8B2]/40'
+                            : 'bg-[#FFF6F8]/95 border-[#E8BFC6] hover:border-[#C97C88]'
                           }`}
                       >
                         <div className="space-y-1.5 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-400 uppercase">
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#F8DCE1] text-[#9E4554] uppercase">
                               {srv.category}
                             </span>
-                            <h4 className="font-serif font-bold text-sm text-white">{srv.name}</h4>
+                            <h4 className="font-serif font-bold text-sm text-[#142347]">{srv.name}</h4>
                           </div>
-                          <p className="text-xs text-slate-400">{srv.description}</p>
-                          <div className="text-sm font-serif font-bold text-amber-400 pt-1">
+                          <p className="text-xs text-[#625565]">{srv.description}</p>
+                          <div className="text-sm font-serif font-bold text-[#9E4554] pt-1">
                             ₹{srv.price.toLocaleString('en-IN')}{' '}
-                            <span className="text-[11px] font-sans text-slate-400">
+                            <span className="text-[11px] font-sans text-[#625565]">
                               {srv.priceUnit === 'per_guest'
                                 ? `(₹${srv.price} x ${guestCount} guests)`
                                 : `(${srv.priceUnit})`}
@@ -775,8 +795,8 @@ function BookingContent() {
 
                         <div
                           className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-1 transition-all ${isSelected
-                              ? 'bg-amber-500 border-amber-500 text-slate-950'
-                              : 'border-slate-700 text-transparent'
+                              ? 'bg-[#F0B4BE] border-[#B85D6B] text-[#142347]'
+                              : 'border-[#DFB0B8] text-transparent'
                             }`}
                         >
                           <Check className="w-4 h-4 stroke-[3]" />
@@ -786,11 +806,11 @@ function BookingContent() {
                   })}
                 </div>
 
-                <div className="flex justify-between pt-4 border-t border-slate-800">
+                <div className="flex justify-between pt-4 border-t border-[#E8BFC6]">
                   <button
                     type="button"
                     onClick={() => setCurrentStep(2)}
-                    className="py-3 px-6 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs flex items-center gap-2"
+                    className="py-3 px-6 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#364468] font-semibold text-xs flex items-center gap-2"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Back</span>
@@ -799,7 +819,7 @@ function BookingContent() {
                   <button
                     type="button"
                     onClick={() => setCurrentStep(4)}
-                    className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
+                    className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
                   >
                     <span>Next: Customer Details &amp; Checkout</span>
                     <ArrowRight className="w-4 h-4" />
@@ -812,22 +832,22 @@ function BookingContent() {
             {currentStep === 4 && (
               <form
                 onSubmit={handleConfirmBooking}
-                className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in"
+                className="bg-white/95 border border-[#E8BFC6] rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in"
               >
-                <div className="border-b border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="border-b border-[#E8BFC6] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-xl font-serif font-bold text-white flex items-center gap-2">
-                      <Receipt className="w-5 h-5 text-amber-400" />
+                    <h2 className="text-xl font-serif font-bold text-[#142347] flex items-center gap-2">
+                      <Receipt className="w-5 h-5 text-[#9E4554]" />
                       <span>Step 4: Contact Information &amp; Booking Checkout</span>
                     </h2>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-[#625565] mt-1">
                       Enter genuine contact details for booking confirmation and invoice generation.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setCurrentStep(3)}
-                    className="self-start text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1"
+                    className="self-start text-xs text-[#9E4554] hover:text-[#8E3545] font-semibold flex items-center gap-1"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Modify Add-ons</span>
@@ -838,99 +858,133 @@ function BookingContent() {
                   <div className="lg:col-span-7 space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                        <label
+                          htmlFor="book-customer-name"
+                          className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+                        >
                           Full Name *
                         </label>
                         <input
+                          id="book-customer-name"
+                          name="customerName"
+                          autoComplete="name"
                           type="text"
                           required
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
                           placeholder="e.g. Koteswara Rao Chowdary"
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                        <label
+                          htmlFor="book-customer-phone"
+                          className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+                        >
                           Phone Number *
                         </label>
                         <input
+                          id="book-customer-phone"
+                          name="customerPhone"
+                          autoComplete="tel"
                           type="tel"
                           required
                           value={customerPhone}
                           onChange={(e) => setCustomerPhone(e.target.value)}
                           placeholder="e.g. +91 98480 12345"
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                        <label
+                          htmlFor="book-customer-email"
+                          className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+                        >
                           Email Address *
                         </label>
                         <input
+                          id="book-customer-email"
+                          name="customerEmail"
+                          autoComplete="email"
                           type="email"
                           required
                           value={customerEmail}
                           onChange={(e) => setCustomerEmail(e.target.value)}
                           placeholder="e.g. name@example.com"
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                        <label
+                          htmlFor="book-customer-address"
+                          className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+                        >
                           Town / City &amp; Address
                         </label>
                         <input
+                          id="book-customer-address"
+                          name="customerAddress"
+                          autoComplete="street-address"
                           type="text"
                           value={customerAddress}
                           onChange={(e) => setCustomerAddress(e.target.value)}
                           placeholder="e.g. Kondepi Road, Tangutur"
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                          className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                      <label
+                        htmlFor="book-customer-notes"
+                        className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+                      >
                         Special Requests / Muhurtham Notes
                       </label>
                       <textarea
+                        id="book-customer-notes"
+                        name="customerNotes"
                         rows={2}
                         value={customerNotes}
                         onChange={(e) => setCustomerNotes(e.target.value)}
                         placeholder="Specify arrival time, extra room requirements, or special notes..."
-                        className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                        className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                       />
                     </div>
 
                     <div className="pt-2">
-                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                      <label
+                        htmlFor="book-coupon-code"
+                        className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-1.5"
+                      >
                         Promotional Coupon (e.g. AKHEELWELCOME, ROYAL10, FLAT5000)
                       </label>
                       <div className="flex gap-2">
                         <input
+                          id="book-coupon-code"
+                          name="couponCode"
                           type="text"
                           value={couponCode}
                           onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                           placeholder="Enter Coupon Code"
-                          className="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none uppercase"
+                          className="flex-1 bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2 text-sm text-[#142347] focus:outline-none uppercase"
                         />
                         <button
                           type="button"
                           onClick={handleApplyCoupon}
-                          className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs uppercase"
+                          className="px-5 py-2 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#9E4554] font-bold text-xs uppercase"
                         >
                           Apply
                         </button>
                       </div>
                       {couponMsg && (
                         <p
-                          className={`text-xs mt-1.5 ${couponMsg.valid ? 'text-emerald-400' : 'text-rose-400'
+                          className={`text-xs mt-1.5 ${couponMsg.valid ? 'text-emerald-700' : 'text-rose-700'
                             }`}
                         >
                           {couponMsg.text}
@@ -938,22 +992,22 @@ function BookingContent() {
                       )}
                     </div>
 
-                    <div className="pt-4 border-t border-slate-800 space-y-3">
-                      <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                    <div className="pt-4 border-t border-[#E8BFC6] space-y-3">
+                      <span className="block text-xs font-semibold text-[#364468] uppercase tracking-wider">
                         Payment Schedule Preference
-                      </label>
+                      </span>
                       <div className="grid grid-cols-2 gap-3">
                         <div
                           onClick={() => setPaymentOption('ADVANCE')}
                           className={`p-3.5 rounded-xl border cursor-pointer text-xs ${paymentOption === 'ADVANCE'
-                              ? 'bg-amber-500/15 border-amber-400 text-white'
-                              : 'bg-slate-950 border-slate-800 text-slate-400'
+                              ? 'bg-[#F8DCE1] border-[#C46B79] text-[#142347]'
+                              : 'bg-[#FDF2F4] border-[#E8BFC6] text-[#625565]'
                             }`}
                         >
-                          <div className="font-bold text-amber-400">
+                          <div className="font-bold text-[#9E4554]">
                             Pay {settings?.advancePercentage ?? 25}% Advance
                           </div>
-                          <div className="text-[11px] mt-1 text-slate-300">
+                          <div className="text-[11px] mt-1 text-[#364468]">
                             ₹{pricing.advanceRequired.toLocaleString('en-IN')} (Locks your slot)
                           </div>
                         </div>
@@ -961,12 +1015,12 @@ function BookingContent() {
                         <div
                           onClick={() => setPaymentOption('FULL')}
                           className={`p-3.5 rounded-xl border cursor-pointer text-xs ${paymentOption === 'FULL'
-                              ? 'bg-amber-500/15 border-amber-400 text-white'
-                              : 'bg-slate-950 border-slate-800 text-slate-400'
+                              ? 'bg-[#F8DCE1] border-[#C46B79] text-[#142347]'
+                              : 'bg-[#FDF2F4] border-[#E8BFC6] text-[#625565]'
                             }`}
                         >
-                          <div className="font-bold text-white">Pay 100% Full Amount</div>
-                          <div className="text-[11px] mt-1 text-slate-300">
+                          <div className="font-bold text-[#142347]">Pay 100% Full Amount</div>
+                          <div className="text-[11px] mt-1 text-[#364468]">
                             ₹{pricing.grandTotal.toLocaleString('en-IN')} (Zero balance)
                           </div>
                         </div>
@@ -975,75 +1029,75 @@ function BookingContent() {
                   </div>
 
                   {/* Billing Summary */}
-                  <div className="lg:col-span-5 bg-slate-950 rounded-2xl border border-slate-800 p-6 flex flex-col justify-between space-y-6">
+                  <div className="lg:col-span-5 bg-[#FDF2F4] rounded-2xl border border-[#E8BFC6] p-6 flex flex-col justify-between space-y-6">
                     <div>
-                      <h3 className="font-serif font-bold text-lg text-white border-b border-slate-800 pb-3 mb-4">
+                      <h3 className="font-serif font-bold text-lg text-[#142347] border-b border-[#E8BFC6] pb-3 mb-4">
                         Booking Price Breakdown
                       </h3>
 
                       <div className="space-y-3 text-xs">
-                        <div className="flex justify-between text-slate-300">
+                        <div className="flex justify-between text-[#364468]">
                           <span>Venue: {selectedHall?.name}</span>
                           <span>₹{pricing.hallBasePrice.toLocaleString('en-IN')}</span>
                         </div>
 
                         {selectedPackage && (
-                          <div className="flex justify-between text-slate-300">
+                          <div className="flex justify-between text-[#364468]">
                             <span>Package: {selectedPackage.name}</span>
                             <span>₹{selectedPackage.price.toLocaleString('en-IN')}</span>
                           </div>
                         )}
 
                         {pricing.servicesTotal > 0 && (
-                          <div className="flex justify-between text-slate-300">
+                          <div className="flex justify-between text-[#364468]">
                             <span>Add-ons ({selectedServices.length} items)</span>
                             <span>₹{pricing.servicesTotal.toLocaleString('en-IN')}</span>
                           </div>
                         )}
 
                         {pricing.discountAmount > 0 && (
-                          <div className="flex justify-between text-emerald-400 font-semibold">
+                          <div className="flex justify-between text-emerald-700 font-semibold">
                             <span>Discount ({pricing.discountCode})</span>
                             <span>- ₹{pricing.discountAmount.toLocaleString('en-IN')}</span>
                           </div>
                         )}
 
-                        <div className="flex justify-between text-slate-400 pt-2 border-t border-slate-800">
+                        <div className="flex justify-between text-[#625565] pt-2 border-t border-[#E8BFC6]">
                           <span>Taxable Value</span>
                           <span>₹{pricing.taxableAmount.toLocaleString('en-IN')}</span>
                         </div>
 
-                        <div className="flex justify-between text-slate-400">
+                        <div className="flex justify-between text-[#625565]">
                           <span>Applicable GST ({pricing.gstPercent}%)</span>
                           <span>₹{pricing.gstAmount.toLocaleString('en-IN')}</span>
                         </div>
 
-                        <div className="flex justify-between text-base font-serif font-bold text-white pt-3 border-t border-slate-700">
+                        <div className="flex justify-between text-base font-serif font-bold text-[#142347] pt-3 border-t border-[#DFB0B8]">
                           <span>Grand Total</span>
-                          <span className="text-amber-400">
+                          <span className="text-[#9E4554]">
                             ₹{pricing.grandTotal.toLocaleString('en-IN')}
                           </span>
                         </div>
 
-                        <div className="p-3 rounded-xl bg-slate-900 border border-amber-500/30 flex justify-between items-center text-xs mt-3">
-                          <span className="font-semibold text-slate-300">Amount to Pay Now:</span>
-                          <strong className="text-amber-400 font-serif text-base">
+                        <div className="p-3 rounded-xl bg-white border border-[#E2A8B2] flex justify-between items-center text-xs mt-3">
+                          <span className="font-semibold text-[#364468]">Amount to Pay Now:</span>
+                          <strong className="text-[#9E4554] font-serif text-base">
                             ₹{pricing.advancePaid.toLocaleString('en-IN')}
                           </strong>
                         </div>
                       </div>
                     </div>
 
-                    <div className="space-y-3 pt-4 border-t border-slate-800">
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                        <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <div className="space-y-3 pt-4 border-t border-[#E8BFC6]">
+                      <div className="flex items-center gap-2 text-[11px] text-[#625565]">
+                        <ShieldCheck className="w-4 h-4 text-emerald-700" />
                         <span>Protected Booking &amp; Instant Verification</span>
                       </div>
 
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2 transition-all"
+                        className="w-full py-4 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] via-[#EBAEB6] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-xl shadow-[#D995A0]/30 flex items-center justify-center gap-2 transition-all"
                       >
                         {submitting ? (
                           <span>Confirming Booking...</span>
@@ -1066,16 +1120,16 @@ function BookingContent() {
             {currentStep === 5 && confirmedBooking && (
               <div className="max-w-3xl mx-auto space-y-6 animate-in zoom-in-95 duration-300">
                 <div className="bg-gradient-to-r from-emerald-950/80 via-slate-900 to-emerald-950/80 border border-emerald-500/40 rounded-3xl p-6 text-center space-y-3 shadow-2xl">
-                  <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto ring-8 ring-emerald-500/10">
+                  <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-700 flex items-center justify-center mx-auto ring-8 ring-emerald-500/10">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+                  <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#142347]">
                     Booking Confirmed &amp; Slot Locked!
                   </h2>
-                  <p className="text-xs text-slate-300 max-w-lg mx-auto">
-                    Congratulations, <strong className="text-white">{confirmedBooking.customerName}</strong>! Your convention hall reservation with {brandName} has been confirmed.
+                  <p className="text-xs text-[#364468] max-w-lg mx-auto">
+                    Congratulations, <strong className="text-[#142347]">{confirmedBooking.customerName}</strong>! Your convention hall reservation with {brandName} has been confirmed.
                   </p>
-                  <div className="inline-block px-4 py-1.5 rounded-full bg-slate-950 border border-amber-500/40 text-amber-300 font-mono text-sm font-bold tracking-wider">
+                  <div className="inline-block px-4 py-1.5 rounded-full bg-[#FDF2F4] border border-[#D995A0] text-[#A64857] font-mono text-sm font-bold tracking-wider">
                     Booking Ref: {confirmedBooking.bookingNumber}
                   </div>
                 </div>
@@ -1083,30 +1137,30 @@ function BookingContent() {
                 {/* Printable Voucher */}
                 <div
                   id="printable-voucher"
-                  className="bg-white text-slate-950 rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6 print:m-0 print:p-6"
+                  className="bg-white text-[#142347] rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6 print:m-0 print:p-6"
                 >
                   <div className="flex justify-between items-start border-b border-slate-200 pb-6">
                     <div>
                       <h3 className="font-serif font-bold text-2xl tracking-wide text-rose-950">
                         {brandName}
                       </h3>
-                      <p className="text-xs font-semibold text-amber-700 uppercase">
+                      <p className="text-xs font-semibold text-[#9E4554] uppercase">
                         {settings?.brandPositioning || 'Convention Hall & Event Management'}
                       </p>
-                      <p className="text-xs text-slate-600 mt-1">{settings?.address}</p>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-[#8C7A88] mt-1">{settings?.address}</p>
+                      <p className="text-xs text-[#8C7A88]">
                         Phone: {settings?.phone} | Email: {settings?.email}
                       </p>
                     </div>
 
                     <div className="text-right">
-                      <div className="text-xs font-bold uppercase tracking-wider text-amber-700">
+                      <div className="text-xs font-bold uppercase tracking-wider text-[#9E4554]">
                         Booking Voucher
                       </div>
                       <div className="text-lg font-mono font-bold text-slate-900 mt-0.5">
                         {confirmedBooking.bookingNumber}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-[#7B6B7A]">
                         Date: {new Date(confirmedBooking.createdAt).toLocaleDateString('en-IN')}
                       </div>
                     </div>
@@ -1114,18 +1168,18 @@ function BookingContent() {
 
                   <div className="grid grid-cols-2 gap-6 text-xs border-b border-slate-200 pb-6">
                     <div>
-                      <span className="font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                      <span className="font-bold text-[#7B6B7A] uppercase tracking-wider block mb-1">
                         Customer Information:
                       </span>
                       <div className="font-bold text-sm text-slate-900">
                         {confirmedBooking.customerName}
                       </div>
-                      <div className="text-slate-600">{confirmedBooking.customerPhone}</div>
-                      <div className="text-slate-600">{confirmedBooking.customerEmail}</div>
+                      <div className="text-[#8C7A88]">{confirmedBooking.customerPhone}</div>
+                      <div className="text-[#8C7A88]">{confirmedBooking.customerEmail}</div>
                     </div>
 
                     <div>
-                      <span className="font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                      <span className="font-bold text-[#7B6B7A] uppercase tracking-wider block mb-1">
                         Event Reservation Details:
                       </span>
                       <div className="font-bold text-sm text-rose-950">
@@ -1146,7 +1200,7 @@ function BookingContent() {
 
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-300 text-slate-600 font-bold uppercase">
+                      <tr className="border-b border-slate-300 text-[#8C7A88] font-bold uppercase">
                         <th className="py-2">Description</th>
                         <th className="py-2 text-right">Amount (INR)</th>
                       </tr>
@@ -1188,14 +1242,14 @@ function BookingContent() {
                         </tr>
                       )}
                       <tr>
-                        <td className="py-2.5 text-slate-600">
+                        <td className="py-2.5 text-[#8C7A88]">
                           GST ({confirmedBooking.pricing.gstPercent}%)
                         </td>
                         <td className="py-2.5 text-right font-medium">
                           ₹{confirmedBooking.pricing.gstAmount.toLocaleString('en-IN')}
                         </td>
                       </tr>
-                      <tr className="border-t-2 border-slate-900 font-bold text-sm text-slate-950">
+                      <tr className="border-t-2 border-slate-900 font-bold text-sm text-[#142347]">
                         <td className="py-3">Grand Total (Inclusive of GST)</td>
                         <td className="py-3 text-right">
                           ₹{confirmedBooking.pricing.grandTotal.toLocaleString('en-IN')}
@@ -1209,7 +1263,7 @@ function BookingContent() {
                           ₹{confirmedBooking.pricing.advancePaid.toLocaleString('en-IN')}
                         </td>
                       </tr>
-                      <tr className="text-slate-600 text-xs">
+                      <tr className="text-[#8C7A88] text-xs">
                         <td className="py-2 px-2">Balance Remaining</td>
                         <td className="py-2 px-2 text-right">
                           ₹{confirmedBooking.pricing.balanceRemaining.toLocaleString('en-IN')}
@@ -1218,7 +1272,7 @@ function BookingContent() {
                     </tbody>
                   </table>
 
-                  <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+                  <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#7B6B7A]">
                     <div className="flex items-center gap-3">
                       <div className="p-2 border border-slate-300 rounded-lg">
                         <QrCode className="w-10 h-10 text-slate-900" />
@@ -1239,7 +1293,7 @@ function BookingContent() {
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
                   <Link
                     href="/my-bookings"
-                    className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs flex items-center gap-2"
+                    className="px-6 py-3 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#142347] font-semibold text-xs flex items-center gap-2"
                   >
                     <span>View in Customer Portal</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1247,7 +1301,7 @@ function BookingContent() {
 
                   <button
                     onClick={() => window.print()}
-                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
                   >
                     <Printer className="w-4 h-4" />
                     <span>Print Official Invoice</span>
@@ -1266,7 +1320,7 @@ function BookingContent() {
 
 export default function BookingPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 text-white p-10">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FDF2F4] text-[#142347] p-10">Loading...</div>}>
       <BookingContent />
     </Suspense>
   );

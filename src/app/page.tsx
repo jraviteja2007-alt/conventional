@@ -35,7 +35,7 @@ async function HomeContent() {
   const reviews = db.getReviews(true);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col selection:bg-amber-500 selection:text-slate-950">
+    <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col selection:bg-[#F0B4BE] selection:text-[#142347]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -112,7 +112,7 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center font-serif">
+        <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex items-center justify-center font-serif">
           Loading AKHEEL EVENTS...
         </div>
       }

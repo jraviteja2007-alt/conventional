@@ -247,11 +247,11 @@ export default function QuotationsPanel({
     <div className="space-y-6 animate-in fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-serif font-bold text-white flex items-center gap-2">
-            <FileText className="w-6 h-6 text-amber-400" />
+          <h1 className="text-2xl font-serif font-bold text-[#142347] flex items-center gap-2">
+            <FileText className="w-6 h-6 text-[#9E4554]" />
             <span>Quotation Management &amp; PDF Generator</span>
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#625565]">
             Prepare itemized quotations, apply taxes/discounts, track customer responses, and export downloadable PDFs
           </p>
         </div>
@@ -259,7 +259,7 @@ export default function QuotationsPanel({
         <button
           type="button"
           onClick={openNewBlank}
-          className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5"
+          className="px-4 py-2.5 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           <span>New Quotation</span>
@@ -268,9 +268,9 @@ export default function QuotationsPanel({
 
       {/* Quotation Builder Drawer/Card */}
       {showBuilder && (
-        <div className="bg-slate-900 border-2 border-amber-500/40 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-          <div className="flex justify-between items-center border-b border-slate-800 pb-4">
-            <h2 className="text-lg font-serif font-bold text-white">
+        <div className="bg-white border-2 border-[#D995A0] rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+          <div className="flex justify-between items-center border-b border-[#E8BFC6] pb-4">
+            <h2 className="text-lg font-serif font-bold text-[#142347]">
               {editingId ? 'Edit Quotation' : 'Create Customized Quotation'}
             </h2>
             <button
@@ -279,7 +279,7 @@ export default function QuotationsPanel({
                 setShowBuilder(false);
                 onClearDraftEnquiry();
               }}
-              className="p-2 rounded-xl bg-slate-800 text-slate-300"
+              className="p-2 rounded-xl bg-[#F8DCE1] text-[#364468]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -287,10 +287,15 @@ export default function QuotationsPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-enquiry-id"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Link Enquiry (Optional)
               </label>
               <select
+                id="quote-enquiry-id"
+                name="enquiryId"
                 value={enquiryId}
                 onChange={(e) => {
                   const id = e.target.value;
@@ -307,7 +312,7 @@ export default function QuotationsPanel({
                     setHallName(found.hallName || '');
                   }
                 }}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               >
                 <option value="">Standalone Quotation</option>
                 {enquiries.map((e) => (
@@ -318,72 +323,102 @@ export default function QuotationsPanel({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-customer-name"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Customer Name *
               </label>
               <input
+                id="quote-customer-name"
+                name="customerName"
                 type="text"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-customer-phone"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Mobile Phone *
               </label>
               <input
+                id="quote-customer-phone"
+                name="customerPhone"
                 type="text"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-event-category"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Event Category
               </label>
               <input
+                id="quote-event-category"
+                name="eventCategory"
                 type="text"
                 value={eventCategory}
                 onChange={(e) => setEventCategory(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-event-date"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Event Date
               </label>
               <input
+                id="quote-event-date"
+                name="eventDate"
                 type="date"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white [color-scheme:dark]"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347] [color-scheme:light]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-guest-count"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Guest Count
               </label>
               <input
+                id="quote-guest-count"
+                name="guestCount"
                 type="number"
                 value={guestCount}
                 onChange={(e) => setGuestCount(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-valid-till"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Valid Till
               </label>
               <input
+                id="quote-valid-till"
+                name="validTill"
                 type="date"
                 value={validTill}
                 onChange={(e) => setValidTill(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white [color-scheme:dark]"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347] [color-scheme:light]"
               />
             </div>
           </div>
@@ -391,7 +426,7 @@ export default function QuotationsPanel({
           {/* Line Items */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#9E4554]">
                 Service-Wise Line Items
               </h3>
               <button
@@ -409,7 +444,7 @@ export default function QuotationsPanel({
                     },
                   ])
                 }
-                className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-semibold"
+                className="px-3 py-1 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs text-[#A64857] font-semibold"
               >
                 + Add Line Item
               </button>
@@ -418,44 +453,56 @@ export default function QuotationsPanel({
             {lineItems.map((item, idx) => (
               <div
                 key={item.id}
-                className="grid grid-cols-12 gap-2 items-center bg-slate-950 p-3 rounded-xl border border-slate-800"
+                className="grid grid-cols-12 gap-2 items-center bg-[#FDF2F4] p-3 rounded-xl border border-[#E8BFC6]"
               >
                 <input
+                  id={`quote-item-title-${idx}`}
+                  name={`itemTitle_${idx}`}
+                  aria-label="Service Title"
                   type="text"
                   placeholder="Service Title"
                   value={item.title}
                   onChange={(e) => updateLineItem(idx, { title: e.target.value })}
-                  className="col-span-12 sm:col-span-5 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  className="col-span-12 sm:col-span-5 bg-white border border-[#DFB0B8] rounded-lg px-2.5 py-1.5 text-xs text-[#142347]"
                 />
                 <input
+                  id={`quote-item-category-${idx}`}
+                  name={`itemCategory_${idx}`}
+                  aria-label="Service Category"
                   type="text"
                   placeholder="Category"
                   value={item.category}
                   onChange={(e) => updateLineItem(idx, { category: e.target.value })}
-                  className="col-span-4 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  className="col-span-4 sm:col-span-2 bg-white border border-[#DFB0B8] rounded-lg px-2.5 py-1.5 text-xs text-[#142347]"
                 />
                 <input
+                  id={`quote-item-qty-${idx}`}
+                  name={`itemQuantity_${idx}`}
+                  aria-label="Quantity"
                   type="number"
                   min="1"
                   value={item.quantity}
                   onChange={(e) => updateLineItem(idx, { quantity: Number(e.target.value) })}
-                  className="col-span-3 sm:col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white"
+                  className="col-span-3 sm:col-span-1 bg-white border border-[#DFB0B8] rounded-lg px-2 py-1.5 text-xs text-[#142347]"
                 />
                 <input
+                  id={`quote-item-price-${idx}`}
+                  name={`itemUnitPrice_${idx}`}
+                  aria-label="Unit Price"
                   type="number"
                   min="0"
                   placeholder="Unit ₹"
                   value={item.unitPrice}
                   onChange={(e) => updateLineItem(idx, { unitPrice: Number(e.target.value) })}
-                  className="col-span-4 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  className="col-span-4 sm:col-span-2 bg-white border border-[#DFB0B8] rounded-lg px-2.5 py-1.5 text-xs text-[#142347]"
                 />
-                <div className="col-span-8 sm:col-span-1 text-right font-mono text-xs text-amber-300 font-bold">
+                <div className="col-span-8 sm:col-span-1 text-right font-mono text-xs text-[#A64857] font-bold">
                   ₹{item.total.toLocaleString('en-IN')}
                 </div>
                 <button
                   type="button"
                   onClick={() => setLineItems(lineItems.filter((_, i) => i !== idx))}
-                  className="col-span-4 sm:col-span-1 flex justify-end text-slate-500 hover:text-rose-400"
+                  className="col-span-4 sm:col-span-1 flex justify-end text-[#7B6B7A] hover:text-rose-700"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -466,7 +513,7 @@ export default function QuotationsPanel({
           {/* Additional Charges */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#364468]">
                 Additional Charges (Optional)
               </h3>
               <button
@@ -477,7 +524,7 @@ export default function QuotationsPanel({
                     { id: 'chg-' + Date.now(), label: '', amount: 0 },
                   ])
                 }
-                className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200"
+                className="px-3 py-1 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs text-[#233359]"
               >
                 + Add Charge
               </button>
@@ -485,6 +532,9 @@ export default function QuotationsPanel({
             {additionalCharges.map((chg, idx) => (
               <div key={chg.id} className="grid grid-cols-12 gap-2 items-center">
                 <input
+                  id={`quote-charge-label-${idx}`}
+                  name={`chargeLabel_${idx}`}
+                  aria-label="Additional Charge Description"
                   type="text"
                   placeholder="Charge Description"
                   value={chg.label}
@@ -493,9 +543,12 @@ export default function QuotationsPanel({
                       prev.map((c, i) => (i === idx ? { ...c, label: e.target.value } : c))
                     )
                   }
-                  className="col-span-7 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"
+                  className="col-span-7 bg-[#FDF2F4] border border-[#DFB0B8] rounded-lg px-3 py-1.5 text-xs text-[#142347]"
                 />
                 <input
+                  id={`quote-charge-amount-${idx}`}
+                  name={`chargeAmount_${idx}`}
+                  aria-label="Additional Charge Amount"
                   type="number"
                   min="0"
                   value={chg.amount}
@@ -504,14 +557,14 @@ export default function QuotationsPanel({
                       prev.map((c, i) => (i === idx ? { ...c, amount: Number(e.target.value) } : c))
                     )
                   }
-                  className="col-span-4 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white"
+                  className="col-span-4 bg-[#FDF2F4] border border-[#DFB0B8] rounded-lg px-3 py-1.5 text-xs text-[#142347]"
                 />
                 <button
                   type="button"
                   onClick={() =>
                     setAdditionalCharges(additionalCharges.filter((_, i) => i !== idx))
                   }
-                  className="col-span-1 text-slate-500 hover:text-rose-400 flex justify-end"
+                  className="col-span-1 text-[#7B6B7A] hover:text-rose-700 flex justify-end"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -520,67 +573,87 @@ export default function QuotationsPanel({
           </div>
 
           {/* Discounts, Taxes & Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-800">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-[#E8BFC6]">
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-discount-amount"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Discount (INR)
               </label>
               <input
+                id="quote-discount-amount"
+                name="discountAmount"
                 type="number"
                 min="0"
                 value={discountAmount}
                 onChange={(e) => setDiscountAmount(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-discount-note"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Discount Note
               </label>
               <input
+                id="quote-discount-note"
+                name="discountNote"
                 type="text"
                 value={discountNote}
                 onChange={(e) => setDiscountNote(e.target.value)}
                 placeholder="e.g. Seasonal Discount"
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+              <label
+                htmlFor="quote-tax-percent"
+                className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+              >
                 Tax / GST (%)
               </label>
               <input
+                id="quote-tax-percent"
+                name="taxPercent"
                 type="number"
                 min="0"
                 max="28"
                 value={taxPercent}
                 onChange={(e) => setTaxPercent(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 uppercase mb-1">
+            <label
+              htmlFor="quote-terms"
+              className="block text-[11px] font-semibold text-[#625565] uppercase mb-1"
+            >
               Terms &amp; Conditions
             </label>
             <textarea
+              id="quote-terms"
+              name="termsAndConditions"
               rows={3}
               value={termsAndConditions}
               onChange={(e) => setTermsAndConditions(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
           </div>
 
           {/* Totals Box */}
-          <div className="p-4 rounded-2xl bg-slate-950 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="text-xs text-slate-300 space-y-1">
+          <div className="p-4 rounded-2xl bg-[#FDF2F4] border border-[#E2A8B2] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="text-xs text-[#364468] space-y-1">
               <div>
                 Subtotal: <strong>₹{subtotal.toLocaleString('en-IN')}</strong> • Discount:{' '}
                 <strong>₹{disc.toLocaleString('en-IN')}</strong> • Tax ({taxPct}%):{' '}
                 <strong>₹{taxAmount.toLocaleString('en-IN')}</strong>
               </div>
-              <div className="text-lg font-serif font-bold text-amber-400">
+              <div className="text-lg font-serif font-bold text-[#9E4554]">
                 Final Estimated Total: ₹{finalAmount.toLocaleString('en-IN')}
               </div>
             </div>
@@ -590,7 +663,7 @@ export default function QuotationsPanel({
                 type="button"
                 onClick={() => handleSaveQuotation('DRAFT')}
                 disabled={saving}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold"
+                className="px-4 py-2.5 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#142347] text-xs font-bold"
               >
                 Save as Draft
               </button>
@@ -598,7 +671,7 @@ export default function QuotationsPanel({
                 type="button"
                 onClick={() => handleSaveQuotation('SENT')}
                 disabled={saving}
-                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold uppercase flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] text-xs font-bold uppercase flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{saving ? 'Saving...' : 'Save & Mark Sent'}</span>
@@ -613,39 +686,39 @@ export default function QuotationsPanel({
         {quotations.map((q) => (
           <div
             key={q.id}
-            className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+            className="p-5 rounded-2xl bg-white border border-[#E8BFC6] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
           >
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono font-bold text-amber-400 text-sm">
+                <span className="font-mono font-bold text-[#9E4554] text-sm">
                   {q.quotationNumber}
                 </span>
                 <span
                   className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${
                     q.status === 'APPROVED'
-                      ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-500/30'
                       : q.status === 'SENT'
-                      ? 'bg-amber-950 text-amber-300 border border-amber-500/30'
+                      ? 'bg-[#FCE8EC] text-[#A64857] border border-[#E2A8B2]'
                       : q.status === 'REJECTED'
-                      ? 'bg-rose-950 text-rose-300 border border-rose-500/30'
-                      : 'bg-slate-800 text-slate-300'
+                      ? 'bg-rose-50 text-rose-800 border border-rose-500/30'
+                      : 'bg-[#F8DCE1] text-[#364468]'
                   }`}
                 >
                   {q.status}
                 </span>
-                <span className="text-[11px] text-slate-400">Valid Till: {q.validTill}</span>
+                <span className="text-[11px] text-[#625565]">Valid Till: {q.validTill}</span>
               </div>
-              <div className="font-serif font-bold text-base text-white">
+              <div className="font-serif font-bold text-base text-[#142347]">
                 {q.customerName} — {q.eventCategory}
               </div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-[#625565]">
                 {q.customerPhone} • {q.lineItems.length} line items • Final Estimate:{' '}
-                <strong className="text-amber-300">
+                <strong className="text-[#A64857]">
                   ₹{q.finalAmount.toLocaleString('en-IN')}
                 </strong>
               </div>
               {q.customerFeedback && (
-                <div className="text-[11px] text-emerald-300 italic">
+                <div className="text-[11px] text-emerald-800 italic">
                   Customer Response: &ldquo;{q.customerFeedback}&rdquo;
                 </div>
               )}
@@ -665,15 +738,15 @@ export default function QuotationsPanel({
               <button
                 type="button"
                 onClick={() => openEditQuotation(q)}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs text-[#142347] flex items-center gap-1"
               >
-                <Edit className="w-3.5 h-3.5 text-amber-400" />
+                <Edit className="w-3.5 h-3.5 text-[#9E4554]" />
                 <span>Edit</span>
               </button>
               <button
                 type="button"
                 onClick={() => downloadQuotationPdf(q, settings)}
-                className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1"
+                className="px-3 py-1.5 rounded-lg bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs flex items-center gap-1"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>PDF</span>
@@ -681,7 +754,7 @@ export default function QuotationsPanel({
               <button
                 type="button"
                 onClick={() => handleDelete(q.id)}
-                className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400"
+                className="p-1.5 rounded-lg bg-[#FDF2F4] border border-[#E8BFC6] text-[#625565] hover:text-rose-700"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

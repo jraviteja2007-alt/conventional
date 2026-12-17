@@ -138,21 +138,21 @@ export default function EventCatalogAdminPanel({
     <div className="space-y-6 animate-in fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-serif font-bold text-white flex items-center gap-2">
-            <Layers className="w-6 h-6 text-amber-400" />
+          <h1 className="text-2xl font-serif font-bold text-[#142347] flex items-center gap-2">
+            <Layers className="w-6 h-6 text-[#9E4554]" />
             <span>Event Categories &amp; Service Catalogue</span>
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#625565]">
             Activate, deactivate, add, edit, or remove event categories and event management services
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-slate-900 border border-slate-800">
+        <div className="inline-flex p-1 rounded-xl bg-white border border-[#E8BFC6]">
           <button
             type="button"
             onClick={() => setSubTab('CATEGORIES')}
             className={`px-4 py-2 rounded-lg text-xs font-bold ${
-              subTab === 'CATEGORIES' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+              subTab === 'CATEGORIES' ? 'bg-[#F0B4BE] text-[#142347]' : 'text-[#364468]'
             }`}
           >
             Event Categories ({categories.length})
@@ -161,7 +161,7 @@ export default function EventCatalogAdminPanel({
             type="button"
             onClick={() => setSubTab('SERVICES')}
             className={`px-4 py-2 rounded-lg text-xs font-bold ${
-              subTab === 'SERVICES' ? 'bg-amber-500 text-slate-950' : 'text-slate-300'
+              subTab === 'SERVICES' ? 'bg-[#F0B4BE] text-[#142347]' : 'text-[#364468]'
             }`}
           >
             Service Catalogue ({services.length})
@@ -174,17 +174,17 @@ export default function EventCatalogAdminPanel({
         <div className="space-y-6">
           <form
             onSubmit={handleSaveCategory}
-            className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4"
+            className="p-6 rounded-3xl bg-white border border-[#E8BFC6] space-y-4"
           >
             <div className="flex justify-between items-center">
-              <h3 className="font-serif font-bold text-base text-white">
+              <h3 className="font-serif font-bold text-base text-[#142347]">
                 {editingCat ? `Edit Category: ${editingCat.title}` : 'Add New Event Category'}
               </h3>
               {editingCat && (
                 <button
                   type="button"
                   onClick={resetCatForm}
-                  className="text-xs text-amber-400 underline"
+                  className="text-xs text-[#9E4554] underline"
                 >
                   Cancel Edit
                 </button>
@@ -193,41 +193,53 @@ export default function EventCatalogAdminPanel({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
+                id="admin-cat-title"
+                name="catTitle"
+                aria-label="Category Title"
                 type="text"
                 required
                 placeholder="Category Title (e.g. Weddings)"
                 value={catTitle}
                 onChange={(e) => setCatTitle(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <input
+                id="admin-cat-cover"
+                name="catCover"
+                aria-label="Category Cover Image URL"
                 type="text"
                 placeholder="Cover Image URL"
                 value={catCover}
                 onChange={(e) => setCatCover(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <input
+                id="admin-cat-price"
+                name="catPrice"
+                aria-label="Category Starting Price"
                 type="number"
                 placeholder="Starting Price (optional)"
                 value={catPrice}
                 onChange={(e) => setCatPrice(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
 
             <textarea
+              id="admin-cat-desc"
+              name="catDesc"
+              aria-label="Category Description"
               rows={2}
               required
               placeholder="Category Description"
               value={catDesc}
               onChange={(e) => setCatDesc(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
 
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>{editingCat ? 'Update Category' : 'Add Event Category'}</span>
@@ -238,14 +250,14 @@ export default function EventCatalogAdminPanel({
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className={`p-5 rounded-2xl bg-slate-900 border space-y-3 ${
-                  cat.isActive ? 'border-slate-800' : 'border-slate-800/50 opacity-60'
+                className={`p-5 rounded-2xl bg-white border space-y-3 ${
+                  cat.isActive ? 'border-[#E8BFC6]' : 'border-[#F0D2D8] opacity-60'
                 }`}
               >
                 <div className="flex justify-between items-start gap-2">
                   <div>
-                    <h4 className="font-serif font-bold text-base text-white">{cat.title}</h4>
-                    <span className="text-[10px] text-amber-400">
+                    <h4 className="font-serif font-bold text-base text-[#142347]">{cat.title}</h4>
+                    <span className="text-[10px] text-[#9E4554]">
                       {cat.startingPrice
                         ? `From ₹${cat.startingPrice.toLocaleString('en-IN')}`
                         : 'Custom Quotation'}
@@ -256,8 +268,8 @@ export default function EventCatalogAdminPanel({
                     onClick={() => toggleCategoryActive(cat)}
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold flex items-center gap-1 ${
                       cat.isActive
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-slate-800 text-slate-400'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-500/30'
+                        : 'bg-[#F8DCE1] text-[#625565]'
                     }`}
                   >
                     {cat.isActive ? (
@@ -274,9 +286,9 @@ export default function EventCatalogAdminPanel({
                   </button>
                 </div>
 
-                <p className="text-xs text-slate-400 line-clamp-2">{cat.description}</p>
+                <p className="text-xs text-[#625565] line-clamp-2">{cat.description}</p>
 
-                <div className="flex gap-2 pt-2 border-t border-slate-800">
+                <div className="flex gap-2 pt-2 border-t border-[#E8BFC6]">
                   <button
                     type="button"
                     onClick={() => {
@@ -287,7 +299,7 @@ export default function EventCatalogAdminPanel({
                       setCatPrice(cat.startingPrice ? String(cat.startingPrice) : '');
                       setCatServiceIds(cat.availableServiceIds || []);
                     }}
-                    className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-semibold flex items-center justify-center gap-1"
+                    className="flex-1 py-1.5 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs text-[#A64857] font-semibold flex items-center justify-center gap-1"
                   >
                     <Edit className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -295,7 +307,7 @@ export default function EventCatalogAdminPanel({
                   <button
                     type="button"
                     onClick={() => deleteCategory(cat.id)}
-                    className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400"
+                    className="p-1.5 rounded-lg bg-[#FDF2F4] border border-[#E8BFC6] text-[#625565] hover:text-rose-700"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -311,11 +323,11 @@ export default function EventCatalogAdminPanel({
         <div className="space-y-6">
           <form
             onSubmit={handleSaveService}
-            className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4"
+            className="p-6 rounded-3xl bg-white border border-[#E8BFC6] space-y-4"
           >
             <div className="flex justify-between items-center">
-              <h3 className="font-serif font-bold text-base text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+              <h3 className="font-serif font-bold text-base text-[#142347] flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#9E4554]" />
                 <span>
                   {editingSrv ? `Edit Service: ${editingSrv.name}` : 'Add Event Management Service'}
                 </span>
@@ -324,7 +336,7 @@ export default function EventCatalogAdminPanel({
                 <button
                   type="button"
                   onClick={resetSrvForm}
-                  className="text-xs text-amber-400 underline"
+                  className="text-xs text-[#9E4554] underline"
                 >
                   Cancel Edit
                 </button>
@@ -333,42 +345,54 @@ export default function EventCatalogAdminPanel({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
+                id="admin-srv-name"
+                name="srvName"
+                aria-label="Service Name"
                 type="text"
                 required
                 placeholder="Service Name (e.g. Floral Decoration)"
                 value={srvName}
                 onChange={(e) => setSrvName(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <input
+                id="admin-srv-label"
+                name="srvLabel"
+                aria-label="Service Group Label"
                 type="text"
                 required
                 placeholder="Group Label (e.g. Decor, Catering)"
                 value={srvLabel}
                 onChange={(e) => setSrvLabel(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
               <input
+                id="admin-srv-rate-note"
+                name="srvRateNote"
+                aria-label="Service Rate Note"
                 type="text"
                 placeholder="Rate Note (optional, e.g. Custom Quote)"
                 value={srvRateNote}
                 onChange={(e) => setSrvRateNote(e.target.value)}
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+                className="bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
               />
             </div>
 
             <textarea
+              id="admin-srv-desc"
+              name="srvDesc"
+              aria-label="Service Description"
               rows={2}
               required
               placeholder="Service Description"
               value={srvDesc}
               onChange={(e) => setSrvDesc(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-[#FDF2F4] border border-[#DFB0B8] rounded-xl px-3 py-2 text-xs text-[#142347]"
             />
 
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>{editingSrv ? 'Update Service' : 'Add Service'}</span>
@@ -379,33 +403,33 @@ export default function EventCatalogAdminPanel({
             {services.map((srv) => (
               <div
                 key={srv.id}
-                className={`p-5 rounded-2xl bg-slate-900 border space-y-3 ${
-                  srv.isActive ? 'border-slate-800' : 'border-slate-800/50 opacity-60'
+                className={`p-5 rounded-2xl bg-white border space-y-3 ${
+                  srv.isActive ? 'border-[#E8BFC6]' : 'border-[#F0D2D8] opacity-60'
                 }`}
               >
                 <div className="flex justify-between items-start gap-2">
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-amber-400">
+                    <span className="text-[10px] font-bold uppercase text-[#9E4554]">
                       {srv.categoryLabel}
                     </span>
-                    <h4 className="font-serif font-bold text-sm text-white">{srv.name}</h4>
+                    <h4 className="font-serif font-bold text-sm text-[#142347]">{srv.name}</h4>
                   </div>
                   <button
                     type="button"
                     onClick={() => toggleServiceActive(srv)}
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
                       srv.isActive
-                        ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-slate-800 text-slate-400'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-500/30'
+                        : 'bg-[#F8DCE1] text-[#625565]'
                     }`}
                   >
                     {srv.isActive ? 'Active' : 'Inactive'}
                   </button>
                 </div>
 
-                <p className="text-xs text-slate-400">{srv.description}</p>
+                <p className="text-xs text-[#625565]">{srv.description}</p>
 
-                <div className="flex gap-2 pt-2 border-t border-slate-800">
+                <div className="flex gap-2 pt-2 border-t border-[#E8BFC6]">
                   <button
                     type="button"
                     onClick={() => {
@@ -415,7 +439,7 @@ export default function EventCatalogAdminPanel({
                       setSrvDesc(srv.description);
                       setSrvRateNote(srv.estimatedRateNote || '');
                     }}
-                    className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-amber-300 font-semibold flex items-center justify-center gap-1"
+                    className="flex-1 py-1.5 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-xs text-[#A64857] font-semibold flex items-center justify-center gap-1"
                   >
                     <Edit className="w-3.5 h-3.5" />
                     <span>Edit</span>
@@ -423,7 +447,7 @@ export default function EventCatalogAdminPanel({
                   <button
                     type="button"
                     onClick={() => deleteService(srv.id)}
-                    className="p-1.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-400 hover:text-rose-400"
+                    className="p-1.5 rounded-lg bg-[#FDF2F4] border border-[#E8BFC6] text-[#625565] hover:text-rose-700"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

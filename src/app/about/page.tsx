@@ -18,7 +18,7 @@ async function AboutPageContent() {
   const settings = db.getSettings();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white flex flex-col">
+    <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col">
       <Navbar settings={settings} />
       <main className="flex-1">
         <AboutBrandSection settings={settings} fullPage={true} />
@@ -32,7 +32,7 @@ async function AboutPageContent() {
 
 export default function AboutPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 text-white p-10">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FDF2F4] text-[#142347] p-10">Loading...</div>}>
       <AboutPageContent />
     </Suspense>
   );

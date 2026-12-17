@@ -80,30 +80,30 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
     );
 
     if (dayBookings.length === 0) {
-      return { status: 'AVAILABLE', label: 'All Slots Available', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' };
+      return { status: 'AVAILABLE', label: 'All Slots Available', color: 'bg-emerald-500/20 text-emerald-800 border-emerald-500/30' };
     }
 
     const hasFullDay = dayBookings.some((b) => b.timeSlot === 'FULL_DAY');
     if (hasFullDay) {
-      return { status: 'BOOKED', label: 'Full Day Booked', color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+      return { status: 'BOOKED', label: 'Full Day Booked', color: 'bg-rose-500/20 text-rose-800 border-rose-500/40' };
     }
 
     const hasMorning = dayBookings.some((b) => b.timeSlot === 'MORNING');
     const hasEvening = dayBookings.some((b) => b.timeSlot === 'EVENING');
 
     if (hasMorning && hasEvening) {
-      return { status: 'BOOKED', label: 'All Slots Booked', color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' };
+      return { status: 'BOOKED', label: 'All Slots Booked', color: 'bg-rose-500/20 text-rose-800 border-rose-500/40' };
     }
 
     if (hasMorning) {
-      return { status: 'PARTIAL', label: 'Evening Available', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+      return { status: 'PARTIAL', label: 'Evening Available', color: 'bg-[#F6CFD6] text-[#A64857] border-[#D995A0]' };
     }
 
     if (hasEvening) {
-      return { status: 'PARTIAL', label: 'Morning Available', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+      return { status: 'PARTIAL', label: 'Morning Available', color: 'bg-[#F6CFD6] text-[#A64857] border-[#D995A0]' };
     }
 
-    return { status: 'AVAILABLE', label: 'Available', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' };
+    return { status: 'AVAILABLE', label: 'Available', color: 'bg-emerald-500/20 text-emerald-800 border-emerald-500/30' };
   };
 
   const selectedDayBookings = selectedDay
@@ -116,18 +116,18 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
   };
 
   return (
-    <section id="availability" className="py-20 bg-slate-900/60 border-t border-b border-white/5 relative">
+    <section id="availability" className="py-20 bg-[#FFF8F9] border-t border-b border-white/5 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Real-Time Calendar Engine</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
             Hall Availability & Booking Calendar
           </h2>
-          <p className="text-sm sm:text-base text-slate-400">
+          <p className="text-sm sm:text-base text-[#625565]">
             Check live open slots for 2026-2027 wedding muhurthams and corporate events. Prevent double bookings and lock your preferred dates instantly.
           </p>
 
@@ -142,14 +142,14 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                 }}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
                   selectedHallId === hall.id
-                    ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/25 font-bold'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                    ? 'bg-[#F0B4BE] text-[#142347] shadow-lg shadow-[#D995A0]/30 font-bold'
+                    : 'bg-[#F8DCE1] text-[#364468] hover:bg-[#F2C6CE] hover:text-[#142347]'
                 }`}
               >
                 {hall.name}
               </button>
             )) || (
-              <button className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">
+              <button className="px-4 py-2 rounded-xl bg-[#F0B4BE] text-[#142347] font-bold text-sm">
                 Grand Kalyana Mandapam
               </button>
             )}
@@ -157,16 +157,16 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
         </div>
 
         {/* Calendar Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-slate-950/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-[#FFF6F8]/95 backdrop-blur-xl border border-[#E8BFC6] rounded-3xl p-6 sm:p-8 shadow-2xl">
           {/* Main Month Grid (8 Columns) */}
           <div className="lg:col-span-8 space-y-6">
             {/* Header with Month / Year Navigation */}
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xl sm:text-2xl font-serif font-bold text-white">
+                <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#142347]">
                   {monthNames[currentMonth]} {currentYear}
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-[#625565] mt-0.5">
                   Click on any date to inspect slot availability
                 </p>
               </div>
@@ -174,14 +174,14 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
               <div className="flex items-center space-x-2">
                 <button
                   onClick={handlePrevMonth}
-                  className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+                  className="p-2 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#233359] transition-colors"
                   aria-label="Previous Month"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={handleNextMonth}
-                  className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+                  className="p-2 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#233359] transition-colors"
                   aria-label="Next Month"
                 >
                   <ChevronRight className="w-5 h-5" />
@@ -190,21 +190,21 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
             </div>
 
             {/* Days of Week Header */}
-            <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs font-semibold text-slate-400 uppercase tracking-wider py-2 border-b border-slate-800">
-              <span className="text-rose-400">Sun</span>
+            <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs font-semibold text-[#625565] uppercase tracking-wider py-2 border-b border-[#E8BFC6]">
+              <span className="text-rose-700">Sun</span>
               <span>Mon</span>
               <span>Tue</span>
               <span>Wed</span>
               <span>Thu</span>
               <span>Fri</span>
-              <span className="text-amber-400">Sat</span>
+              <span className="text-[#9E4554]">Sat</span>
             </div>
 
             {/* Calendar Days Matrix */}
             <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
               {/* Empty placeholder boxes before day 1 */}
               {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-                <div key={`empty-${i}`} className="h-16 sm:h-20 rounded-xl bg-slate-900/20 border border-transparent" />
+                <div key={`empty-${i}`} className="h-16 sm:h-20 rounded-xl bg-white/20 border border-transparent" />
               ))}
 
               {/* Month Days */}
@@ -220,12 +220,12 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                     onClick={() => setSelectedDay(dateStr)}
                     className={`h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left transition-all relative group ${
                       isSelected
-                        ? 'ring-2 ring-amber-400 border-amber-400 bg-amber-400/10'
+                        ? 'ring-2 ring-[#B85D6B] border-[#C46B79] bg-[#FCE8EC]'
                         : `${info.color} hover:scale-[1.02] active:scale-95`
                     }`}
                   >
                     <div className="flex justify-between items-center w-full">
-                      <span className={`text-xs sm:text-sm font-bold ${isSelected ? 'text-amber-400' : 'text-slate-200'}`}>
+                      <span className={`text-xs sm:text-sm font-bold ${isSelected ? 'text-[#9E4554]' : 'text-[#233359]'}`}>
                         {dayNumber}
                       </span>
                       <span
@@ -233,7 +233,7 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                           info.status === 'AVAILABLE'
                             ? 'bg-emerald-400'
                             : info.status === 'PARTIAL'
-                            ? 'bg-amber-400'
+                            ? 'bg-[#E598A4]'
                             : 'bg-rose-500'
                         }`}
                       />
@@ -248,13 +248,13 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
             </div>
 
             {/* Legend */}
-            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-slate-800 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#E8BFC6] text-xs text-[#625565]">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
                 <span>Available</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E598A4]" />
                 <span>Partial (1 Slot Free)</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -265,14 +265,14 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
           </div>
 
           {/* Day Detail & Booking Sidebar (4 Columns) */}
-          <div className="lg:col-span-4 bg-slate-900/90 rounded-2xl p-6 border border-slate-800 flex flex-col justify-between">
+          <div className="lg:col-span-4 bg-white/95 rounded-2xl p-6 border border-[#E8BFC6] flex flex-col justify-between">
             <div className="space-y-5">
               <div>
-                <h4 className="text-base font-serif font-bold text-white flex items-center gap-2">
-                  <CalendarIcon className="w-4 h-4 text-amber-400" />
+                <h4 className="text-base font-serif font-bold text-[#142347] flex items-center gap-2">
+                  <CalendarIcon className="w-4 h-4 text-[#9E4554]" />
                   <span>Selected Date Slot Details</span>
                 </h4>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-[#625565] mt-1">
                   {selectedDay ? `Inspecting ${selectedDay}` : 'Please tap a date from the calendar'}
                 </p>
               </div>
@@ -283,24 +283,24 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                   <div
                     className={`p-3.5 rounded-xl border flex items-center justify-between text-xs ${
                       isSlotBooked('MORNING')
-                        ? 'bg-rose-950/40 border-rose-900/60 text-rose-300'
-                        : 'bg-slate-950 border-emerald-500/30 text-emerald-300'
+                        ? 'bg-rose-50/40 border-rose-900/60 text-rose-800'
+                        : 'bg-[#FDF2F4] border-emerald-500/30 text-emerald-800'
                     }`}
                   >
                     <div>
                       <div className="font-bold flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
+                        <Clock className="w-3.5 h-3.5 text-[#9E4554]" />
                         <span>Morning Slot</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">6:00 AM – 2:00 PM (8 Hours)</div>
+                      <div className="text-[11px] text-[#625565] mt-0.5">6:00 AM – 2:00 PM (8 Hours)</div>
                     </div>
                     <div>
                       {isSlotBooked('MORNING') ? (
-                        <span className="px-2 py-1 rounded bg-rose-500/20 text-rose-300 font-semibold text-[10px]">
+                        <span className="px-2 py-1 rounded bg-rose-500/20 text-rose-800 font-semibold text-[10px]">
                           Booked
                         </span>
                       ) : (
-                        <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[10px]">
+                        <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-800 font-semibold text-[10px]">
                           Available
                         </span>
                       )}
@@ -311,24 +311,24 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                   <div
                     className={`p-3.5 rounded-xl border flex items-center justify-between text-xs ${
                       isSlotBooked('EVENING')
-                        ? 'bg-rose-950/40 border-rose-900/60 text-rose-300'
-                        : 'bg-slate-950 border-emerald-500/30 text-emerald-300'
+                        ? 'bg-rose-50/40 border-rose-900/60 text-rose-800'
+                        : 'bg-[#FDF2F4] border-emerald-500/30 text-emerald-800'
                     }`}
                   >
                     <div>
                       <div className="font-bold flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
+                        <Clock className="w-3.5 h-3.5 text-[#9E4554]" />
                         <span>Evening Slot</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">4:00 PM – 11:30 PM (7.5 Hours)</div>
+                      <div className="text-[11px] text-[#625565] mt-0.5">4:00 PM – 11:30 PM (7.5 Hours)</div>
                     </div>
                     <div>
                       {isSlotBooked('EVENING') ? (
-                        <span className="px-2 py-1 rounded bg-rose-500/20 text-rose-300 font-semibold text-[10px]">
+                        <span className="px-2 py-1 rounded bg-rose-500/20 text-rose-800 font-semibold text-[10px]">
                           Booked
                         </span>
                       ) : (
-                        <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[10px]">
+                        <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-800 font-semibold text-[10px]">
                           Available
                         </span>
                       )}
@@ -339,24 +339,24 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                   <div
                     className={`p-3.5 rounded-xl border flex items-center justify-between text-xs ${
                       isSlotBooked('FULL_DAY')
-                        ? 'bg-rose-950/40 border-rose-900/60 text-rose-300'
-                        : 'bg-slate-950 border-emerald-500/30 text-emerald-300'
+                        ? 'bg-rose-50/40 border-rose-900/60 text-rose-800'
+                        : 'bg-[#FDF2F4] border-emerald-500/30 text-emerald-800'
                     }`}
                   >
                     <div>
                       <div className="font-bold flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-amber-400" />
+                        <Clock className="w-3.5 h-3.5 text-[#9E4554]" />
                         <span>Full Day Campus Pass</span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">6:00 AM – Next Morning (24 Hours)</div>
+                      <div className="text-[11px] text-[#625565] mt-0.5">6:00 AM – Next Morning (24 Hours)</div>
                     </div>
                     <div>
                       {isSlotBooked('FULL_DAY') ? (
-                        <span className="px-2 py-1 rounded bg-rose-500/20 text-rose-300 font-semibold text-[10px]">
+                        <span className="px-2 py-1 rounded bg-rose-500/20 text-rose-800 font-semibold text-[10px]">
                           Booked
                         </span>
                       ) : (
-                        <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 font-semibold text-[10px]">
+                        <span className="px-2 py-1 rounded bg-emerald-500/20 text-emerald-800 font-semibold text-[10px]">
                           Available
                         </span>
                       )}
@@ -364,19 +364,19 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                   </div>
                 </div>
               ) : (
-                <div className="p-8 text-center border border-dashed border-slate-800 rounded-xl text-slate-400 text-xs">
-                  <CalendarIcon className="w-8 h-8 mx-auto text-slate-600 mb-2" />
+                <div className="p-8 text-center border border-dashed border-[#E8BFC6] rounded-xl text-[#625565] text-xs">
+                  <CalendarIcon className="w-8 h-8 mx-auto text-[#8C7A88] mb-2" />
                   Select any date on the calendar to view its slot availability and book directly.
                 </div>
               )}
             </div>
 
             {/* Direct Booking CTA */}
-            <div className="pt-6 border-t border-slate-800 mt-6">
+            <div className="pt-6 border-t border-[#E8BFC6] mt-6">
               {selectedDay ? (
                 <button
                   onClick={() => router.push(`/book?hallId=${selectedHallId}&eventDate=${selectedDay}`)}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
                 >
                   <span>Book for {selectedDay}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -384,7 +384,7 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
               ) : (
                 <Link
                   href="/book"
-                  className="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all text-center"
+                  className="w-full py-3 px-4 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#233359] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all text-center"
                 >
                   <span>Custom Date Booking</span>
                   <ArrowRight className="w-4 h-4" />

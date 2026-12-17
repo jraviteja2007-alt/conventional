@@ -24,19 +24,19 @@ export default function FacilitiesSection({ facilities = [] }: FacilitiesSection
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'Snowflake':
-        return <Snowflake className="w-6 h-6 text-cyan-400" />;
+        return <Snowflake className="w-6 h-6 text-[#142347]" />;
       case 'Zap':
-        return <Zap className="w-6 h-6 text-amber-400" />;
+        return <Zap className="w-6 h-6 text-[#9E4554]" />;
       case 'Car':
-        return <Car className="w-6 h-6 text-emerald-400" />;
+        return <Car className="w-6 h-6 text-emerald-700" />;
       case 'BedDouble':
         return <BedDouble className="w-6 h-6 text-purple-400" />;
       case 'Utensils':
-        return <Utensils className="w-6 h-6 text-rose-400" />;
+        return <Utensils className="w-6 h-6 text-rose-700" />;
       case 'Flame':
         return <Flame className="w-6 h-6 text-orange-400" />;
       case 'Crown':
-        return <Crown className="w-6 h-6 text-amber-300" />;
+        return <Crown className="w-6 h-6 text-[#A64857]" />;
       case 'ShieldCheck':
         return <ShieldCheck className="w-6 h-6 text-blue-400" />;
       case 'Accessibility':
@@ -44,23 +44,23 @@ export default function FacilitiesSection({ facilities = [] }: FacilitiesSection
       case 'Wifi':
         return <Wifi className="w-6 h-6 text-indigo-400" />;
       default:
-        return <Sparkles className="w-6 h-6 text-amber-400" />;
+        return <Sparkles className="w-6 h-6 text-[#9E4554]" />;
     }
   };
 
   return (
-    <section id="facilities" className="py-24 bg-slate-950 text-white relative">
+    <section id="facilities" className="py-24 bg-[#FDF2F4] text-[#142347] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>World-Class Hospitality</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
             Facilities Engineered for Perfection
           </h2>
-          <p className="text-sm sm:text-base text-slate-400">
+          <p className="text-sm sm:text-base text-[#625565]">
             From silent power backup to central chilled air conditioning and barrier-free accessibility, our convention venue is designed for comfortable celebrations.
           </p>
         </div>
@@ -70,36 +70,36 @@ export default function FacilitiesSection({ facilities = [] }: FacilitiesSection
           {facilities.map((fac) => (
             <div
               key={fac.id}
-              className="group p-6 rounded-3xl bg-slate-900/60 border border-slate-800 hover:border-amber-500/40 hover:bg-slate-900/90 transition-all duration-300 shadow-xl flex flex-col justify-between"
+              className="group p-6 rounded-3xl bg-[#FFF8F9] border border-[#E8BFC6] hover:border-[#D995A0] hover:bg-white/95 transition-all duration-300 shadow-xl flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 group-hover:scale-110 transition-transform">
+                  <div className="p-3 rounded-2xl bg-[#FDF2F4] border border-[#E8BFC6] group-hover:scale-110 transition-transform">
                     {getIcon(fac.icon)}
                   </div>
                   {fac.badge && (
-                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 uppercase tracking-wider">
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#F8DCE1] border border-[#E2A8B2] text-[#A64857] uppercase tracking-wider">
                       {fac.badge}
                     </span>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  <span className="text-[11px] font-semibold text-[#625565] uppercase tracking-wider">
                     {fac.category}
                   </span>
-                  <h3 className="text-lg font-serif font-bold text-white group-hover:text-amber-300 transition-colors">
+                  <h3 className="text-lg font-serif font-bold text-[#142347] group-hover:text-[#8E3545] transition-colors">
                     {fac.title}
                   </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
+                  <p className="text-xs text-[#625565] leading-relaxed">
                     {fac.description}
                   </p>
                 </div>
               </div>
 
-              <div className="pt-4 mt-6 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-300 font-medium">
-                <span className="text-slate-400">Specification:</span>
-                <span className="text-amber-400 font-semibold">{fac.spec}</span>
+              <div className="pt-4 mt-6 border-t border-[#ECC6CD] flex items-center justify-between text-xs text-[#364468] font-medium">
+                <span className="text-[#625565]">Specification:</span>
+                <span className="text-[#9E4554] font-semibold">{fac.spec}</span>
               </div>
             </div>
           ))}
