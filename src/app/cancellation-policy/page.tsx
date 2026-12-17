@@ -6,8 +6,8 @@ import { db } from '@/lib/db';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
 
 export const metadata = {
-  title: 'Cancellation & Refund Policy | CVR Convention Hall Tangutur',
-  description: 'Detailed cancellation timeline, refund percentages, and rescheduling rules for CVR Convention Hall.',
+  title: 'Cancellation & Refund Policy | AKHEEL EVENTS',
+  description: 'Detailed cancellation timeline, refund rules, and rescheduling policies for Akheel Events.',
 };
 
 export default function CancellationPage() {

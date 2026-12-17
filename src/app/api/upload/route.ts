@@ -7,9 +7,6 @@ export async function POST(request: Request) {
     const contentType = request.headers.get('content-type') || '';
 
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
 
     // Case 1: multipart/form-data upload
     if (contentType.includes('multipart/form-data')) {
@@ -31,15 +28,30 @@ export async function POST(request: Request) {
         .basename(file.name, ext)
         .replace(/[^a-zA-Z0-9_-]/g, '_')
         .slice(0, 30);
-      const filename = `cvr_${cleanBase || 'photo'}_${Date.now()}${ext.toLowerCase()}`;
+      const filename = `ae_${cleanBase || 'media'}_${Date.now()}${ext.toLowerCase()}`;
       const filePath = path.join(uploadsDir, filename);
 
       let publicUrl = `/uploads/${filename}`;
       try {
+        if (!fs.existsSync(uploadsDir)) {
+          fs.mkdirSync(uploadsDir, { recursive: true });
+        }
         fs.writeFileSync(filePath, buffer);
       } catch (writeErr) {
         console.warn('Filesystem write not permitted, using Data URL fallback', writeErr);
-        const mimeType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : ext === '.gif' ? 'image/gif' : 'image/jpeg';
+        const lowerExt = ext.toLowerCase();
+        const mimeType =
+          lowerExt === '.png'
+            ? 'image/png'
+            : lowerExt === '.webp'
+            ? 'image/webp'
+            : lowerExt === '.gif'
+            ? 'image/gif'
+            : lowerExt === '.mp4'
+            ? 'video/mp4'
+            : lowerExt === '.webm'
+            ? 'video/webm'
+            : 'image/jpeg';
         publicUrl = `data:${mimeType};base64,${buffer.toString('base64')}`;
       }
 
@@ -48,6 +60,7 @@ export async function POST(request: Request) {
         url: publicUrl,
         filename,
         size: buffer.length,
+        mediaType: file.type.startsWith('video/') ? 'video' : 'image',
       });
     }
 
@@ -63,27 +76,29 @@ export async function POST(request: Request) {
         );
       }
 
-      // Format: data:image/png;base64,...
-      const match = dataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+      const match = dataUrl.match(/^data:(image|video)\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
       if (!match) {
         return NextResponse.json(
-          { success: false, message: 'Invalid base64 image data' },
+          { success: false, message: 'Invalid base64 media data' },
           { status: 400 }
         );
       }
 
-      const ext = `.${match[1] === 'jpeg' ? 'jpg' : match[1]}`;
-      const base64Data = match[2];
+      const ext = `.${match[2] === 'jpeg' ? 'jpg' : match[2]}`;
+      const base64Data = match[3];
       const buffer = Buffer.from(base64Data, 'base64');
 
       const cleanBase = customName
         ? customName.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30)
-        : 'device_photo';
-      const filename = `cvr_${cleanBase}_${Date.now()}${ext}`;
+        : 'device_media';
+      const filename = `ae_${cleanBase}_${Date.now()}${ext}`;
       const filePath = path.join(uploadsDir, filename);
 
       let publicUrl = `/uploads/${filename}`;
       try {
+        if (!fs.existsSync(uploadsDir)) {
+          fs.mkdirSync(uploadsDir, { recursive: true });
+        }
         fs.writeFileSync(filePath, buffer);
       } catch (writeErr) {
         console.warn('Filesystem write not permitted, maintaining dataUrl', writeErr);
@@ -95,6 +110,7 @@ export async function POST(request: Request) {
         url: publicUrl,
         filename,
         size: buffer.length,
+        mediaType: match[1] === 'video' ? 'video' : 'image',
       });
     }
 

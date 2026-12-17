@@ -3,11 +3,11 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { db } from '@/lib/db';
-import { Shield, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export const metadata = {
-  title: 'Terms & Conditions | CVR Convention Hall Tangutur',
-  description: 'Booking terms, venue rules, payment guidelines, and electrical policies for CVR Convention Hall.',
+  title: 'Terms & Conditions | AKHEEL EVENTS',
+  description: 'Booking terms, event planning terms, venue rules, and payment guidelines for Akheel Events.',
 };
 
 export default function TermsPage() {

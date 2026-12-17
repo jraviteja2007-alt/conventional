@@ -8,9 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  CheckCircle2,
-  XCircle,
-  AlertTriangle,
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -25,7 +22,7 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
   const [selectedHallId, setSelectedHallId] = useState(halls?.[0]?.id || 'hall-grand-kalyana');
   const [currentDate, setCurrentDate] = useState(() => new Date(2026, 9, 1));
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   // Fetch bookings for the selected hall

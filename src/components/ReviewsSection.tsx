@@ -70,10 +70,10 @@ export default function ReviewsSection({ reviews = [] }: ReviewsSectionProps) {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold uppercase tracking-wider">
               <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span>4.9 / 5.0 Star Rated Venue</span>
+              <span>Customer Testimonials</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight">
-              Words of Love from Our Patrons
+              What Families &amp; Guests Say
             </h2>
             <p className="text-sm sm:text-base text-slate-400">
               Read authentic feedback from families across Tangutur, Ongole, Singarayakonda, and Guntur who celebrated their grand weddings and special occasions with us.
@@ -110,7 +110,7 @@ export default function ReviewsSection({ reviews = [] }: ReviewsSectionProps) {
                       }`}
                     />
                   ))}
-                  <span className="text-xs font-bold text-amber-300 ml-2">5.0</span>
+                  <span className="text-xs font-bold text-amber-300 ml-2">{rev.rating.toFixed(1)}</span>
                 </div>
 
                 <p className="text-sm text-slate-300 leading-relaxed italic">

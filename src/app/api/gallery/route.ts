@@ -5,8 +5,9 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
+    const approvedOnly = searchParams.get('approvedOnly') === 'true';
 
-    const gallery = db.getGallery(category || undefined);
+    const gallery = db.getGallery(category || undefined, approvedOnly);
     return NextResponse.json({
       success: true,
       count: gallery.length,
@@ -24,34 +25,37 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { title, category, imageUrl, caption } = body;
+    const { title, category, imageUrl, videoUrl, mediaType, caption, isApproved } = body;
 
-    if (!title || !imageUrl) {
+    if (!title || (!imageUrl && !videoUrl)) {
       return NextResponse.json(
-        { success: false, error: 'Title and Image URL are required' },
+        { success: false, error: 'Title and media URL (image or video) are required' },
         { status: 400 }
       );
     }
 
     const newItem = db.addGalleryItem({
       title: title.trim(),
-      category: (category || 'MANDAPAM').toUpperCase(),
-      imageUrl: imageUrl.trim(),
+      category: (category || 'Convention Hall').trim(),
+      imageUrl: (imageUrl || '/images/hero_mandapam.jpg').trim(),
+      videoUrl: videoUrl ? videoUrl.trim() : undefined,
+      mediaType: mediaType === 'video' ? 'video' : 'image',
       caption: (caption || '').trim(),
+      isApproved: isApproved !== false,
     });
 
     return NextResponse.json(
       {
         success: true,
-        message: 'Photo added successfully to gallery',
+        message: 'Media item added successfully to gallery',
         item: newItem,
       },
       { status: 201 }
     );
   } catch (error) {
-    console.error('Error adding gallery image:', error);
+    console.error('Error adding gallery item:', error);
     return NextResponse.json(
-      { success: false, error: 'Failed to add gallery photo' },
+      { success: false, error: 'Failed to add gallery item' },
       { status: 500 }
     );
   }

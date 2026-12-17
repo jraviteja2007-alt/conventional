@@ -1,8 +1,14 @@
-import type { NextConfig } from "next";
+// @ts-check
 
-const nextConfig: NextConfig = {
+/**
+ * @type {import('next').NextConfig}
+ */
+const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    agentUpgrade: 'security',
+  },
   images: {
     qualities: [75, 90, 95],
     remotePatterns: [
@@ -15,14 +21,6 @@ const nextConfig: NextConfig = {
         hostname: '**',
       },
     ],
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
 };
 

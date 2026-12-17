@@ -1,7 +1,12 @@
 {
   "settings": {
-    "name": "CVR Convention Hall",
-    "tagline": "Celebrate Your Grand Moments in Royal Splendor",
+    "name": "AKHEEL EVENTS",
+    "brandPositioning": "Convention Hall & Event Management",
+    "monogram": "AE",
+    "logoUrl": "/images/akheel-logo.jpg",
+    "tagline": "Every Celebration Begins With the Perfect Plan.",
+    "heroHeadline": "Every Celebration Begins With the Perfect Plan.",
+    "heroDescription": "From elegant convention hall bookings to complete event planning and management, Akheel Events helps make your special occasions memorable.",
     "description": "Premier air-conditioned convention center in Tangutur, Prakasam District. Featuring grand Kalyana Mandapam, spacious dining plaza, 8 AC luxury suites, 125 kVA generator backup, and parking for 120+ cars.",
     "location": "Tangutur, Prakasam District, Andhra Pradesh",
     "address": "Near Indian Petrol Station, Kondepi Road, Tangutur - 523274, Prakasam Dt., Andhra Pradesh",
@@ -19,7 +24,47 @@
     "cancellationNoticeDays": 15,
     "refundPercentage": 80,
     "primaryColor": "#7A0C22",
-    "accentColor": "#D4AF37"
+    "accentColor": "#D4AF37",
+    "aboutContent": {
+      "intro": "Akheel Events is a convention hall and event management business offering both venue booking and structured event planning services under one unified brand.",
+      "story": "Built around two connected divisions—Convention Hall Booking & Management and Event Planning & Management—Akheel Events simplifies celebration planning by giving families and organizations the flexibility to book our convention venue, engage our event planning team, or combine both into a seamless experience.",
+      "servicesOverview": "Whether you need an air-conditioned convention hall with dining and guest suites, dedicated coordination for decor, lighting, catering, and photography, or an end-to-end event plan, our team tailors every arrangement to your requirements.",
+      "approach": "Every enquiry begins with understanding your event date, guest count, preferred venue, and service requirements, followed by transparent availability checks, clear quotations, and structured execution.",
+      "whyChooseUs": [
+        "Unified destination for Convention Hall Booking and Event Planning & Management",
+        "Flexible journeys: book the venue alone, request event planning independently, or combine both",
+        "Transparent slot availability checking with conflict-free booking confirmation",
+        "Configurable event services and custom quotations tailored to your celebration scope"
+      ],
+      "mission": "To provide dependable venue hospitality and thoughtful event coordination with clear communication and transparent pricing.",
+      "vision": "To be a trusted partner for families and organizations seeking well-organized convention venues and memorable event planning."
+    },
+    "divisionsContent": {
+      "hallTitle": "Convention Hall Booking & Management",
+      "hallSubtitle": "Division 01 • Venue & Hospitality",
+      "hallDescription": "Explore our air-conditioned convention halls, dining plaza, and guest suites with real-time slot availability checking, curated venue packages, and instant booking requests.",
+      "hallHighlights": [
+        "Grand Kalyana Mandapam, Mini AC Banquet Hall & Dining Plaza",
+        "Live date & slot availability calendar (Morning, Evening & Full Day)",
+        "Central AC, 125 kVA power backup, ample parking & AC guest suites",
+        "Transparent hall packages & instant booking confirmation"
+      ],
+      "eventTitle": "Event Planning & Management",
+      "eventSubtitle": "Division 02 • Planning & Coordination",
+      "eventDescription": "From weddings and receptions to corporate conferences and private celebrations, configure the exact event planning services you need and request a tailored quotation.",
+      "eventHighlights": [
+        "Weddings, Receptions, Engagements, Birthdays & Corporate Events",
+        "Configurable coordination for decor, lighting, sound, catering & media",
+        "Works independently at your chosen venue or paired with our Convention Hall",
+        "Structured enquiry workflow with itemized downloadable quotations"
+      ]
+    },
+    "socialLinks": {
+      "instagram": "",
+      "facebook": "",
+      "youtube": "",
+      "twitter": ""
+    }
   },
   "halls": [
     {
@@ -667,9 +712,27 @@
       "minAmount": 40000,
       "validTill": "2026-12-31",
       "active": true
+    },
+    {
+      "code": "AKHEELWELCOME",
+      "discountType": "PERCENT",
+      "value": 5,
+      "minAmount": 50000,
+      "validTill": "2027-12-31",
+      "active": true
     }
   ],
   "users": [
+    {
+      "id": "user-admin",
+      "name": "Akheel Events Administrator",
+      "email": "admin@akheelevents.com",
+      "phone": "+91 94402 58592",
+      "role": "ADMIN",
+      "passwordHash": "admin123",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
     {
       "id": "user-admin",
       "name": "CVR Hall Administrator",
@@ -733,7 +796,9 @@
       "category": "MANDAPAM",
       "imageUrl": "/images/hero_mandapam.jpg",
       "caption": "Lavishly decorated 45ft elevated floral stage with golden chandeliers and Italian marble hall.",
-      "createdAt": "2026-10-01T10:00:00Z"
+      "createdAt": "2026-10-01T10:00:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-2",
@@ -741,7 +806,9 @@
       "category": "MANDAPAM",
       "imageUrl": "/images/grand_auditorium.jpg",
       "caption": "12,000 sq ft grand auditorium with golden false ceiling lighting and unobstructed guest sightlines.",
-      "createdAt": "2026-10-01T10:05:00Z"
+      "createdAt": "2026-10-01T10:05:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-3",
@@ -749,7 +816,9 @@
       "category": "MANDAPAM",
       "imageUrl": "/images/mandapam_kalasam.jpg",
       "caption": "Sacred ceremonial altar adorned with golden Kalasams, brass deepam lamps, and fresh yellow marigold garlands.",
-      "createdAt": "2026-10-01T10:10:00Z"
+      "createdAt": "2026-10-01T10:10:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-4",
@@ -757,7 +826,9 @@
       "category": "STAGE",
       "imageUrl": "/images/reception_stage.jpg",
       "caption": "Circular floral arch with pastel roses, fairy lights canopy, and royal couple couch.",
-      "createdAt": "2026-10-01T10:15:00Z"
+      "createdAt": "2026-10-01T10:15:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-5",
@@ -765,7 +836,9 @@
       "category": "STAGE",
       "imageUrl": "/images/sangeet_stage.jpg",
       "caption": "Vibrant celebration stage with illuminated fairy light drapery, floral ring arches, and majestic chandeliers.",
-      "createdAt": "2026-10-01T10:20:00Z"
+      "createdAt": "2026-10-01T10:20:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-6",
@@ -773,7 +846,9 @@
       "category": "STAGE",
       "imageUrl": "/images/mini_hall.jpg",
       "caption": "Cozy 350-capacity air-conditioned banquet hall set up for an intimate engagement ceremony.",
-      "createdAt": "2026-10-01T10:25:00Z"
+      "createdAt": "2026-10-01T10:25:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-7",
@@ -781,7 +856,9 @@
       "category": "DINING",
       "imageUrl": "/images/dining_hall.jpg",
       "caption": "500-seater hygienic banquet dining with granite tables and stainless steel commercial buffet.",
-      "createdAt": "2026-10-01T10:30:00Z"
+      "createdAt": "2026-10-01T10:30:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-8",
@@ -789,7 +866,9 @@
       "category": "DINING",
       "imageUrl": "/images/dining_buffet.jpg",
       "caption": "Lavish food counters with copper and brass chafing dishes, live counters, and sparkling chandeliers.",
-      "createdAt": "2026-10-01T10:35:00Z"
+      "createdAt": "2026-10-01T10:35:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-9",
@@ -797,7 +876,9 @@
       "category": "SUITES",
       "imageUrl": "/images/bridal_suite.jpg",
       "caption": "Hollywood illuminated vanity mirror, teakwood wardrobes, and private air-conditioned suite.",
-      "createdAt": "2026-10-01T10:40:00Z"
+      "createdAt": "2026-10-01T10:40:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-10",
@@ -805,7 +886,9 @@
       "category": "SUITES",
       "imageUrl": "/images/groom_suite.jpg",
       "caption": "Ultra-luxurious dressing salon with teakwood furniture, full-length illuminated mirror, and velvet armchairs.",
-      "createdAt": "2026-10-01T10:45:00Z"
+      "createdAt": "2026-10-01T10:45:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-11",
@@ -813,7 +896,9 @@
       "category": "EXTERIOR",
       "imageUrl": "/images/exterior_facade.jpg",
       "caption": "Modern luxury architectural glass exterior with warm lighting and wide paved parking bays.",
-      "createdAt": "2026-10-01T10:50:00Z"
+      "createdAt": "2026-10-01T10:50:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-12",
@@ -821,7 +906,9 @@
       "category": "EXTERIOR",
       "imageUrl": "/images/entrance_lobby.jpg",
       "caption": "Double-height entrance foyer with sparkling chandeliers, polished marble, and welcome desk.",
-      "createdAt": "2026-10-01T10:55:00Z"
+      "createdAt": "2026-10-01T10:55:00Z",
+      "mediaType": "image",
+      "isApproved": true
     },
     {
       "id": "g-13",
@@ -829,7 +916,543 @@
       "category": "EXTERIOR",
       "imageUrl": "/images/grand_entrance.jpg",
       "caption": "Illuminated golden welcome arch, landscaped palm tree driveway, and dedicated valet parking bays.",
-      "createdAt": "2026-10-01T11:00:00Z"
+      "createdAt": "2026-10-01T11:00:00Z",
+      "mediaType": "image",
+      "isApproved": true
+    }
+  ],
+  "eventCategories": [
+    {
+      "id": "ecat-weddings",
+      "slug": "weddings",
+      "title": "Weddings",
+      "description": "Comprehensive wedding planning from muhurtham mandapam styling and guest hospitality to ritual timelines and dining coordination.",
+      "coverImage": "/images/hero_mandapam.jpg",
+      "galleryImages": [
+        "/images/hero_mandapam.jpg",
+        "/images/mandapam_kalasam.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-stage",
+        "esrv-floral",
+        "esrv-lighting",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-media",
+        "esrv-guest",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 1,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-receptions",
+      "slug": "receptions",
+      "title": "Receptions",
+      "description": "Elegant evening reception setups featuring designer floral backdrops, warm lighting, music coordination, and structured buffet hospitality.",
+      "coverImage": "/images/reception_stage.jpg",
+      "galleryImages": [
+        "/images/reception_stage.jpg",
+        "/images/sangeet_stage.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-stage",
+        "esrv-floral",
+        "esrv-lighting",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-media",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 2,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-engagements",
+      "slug": "engagements",
+      "title": "Engagements",
+      "description": "Intimate and joyful engagement and sangeet celebrations with curated stage aesthetics, seating layouts, and family hospitality.",
+      "coverImage": "/images/mini_hall.jpg",
+      "galleryImages": [
+        "/images/mini_hall.jpg",
+        "/images/sangeet_stage.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-stage",
+        "esrv-floral",
+        "esrv-lighting",
+        "esrv-sound",
+        "esrv-media"
+      ],
+      "isActive": true,
+      "displayOrder": 3,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-birthdays",
+      "slug": "birthdays",
+      "title": "Birthdays",
+      "description": "Custom birthday celebration planning with themed backdrops, lighting, entertainment coordination, and banquet dining arrangements.",
+      "coverImage": "/images/sangeet_stage.jpg",
+      "galleryImages": [
+        "/images/sangeet_stage.jpg",
+        "/images/mini_hall.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-stage",
+        "esrv-lighting",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-media",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 4,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-anniversaries",
+      "slug": "anniversaries",
+      "title": "Anniversaries",
+      "description": "Milestone anniversary and Shashtipoorthi celebrations planned with dignified decor, family seating, and seamless hospitality.",
+      "coverImage": "/images/mandapam_kalasam.jpg",
+      "galleryImages": [
+        "/images/mandapam_kalasam.jpg",
+        "/images/reception_stage.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-floral",
+        "esrv-catering",
+        "esrv-media",
+        "esrv-guest"
+      ],
+      "isActive": true,
+      "displayOrder": 5,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-corporate",
+      "slug": "corporate-events",
+      "title": "Corporate Events",
+      "description": "Professional organization for corporate gatherings, annual meets, product showcases, and award nights with AV and seating precision.",
+      "coverImage": "/images/grand_auditorium.jpg",
+      "galleryImages": [
+        "/images/grand_auditorium.jpg",
+        "/images/entrance_lobby.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-lighting",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-guest",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 6,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-conferences",
+      "slug": "conferences",
+      "title": "Conferences",
+      "description": "Structured conference planning including stage podiums, registration desks, audio-visual setups, and delegate dining.",
+      "coverImage": "/images/grand_auditorium.jpg",
+      "galleryImages": [
+        "/images/grand_auditorium.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-guest",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 7,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-seminars",
+      "slug": "seminars",
+      "title": "Seminars",
+      "description": "Focused academic, institutional, and business seminars supported with theatre or classroom seating and presentation coordination.",
+      "coverImage": "/images/mini_hall.jpg",
+      "galleryImages": [
+        "/images/mini_hall.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 8,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-cultural",
+      "slug": "cultural-events",
+      "title": "Cultural Events",
+      "description": "Traditional ceremonies, half-saree functions, community gatherings, and cultural programs with stage and sound coordination.",
+      "coverImage": "/images/entrance_lobby.jpg",
+      "galleryImages": [
+        "/images/entrance_lobby.jpg",
+        "/images/hero_mandapam.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-stage",
+        "esrv-floral",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 9,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-private",
+      "slug": "private-celebrations",
+      "title": "Private Celebrations",
+      "description": "Tailored planning for family reunions, naming ceremonies, and private milestone dinners with flexible service options.",
+      "coverImage": "/images/dining_buffet.jpg",
+      "galleryImages": [
+        "/images/dining_buffet.jpg",
+        "/images/dining_hall.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-stage",
+        "esrv-catering",
+        "esrv-guest",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 10,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "ecat-custom",
+      "slug": "custom-events",
+      "title": "Custom Events",
+      "description": "Bespoke multi-day or specialized events designed from your exact requirements, venue choice, and service preferences.",
+      "coverImage": "/images/exterior_facade.jpg",
+      "galleryImages": [
+        "/images/exterior_facade.jpg",
+        "/images/grand_entrance.jpg"
+      ],
+      "availableServiceIds": [
+        "esrv-planning",
+        "esrv-venue",
+        "esrv-stage",
+        "esrv-floral",
+        "esrv-lighting",
+        "esrv-sound",
+        "esrv-catering",
+        "esrv-media",
+        "esrv-guest",
+        "esrv-execution"
+      ],
+      "isActive": true,
+      "displayOrder": 11,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "eventServices": [
+    {
+      "id": "esrv-planning",
+      "name": "Event Planning & Coordination",
+      "categoryLabel": "Planning",
+      "description": "End-to-end timeline planning, vendor scheduling, checklist management, and on-site event coordination.",
+      "iconName": "ClipboardCheck",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-venue",
+      "name": "Venue Arrangement & Seating Layout",
+      "categoryLabel": "Venue",
+      "description": "Seating plan layout (Mandapam, Banquet, Theatre, or Dining), entrance setup, and VIP lounge arrangement.",
+      "iconName": "Building2",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-stage",
+      "name": "Stage & Backdrop Decoration",
+      "categoryLabel": "Decor",
+      "description": "Custom themed stage setups, wedding mandapams, photo booths, and welcome archways tailored to your occasion.",
+      "iconName": "Sparkles",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-floral",
+      "name": "Floral Decoration",
+      "categoryLabel": "Decor",
+      "description": "Fresh flower arrangements for mandapams, aisle walkways, centerpieces, garlands, and entrance arches.",
+      "iconName": "Flower2",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-lighting",
+      "name": "Lighting Arrangements",
+      "categoryLabel": "Production",
+      "description": "Ambient warm chandeliers, stage spotlights, architectural facade illumination, and fairy light canopies.",
+      "iconName": "Sun",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-sound",
+      "name": "Sound & Entertainment Coordination",
+      "categoryLabel": "Audio & Entertainment",
+      "description": "Acoustic PA systems, cordless microphones, traditional Nadaswaram, DJ setups, and live entertainment coordination.",
+      "iconName": "Music",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-catering",
+      "name": "Catering Coordination",
+      "categoryLabel": "Catering",
+      "description": "Menu consultation, buffet counter layout, dining service flow, and coordination with catering teams.",
+      "iconName": "Utensils",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-media",
+      "name": "Photography & Videography Coordination",
+      "categoryLabel": "Media",
+      "description": "Coordination of candid photography, traditional videography, LED wall live feeds, and ceremonial highlight coverage.",
+      "iconName": "Camera",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-guest",
+      "name": "Guest Management & Hospitality",
+      "categoryLabel": "Hospitality",
+      "description": "Guest welcome desk, room allocation coordination, seating guidance, and parking/valet traffic management.",
+      "iconName": "Users",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "esrv-execution",
+      "name": "Event Setup & On-Site Execution",
+      "categoryLabel": "Operations",
+      "description": "Pre-event setup supervision, ritual/program cue management, vendor handoffs, and smooth wrap-up.",
+      "iconName": "CheckCircle2",
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "eventPackages": [
+    {
+      "id": "epkg-wedding-custom",
+      "name": "Complete Wedding Planning & Coordination",
+      "eventCategoryId": "ecat-weddings",
+      "eventCategoryName": "Weddings",
+      "badge": "Customizable",
+      "description": "Full-scope wedding coordination covering mandapam styling, lighting, sound, catering coordination, and guest management—tailored after requirement review.",
+      "includedServices": [
+        "Dedicated Event Planning & Timeline Coordination",
+        "Stage & Floral Mandapam Decoration Coordination",
+        "Lighting & Acoustic Sound Arrangement",
+        "Catering & Dining Flow Supervision",
+        "Guest Welcome & On-Site Execution"
+      ],
+      "optionalAddons": [
+        "Photography & Videography Coordination",
+        "Valet Parking & Guest Suite Allocation",
+        "Multi-Day Pre-Wedding Event Setup"
+      ],
+      "pricingType": "CUSTOM_QUOTE",
+      "images": [
+        "/images/hero_mandapam.jpg"
+      ],
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "epkg-reception-custom",
+      "name": "Signature Reception & Sangeet Setup",
+      "eventCategoryId": "ecat-receptions",
+      "eventCategoryName": "Receptions",
+      "badge": "Popular Request",
+      "description": "Tailored evening reception styling with floral backdrop, stage lighting, DJ/sound coordination, and dining management.",
+      "includedServices": [
+        "Reception Stage & Backdrop Design Coordination",
+        "Floral & Entrance Arch Arrangements",
+        "Sound, Mic & Entertainment Coordination",
+        "Buffet Layout & On-Site Supervision"
+      ],
+      "optionalAddons": [
+        "HD LED Video Wall Setup",
+        "Candid Photography & Highlight Film"
+      ],
+      "pricingType": "CUSTOM_QUOTE",
+      "images": [
+        "/images/reception_stage.jpg"
+      ],
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": "epkg-corporate-custom",
+      "name": "Corporate Conclave & Seminar Management",
+      "eventCategoryId": "ecat-corporate",
+      "eventCategoryName": "Corporate Events",
+      "badge": "Business",
+      "description": "Structured corporate event coordination including seating layout, stage AV setup, delegate registration, and hospitality.",
+      "includedServices": [
+        "Venue Seating & Podium Layout Arrangement",
+        "Audio-Visual, Projector & Mic Coordination",
+        "Delegate Registration & Guest Management",
+        "Refreshments & Lunch Catering Coordination"
+      ],
+      "optionalAddons": [
+        "Event Photography & Live Streaming Support",
+        "Custom Stage Branding Backdrop"
+      ],
+      "pricingType": "CUSTOM_QUOTE",
+      "images": [
+        "/images/grand_auditorium.jpg"
+      ],
+      "isActive": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "updatedAt": "2026-01-01T00:00:00Z"
+    }
+  ],
+  "eventEnquiries": [
+    {
+      "id": "eenq-101",
+      "enquiryNumber": "AE-ENQ-2026-1001",
+      "enquiryType": "COMPLETE_SOLUTION",
+      "customerName": "M. Anjaneyulu",
+      "customerPhone": "+91 97011 44556",
+      "customerEmail": "anjaneyulu.m@example.com",
+      "eventCategory": "Weddings",
+      "preferredDate": "2026-12-14",
+      "guestCount": 1100,
+      "preferredLocation": "Akheel Events Convention Hall (Tangutur)",
+      "hallId": "hall-grand-kalyana",
+      "hallName": "Grand Kalyana Mandapam (Royal Hall)",
+      "timeSlot": "FULL_DAY",
+      "requiredServiceIds": [
+        "esrv-planning",
+        "esrv-stage",
+        "esrv-floral",
+        "esrv-catering"
+      ],
+      "requiredServiceNames": [
+        "Event Planning & Coordination",
+        "Stage & Backdrop Decoration",
+        "Floral Decoration",
+        "Catering Coordination"
+      ],
+      "estimatedBudget": "Custom Quotation Requested",
+      "additionalRequirements": "Looking for convention hall booking combined with wedding mandapam decor and catering coordination.",
+      "status": "DISCUSSION",
+      "internalNotes": "Discussed requirements on call. Preparing combined hall + decor quotation.",
+      "createdAt": "2026-10-11T09:15:00Z",
+      "updatedAt": "2026-10-12T10:00:00Z"
+    }
+  ],
+  "quotations": [
+    {
+      "id": "qtn-101",
+      "quotationNumber": "AE-QTN-2026-1001",
+      "enquiryId": "eenq-101",
+      "customerName": "M. Anjaneyulu",
+      "customerPhone": "+91 97011 44556",
+      "customerEmail": "anjaneyulu.m@example.com",
+      "eventCategory": "Weddings",
+      "eventDate": "2026-12-14",
+      "guestCount": 1100,
+      "location": "Akheel Events Convention Hall, Tangutur",
+      "hallId": "hall-grand-kalyana",
+      "hallName": "Grand Kalyana Mandapam (Royal Hall)",
+      "lineItems": [
+        {
+          "id": "li-1",
+          "title": "Event Planning & On-Site Coordination",
+          "category": "Planning",
+          "quantity": 1,
+          "unitPrice": 25000,
+          "total": 25000
+        },
+        {
+          "id": "li-2",
+          "title": "Floral Mandapam & Stage Backdrop Setup",
+          "category": "Decor",
+          "quantity": 1,
+          "unitPrice": 45000,
+          "total": 45000
+        }
+      ],
+      "additionalCharges": [
+        {
+          "id": "chg-1",
+          "label": "Lighting & Sound Coordination",
+          "amount": 12000
+        }
+      ],
+      "discountAmount": 2000,
+      "discountNote": "Early Planning Courtesy Discount",
+      "taxPercent": 18,
+      "taxAmount": 14400,
+      "subtotal": 82000,
+      "finalAmount": 94400,
+      "termsAndConditions": "1. This quotation is an estimate and does not constitute a confirmed booking.\n2. Confirmation is subject to formal approval, venue slot availability check, and advance payment.\n3. Final service quantities may be adjusted prior to event sign-off.",
+      "validTill": "2026-11-30",
+      "status": "SENT",
+      "notes": "Drafted for customer review.",
+      "createdAt": "2026-10-12T11:00:00Z",
+      "updatedAt": "2026-10-12T11:00:00Z"
     }
   ]
 }

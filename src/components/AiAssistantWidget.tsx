@@ -2,16 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import {
-  Sparkles,
-  MessageSquare,
-  X,
-  Send,
-  Bot,
-  User,
-  ArrowRight,
-  ExternalLink,
-} from 'lucide-react';
+import { Sparkles, X, Send, Bot, User, ArrowRight } from 'lucide-react';
 
 interface ChatMessage {
   id: string;
@@ -32,10 +23,10 @@ export default function AiAssistantWidget() {
     {
       id: 'm-init',
       sender: 'ai',
-      text: 'Namaste! Welcome to **CVR Convention Hall**, Tangutur. I am your 24/7 AI Event Concierge.\n\nAsk me anything about hall availability, wedding packages, pricing, 1,500-guest seating capacity, or driving directions from Ongole!',
+      text: 'Namaste! Welcome to **AKHEEL EVENTS** — Convention Hall & Event Management.\n\nAsk me about convention hall availability, capacities, packages, or our event planning services and custom quotations!',
       suggestedAction: {
-        label: 'Check 2026 Availability',
-        url: '#availability',
+        label: 'Explore Event & Hall Options',
+        url: '/book',
       },
       time: 'Just now',
     },
@@ -48,15 +39,17 @@ export default function AiAssistantWidget() {
   };
 
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
-    }
+    if (isOpen) scrollToBottom();
   }, [messages, isOpen]);
 
   useEffect(() => {
     const handleOpenChat = () => setIsOpen(true);
+    window.addEventListener('open-akheel-ai-chat', handleOpenChat);
     window.addEventListener('open-cvr-ai-chat', handleOpenChat);
-    return () => window.removeEventListener('open-cvr-ai-chat', handleOpenChat);
+    return () => {
+      window.removeEventListener('open-akheel-ai-chat', handleOpenChat);
+      window.removeEventListener('open-cvr-ai-chat', handleOpenChat);
+    };
   }, []);
 
   const handleSendMessage = async (textToSend?: string) => {
@@ -97,7 +90,7 @@ export default function AiAssistantWidget() {
           {
             id: 'ai-err-' + Date.now(),
             sender: 'ai',
-            text: 'I am momentarily disconnected from the hall database. Please call our manager directly at +91 94402 58592.',
+            text: 'Unable to reach the assistant right now. Please call us directly at +91 94402 58592.',
             time: 'Just now',
           },
         ]);
@@ -118,42 +111,35 @@ export default function AiAssistantWidget() {
   };
 
   const quickChips = [
-    'Wedding Package Pricing',
-    'How many cars can park?',
+    'Event Planning Services',
+    'Convention Hall Packages',
     'What is the seating capacity?',
-    'Directions from Ongole',
+    'Directions & Location',
   ];
 
   return (
     <>
-      {/* Floating Trigger Button: Iconic AI Chat Bot Button */}
       <div className="fixed bottom-6 right-6 z-40">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
             className="group relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-amber-600 text-slate-950 font-bold shadow-2xl shadow-amber-500/50 hover:scale-110 active:scale-95 transition-all duration-300 ring-2 ring-amber-300/80 border border-white/20"
-            aria-label="Open AI Booking Assistant"
-            title="Chat with CVR AI Concierge"
+            aria-label="Open Akheel Events AI Assistant"
+            title="Chat with Akheel Events Concierge"
           >
-            {/* Live Indicator Pulse */}
             <div className="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping absolute -top-0.5 -right-0.5" />
             <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-slate-950 absolute -top-0.5 -right-0.5 shadow-sm" />
-
             <Bot className="w-7 h-7 sm:w-8 sm:h-8 text-slate-950 group-hover:rotate-12 transition-transform duration-300" />
-
-            {/* Hover Tooltip / Floating Label */}
             <div className="absolute right-full mr-3.5 px-3 py-1.5 rounded-xl bg-slate-950/95 border border-amber-500/40 text-amber-300 text-xs font-semibold whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>AI Concierge</span>
+              <span>Akheel AI Concierge</span>
             </div>
           </button>
         )}
       </div>
 
-      {/* Chat Window Modal */}
       {isOpen && (
         <div className="fixed bottom-6 right-6 z-50 w-[95vw] sm:w-[420px] max-h-[620px] h-[85vh] bg-slate-950 border border-amber-500/30 rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-300">
-          {/* Header */}
           <div className="bg-gradient-to-r from-[#590717] to-[#7A0C22] p-4 flex items-center justify-between border-b border-amber-500/20">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold shadow-md">
@@ -161,10 +147,10 @@ export default function AiAssistantWidget() {
               </div>
               <div>
                 <h3 className="font-serif font-bold text-white text-sm flex items-center gap-1.5">
-                  <span>CVR AI Event Concierge</span>
+                  <span>AKHEEL EVENTS Concierge</span>
                   <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 </h3>
-                <p className="text-[10px] text-amber-200/80">Online • Live Venue & Pricing Engine</p>
+                <p className="text-[10px] text-amber-200/80">Convention Hall & Event Management</p>
               </div>
             </div>
 
@@ -177,7 +163,6 @@ export default function AiAssistantWidget() {
             </button>
           </div>
 
-          {/* Messages Container */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs">
             {messages.map((m) => (
               <div
@@ -191,11 +176,10 @@ export default function AiAssistantWidget() {
                 )}
 
                 <div
-                  className={`max-w-[85%] rounded-2xl p-3.5 space-y-2 leading-relaxed ${
-                    m.sender === 'user'
+                  className={`max-w-[85%] rounded-2xl p-3.5 space-y-2 leading-relaxed ${m.sender === 'user'
                       ? 'bg-amber-500 text-slate-950 font-medium rounded-br-none shadow'
                       : 'bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-none shadow'
-                  }`}
+                    }`}
                 >
                   <div className="whitespace-pre-line">{m.text}</div>
 
@@ -213,9 +197,8 @@ export default function AiAssistantWidget() {
                   )}
 
                   <div
-                    className={`text-[9px] text-right ${
-                      m.sender === 'user' ? 'text-slate-800' : 'text-slate-500'
-                    }`}
+                    className={`text-[9px] text-right ${m.sender === 'user' ? 'text-slate-800' : 'text-slate-500'
+                      }`}
                   >
                     {m.time}
                   </div>
@@ -238,7 +221,7 @@ export default function AiAssistantWidget() {
                   <div className="w-2 h-2 rounded-full bg-amber-400 animate-bounce" />
                   <div className="w-2 h-2 rounded-full bg-amber-400 animate-bounce [animation-delay:0.2s]" />
                   <div className="w-2 h-2 rounded-full bg-amber-400 animate-bounce [animation-delay:0.4s]" />
-                  <span className="text-[11px] text-slate-400 ml-1">Analyzing database...</span>
+                  <span className="text-[11px] text-slate-400 ml-1">Checking details...</span>
                 </div>
               </div>
             )}
@@ -246,7 +229,6 @@ export default function AiAssistantWidget() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Query Chips */}
           <div className="px-4 py-2 border-t border-slate-800 bg-slate-950/60 overflow-x-auto flex gap-1.5 scrollbar-none">
             {quickChips.map((chip, idx) => (
               <button
@@ -259,7 +241,6 @@ export default function AiAssistantWidget() {
             ))}
           </div>
 
-          {/* Input Footer */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -271,7 +252,7 @@ export default function AiAssistantWidget() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about dates, pricing, or capacity..."
+              placeholder="Ask about hall dates, event planning, or quotes..."
               className="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none"
             />
             <button

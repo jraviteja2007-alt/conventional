@@ -12,65 +12,121 @@ import {
   Settings,
   Sparkles,
   Search,
-  Filter,
   CheckCircle2,
   XCircle,
-  AlertCircle,
-  Clock,
   Download,
   Trash2,
   Edit,
-  Save,
   Plus,
   RefreshCw,
   LogOut,
   Building2,
   DollarSign,
-  TrendingUp,
   FileSpreadsheet,
   Lock,
   Camera,
-  Image as ImageIcon,
   ExternalLink,
   Upload,
   HardDrive,
   FolderUp,
   Check,
   AlertTriangle,
+  FileText,
+  Layers,
+  ClipboardList,
+  Activity,
 } from 'lucide-react';
 import {
   Booking,
   Enquiry,
+  EventCategory,
+  EventEnquiry,
+  EventPackage,
+  EventServiceItem,
+  Facility,
+  GalleryItem,
   Hall,
   Package,
+  Quotation,
+  Review,
   SiteSettings,
   TimeSlot,
   User,
-  GalleryItem,
 } from '@/types';
 import { AuditLog } from '@/lib/db';
+import EventEnquiriesPanel from '@/components/admin/EventEnquiriesPanel';
+import QuotationsPanel from '@/components/admin/QuotationsPanel';
+import EventCatalogAdminPanel from '@/components/admin/EventCatalogAdminPanel';
+import PackagesAdminPanel from '@/components/admin/PackagesAdminPanel';
+import BusinessContentPanel from '@/components/admin/BusinessContentPanel';
+import OperationsAdminPanel from '@/components/admin/OperationsAdminPanel';
+
+type AdminTab =
+  | 'OVERVIEW'
+  | 'BOOKINGS'
+  | 'BLOCKER'
+  | 'EVENT_ENQUIRIES'
+  | 'QUOTATIONS'
+  | 'EVENT_CATALOG'
+  | 'PACKAGES'
+  | 'HALLS'
+  | 'PAYMENTS'
+  | 'CUSTOMERS'
+  | 'GALLERY'
+  | 'CONTENT'
+  | 'SETTINGS'
+  | 'STAFF'
+  | 'LOGS';
+
+const GALLERY_CATEGORY_CARDS = [
+  { id: 'Convention Hall', title: 'Convention Hall', desc: 'Auditorium, dining plaza, suites & campus facade', cover: '/images/grand_auditorium.jpg' },
+  { id: 'Weddings', title: 'Weddings', desc: 'Wedding ceremonies & muhurtham moments', cover: '/images/hero_mandapam.jpg' },
+  { id: 'Receptions', title: 'Receptions', desc: 'Evening receptions & stage celebrations', cover: '/images/reception_stage.jpg' },
+  { id: 'Engagements', title: 'Engagements', desc: 'Engagement & sangeet gatherings', cover: '/images/mini_hall.jpg' },
+  { id: 'Birthday Events', title: 'Birthday Events', desc: 'Birthday parties & milestone setups', cover: '/images/sangeet_stage.jpg' },
+  { id: 'Corporate Events', title: 'Corporate Events', desc: 'Conferences, seminars & corporate meets', cover: '/images/entrance_lobby.jpg' },
+  { id: 'Decorations', title: 'Decorations', desc: 'Floral mandapams, lighting & stage backdrops', cover: '/images/mandapam_kalasam.jpg' },
+  { id: 'Other Events', title: 'Other Events', desc: 'Cultural & private celebrations', cover: '/images/dining_buffet.jpg' },
+];
+
+function mapGalleryCategory(cat: string): string {
+  const upper = (cat || '').toUpperCase();
+  if (upper === 'STAGE') return 'Decorations';
+  if (['MANDAPAM', 'DINING', 'SUITES', 'EXTERIOR', 'CONVENTION HALL'].includes(upper)) {
+    return 'Convention Hall';
+  }
+  return cat;
+}
 
 function AdminDashboardContent() {
-  // Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  const [emailInput, setEmailInput] = useState('admin@cvrconvention.com');
+  const [emailInput, setEmailInput] = useState('admin@akheelevents.com');
   const [passwordInput, setPasswordInput] = useState('admin123');
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
-  // Active Tab
-  const [activeTab, setActiveTab] = useState<
-    'OVERVIEW' | 'BOOKINGS' | 'BLOCKER' | 'ENQUIRIES' | 'PACKAGES' | 'HALLS' | 'GALLERY' | 'SETTINGS' | 'LOGS'
-  >('OVERVIEW');
+  const [activeTab, setActiveTab] = useState<AdminTab>('OVERVIEW');
 
   // Master Data State
   const [loading, setLoading] = useState(false);
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [legacyEnquiries, setLegacyEnquiries] = useState<Enquiry[]>([]);
+  const [eventEnquiries, setEventEnquiries] = useState<EventEnquiry[]>([]);
+  const [quotations, setQuotations] = useState<Quotation[]>([]);
+  const [eventCategories, setEventCategories] = useState<EventCategory[]>([]);
+  const [eventServices, setEventServices] = useState<EventServiceItem[]>([]);
+  const [eventPackages, setEventPackages] = useState<EventPackage[]>([]);
   const [halls, setHalls] = useState<Hall[]>([]);
   const [packages, setPackages] = useState<Package[]>([]);
+  const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [settings, setSettings] = useState<SiteSettings | null>(null);
+
+  // Draft quotation from enquiry
+  const [draftQuotationEnquiry, setDraftQuotationEnquiry] = useState<EventEnquiry | null>(null);
 
   // Gallery Management State
   const [galleryList, setGalleryList] = useState<GalleryItem[]>([]);
@@ -78,8 +134,10 @@ function AdminDashboardContent() {
   const [editingPhoto, setEditingPhoto] = useState<GalleryItem | null>(null);
   const [photoForm, setPhotoForm] = useState({
     title: '',
-    category: 'MANDAPAM',
+    category: 'Convention Hall',
     imageUrl: '',
+    videoUrl: '',
+    mediaType: 'image' as 'image' | 'video',
     caption: '',
   });
   const [photoActionLoading, setPhotoActionLoading] = useState(false);
@@ -104,7 +162,7 @@ function AdminDashboardContent() {
   const [blockHallId, setBlockHallId] = useState('hall-grand-kalyana');
   const [blockDate, setBlockDate] = useState('2026-10-25');
   const [blockSlot, setBlockSlot] = useState<TimeSlot>('FULL_DAY');
-  const [blockReason, setBlockReason] = useState('Annual Chiller & Flooring Maintenance');
+  const [blockReason, setBlockReason] = useState('Scheduled Maintenance');
   const [blocking, setBlocking] = useState(false);
 
   // Settings Form State
@@ -112,23 +170,56 @@ function AdminDashboardContent() {
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState(false);
 
-  // Fetch admin data
   const loadAdminData = async () => {
     setLoading(true);
     try {
-      const [bookRes, enqRes, hallRes, pkgRes, setRes, galRes] = await Promise.all([
+      const [
+        bookRes,
+        enqRes,
+        evEnqRes,
+        qtnRes,
+        evCatRes,
+        evSrvRes,
+        evPkgRes,
+        hallRes,
+        pkgRes,
+        facRes,
+        revRes,
+        staffRes,
+        logRes,
+        setRes,
+        galRes,
+      ] = await Promise.all([
         fetch('/api/bookings'),
         fetch('/api/enquiries'),
+        fetch('/api/event-enquiries'),
+        fetch('/api/quotations'),
+        fetch('/api/event-categories'),
+        fetch('/api/event-services'),
+        fetch('/api/event-packages'),
         fetch('/api/halls'),
         fetch('/api/packages'),
+        fetch('/api/facilities'),
+        fetch('/api/reviews?all=true'),
+        fetch('/api/staff'),
+        fetch('/api/audit-logs'),
         fetch('/api/settings'),
         fetch('/api/gallery'),
       ]);
 
       if (bookRes.ok) setBookings(await bookRes.json());
-      if (enqRes.ok) setEnquiries(await enqRes.json());
+      if (enqRes.ok) setLegacyEnquiries(await enqRes.json());
+      if (evEnqRes.ok) setEventEnquiries(await evEnqRes.json());
+      if (qtnRes.ok) setQuotations(await qtnRes.json());
+      if (evCatRes.ok) setEventCategories(await evCatRes.json());
+      if (evSrvRes.ok) setEventServices(await evSrvRes.json());
+      if (evPkgRes.ok) setEventPackages(await evPkgRes.json());
       if (hallRes.ok) setHalls(await hallRes.json());
       if (pkgRes.ok) setPackages(await pkgRes.json());
+      if (facRes.ok) setFacilities(await facRes.json());
+      if (revRes.ok) setReviews(await revRes.json());
+      if (staffRes.ok) setUsers(await staffRes.json());
+      if (logRes.ok) setAuditLogs(await logRes.json());
       if (setRes.ok) {
         const s = await setRes.json();
         setSettings(s);
@@ -148,26 +239,25 @@ function AdminDashboardContent() {
   };
 
   useEffect(() => {
-    // Check if previously logged in this session
     const stored = sessionStorage.getItem('cvr_admin_auth');
     if (stored) {
-      setIsAuthenticated(true);
-      setCurrentUser(JSON.parse(stored));
-      loadAdminData();
+      try {
+        const parsed = JSON.parse(stored);
+        if (['ADMIN', 'MANAGER', 'STAFF'].includes(parsed.role)) {
+          setIsAuthenticated(true);
+          setCurrentUser(parsed);
+          loadAdminData();
+        }
+      } catch {}
     }
 
-    // Load device local storage photo library
     try {
       const savedPhotos = localStorage.getItem('cvr_device_gallery_photos');
-      if (savedPhotos) {
-        setLocalStoragePhotos(JSON.parse(savedPhotos));
-      }
-    } catch (e) {
-      console.error('Error reading photos from localStorage', e);
-    }
+      if (savedPhotos) setLocalStoragePhotos(JSON.parse(savedPhotos));
+    } catch {}
   }, []);
 
-  const handleLogin = async (e?: React.FormEvent) => {
+  const handleLogin = async (e?: React.FormEvent, overrideEmail?: string, overridePassword?: string) => {
     if (e) e.preventDefault();
     setLoggingIn(true);
     setLoginError('');
@@ -176,11 +266,18 @@ function AdminDashboardContent() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput, password: passwordInput }),
+        body: JSON.stringify({
+          email: overrideEmail || emailInput,
+          password: overridePassword || passwordInput,
+        }),
       });
 
       const data = await res.json();
       if (res.ok && data.success) {
+        if (!['ADMIN', 'MANAGER', 'STAFF'].includes(data.user.role)) {
+          setLoginError('Customer accounts cannot access the Admin Console. Please use /login.');
+          return;
+        }
         setIsAuthenticated(true);
         setCurrentUser(data.user);
         sessionStorage.setItem('cvr_admin_auth', JSON.stringify(data.user));
@@ -201,39 +298,23 @@ function AdminDashboardContent() {
     setCurrentUser(null);
   };
 
-  // Status updates
   const handleUpdateBookingStatus = async (id: string, status: string, paymentStatus?: string) => {
-    try {
-      const payload: any = { bookingStatus: status };
-      if (paymentStatus) payload.paymentStatus = paymentStatus;
-
-      const res = await fetch(`/api/bookings/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
-        loadAdminData();
-      }
-    } catch (err) {
-      console.error('Failed to update booking status', err);
-    }
+    const payload: any = { bookingStatus: status };
+    if (paymentStatus) payload.paymentStatus = paymentStatus;
+    const res = await fetch(`/api/bookings/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (res.ok) loadAdminData();
   };
 
   const handleDeleteBooking = async (id: string) => {
     if (!confirm('Are you sure you want to permanently delete this booking?')) return;
-    try {
-      const res = await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        loadAdminData();
-      }
-    } catch (err) {
-      console.error('Failed to delete booking', err);
-    }
+    const res = await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
+    if (res.ok) loadAdminData();
   };
 
-  // Block Maintenance Date
   const handleBlockMaintenance = async (e: React.FormEvent) => {
     e.preventDefault();
     setBlocking(true);
@@ -242,8 +323,8 @@ function AdminDashboardContent() {
         hallId: blockHallId,
         hallName: halls.find((h) => h.id === blockHallId)?.name || 'Grand Kalyana Mandapam',
         customerName: 'MAINTENANCE / BLOCKED',
-        customerEmail: 'admin@cvrconvention.com',
-        customerPhone: '+91 94402 58592',
+        customerEmail: settings?.email || 'admin@akheelevents.com',
+        customerPhone: settings?.phone || '+91 94402 58592',
         eventType: 'Maintenance / Admin Hold',
         eventDate: blockDate,
         timeSlot: blockSlot,
@@ -275,61 +356,48 @@ function AdminDashboardContent() {
       });
 
       if (res.ok) {
-        alert('Date slot successfully blocked for maintenance!');
+        alert('Date slot successfully blocked!');
         loadAdminData();
       } else {
         const err = await res.json();
         alert(err.error || 'Failed to block slot');
       }
-    } catch (err: any) {
-      alert('Error blocking date: ' + err.message);
     } finally {
       setBlocking(false);
     }
   };
 
-  // Update Enquiry Status
-  const handleUpdateEnquiry = async (id: string, status: string) => {
-    try {
-      const res = await fetch(`/api/enquiries/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
-      });
-      if (res.ok) loadAdminData();
-    } catch (err) {
-      console.error(err);
-    }
+  const handleUpdateLegacyEnquiry = async (id: string, status: string) => {
+    const res = await fetch(`/api/enquiries/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) loadAdminData();
   };
 
-  // Save Settings
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!settingsForm) return;
     setSavingSettings(true);
     setSettingsSavedMsg(false);
-
     try {
       const res = await fetch('/api/settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settingsForm),
       });
-
       if (res.ok) {
         const updated = await res.json();
         setSettings(updated);
         setSettingsSavedMsg(true);
         setTimeout(() => setSettingsSavedMsg(false), 2500);
       }
-    } catch (err) {
-      console.error(err);
     } finally {
       setSavingSettings(false);
     }
   };
 
-  // CSV Report Export
   const exportBookingsToCSV = () => {
     const headers = [
       'Booking Number',
@@ -347,7 +415,6 @@ function AdminDashboardContent() {
       'Status',
       'Payment Status',
     ];
-
     const rows = bookings.map((b) => [
       b.bookingNumber,
       `"${b.customerName}"`,
@@ -364,28 +431,34 @@ function AdminDashboardContent() {
       b.bookingStatus,
       b.paymentStatus,
     ]);
-
     const csvContent =
       'data:text/csv;charset=utf-8,' +
       [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `CVR_Convention_Bookings_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `Akheel_Events_Bookings_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
-  // Metrics Calculations
-  const totalBookings = bookings.length;
-  const confirmedBookings = bookings.filter((b) => b.bookingStatus === 'CONFIRMED');
-  const totalRevenue = confirmedBookings.reduce((sum, b) => sum + (b.pricing?.advancePaid || 0), 0);
-  const potentialRevenue = confirmedBookings.reduce((sum, b) => sum + (b.pricing?.grandTotal || 0), 0);
-  const pendingEnquiries = enquiries.filter((e) => e.status === 'NEW').length;
+  // Business Overview KPIs (strictly derived from actual recorded records)
+  const nonBlockedBookings = bookings.filter((b) => b.bookingStatus !== 'BLOCKED');
+  const totalBookings = nonBlockedBookings.length;
+  const pendingBookings = nonBlockedBookings.filter((b) => b.bookingStatus === 'PENDING').length;
+  const confirmedBookings = nonBlockedBookings.filter((b) => b.bookingStatus === 'CONFIRMED');
+  const totalRevenue = nonBlockedBookings
+    .filter((b) => b.bookingStatus !== 'CANCELLED')
+    .reduce((sum, b) => sum + (b.pricing?.advancePaid || 0), 0);
 
-  // Filtered Bookings
+  const totalEventEnquiries = eventEnquiries.length;
+  const pendingEventEnquiries = eventEnquiries.filter((e) =>
+    ['NEW', 'CONTACTED', 'DISCUSSION'].includes(e.status)
+  ).length;
+  const quotationsSent = quotations.filter((q) => q.status === 'SENT').length;
+  const approvedQuotations = quotations.filter((q) => q.status === 'APPROVED').length;
+
   const filteredBookings = bookings.filter((b) => {
     if (statusFilter !== 'ALL' && b.bookingStatus !== statusFilter) return false;
     if (bookingSearch.trim()) {
@@ -400,32 +473,35 @@ function AdminDashboardContent() {
     return true;
   });
 
-
-  // Unified Add & Replace Photo Studio Handlers
+  // Gallery Studio Handlers
   const openEditPhotoInStudio = (photo: GalleryItem) => {
     setEditingPhoto(photo);
     setPhotoForm({
       title: photo.title,
-      category: photo.category,
+      category: mapGalleryCategory(photo.category),
       imageUrl: photo.imageUrl,
+      videoUrl: photo.videoUrl || '',
+      mediaType: photo.mediaType || 'image',
       caption: photo.caption || '',
     });
     setPhotoSourceMode('upload');
     setPhotoSuccessMsg('');
     setDeviceUploadError('');
     setDeviceUploadedFileName('');
-    const studio = document.getElementById('gallery-add-replace-studio');
-    if (studio) {
-      studio.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.getElementById('gallery-add-replace-studio')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const cancelStudioEdit = () => {
     setEditingPhoto(null);
     setPhotoForm({
       title: '',
-      category: selectedGalleryCategory && selectedGalleryCategory !== 'ALL' ? selectedGalleryCategory : 'MANDAPAM',
+      category:
+        selectedGalleryCategory && selectedGalleryCategory !== 'ALL'
+          ? selectedGalleryCategory
+          : 'Convention Hall',
       imageUrl: '',
+      videoUrl: '',
+      mediaType: 'image',
       caption: '',
     });
     setPhotoSuccessMsg('');
@@ -435,8 +511,10 @@ function AdminDashboardContent() {
 
   const handleDeviceFileUpload = async (file: File) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setDeviceUploadError('Please choose a valid image file (JPG, PNG, WEBP, GIF).');
+    const isVideo = file.type.startsWith('video/');
+    const isImage = file.type.startsWith('image/');
+    if (!isImage && !isVideo) {
+      setDeviceUploadError('Please choose a valid image (JPG, PNG, WEBP) or video (MP4, WEBM) file.');
       return;
     }
 
@@ -444,12 +522,9 @@ function AdminDashboardContent() {
     setDeviceUploadError('');
     setDeviceUploadedFileName(file.name);
 
-    // Instant local preview via FileReader
     const reader = new FileReader();
     reader.onload = async (event) => {
       const previewDataUrl = event.target?.result as string;
-
-      // Auto-populate title if empty
       if (!photoForm.title) {
         const cleanTitle = file.name
           .replace(/\.[^/.]+$/, '')
@@ -458,50 +533,59 @@ function AdminDashboardContent() {
         setPhotoForm((prev) => ({ ...prev, title: cleanTitle }));
       }
 
-      // Immediately display image in preview & form
-      setPhotoForm((prev) => ({ ...prev, imageUrl: previewDataUrl }));
+      if (isVideo) {
+        setPhotoForm((prev) => ({
+          ...prev,
+          mediaType: 'video',
+          videoUrl: previewDataUrl,
+          imageUrl: prev.imageUrl || '/images/hero_mandapam.jpg',
+        }));
+      } else {
+        setPhotoForm((prev) => ({ ...prev, mediaType: 'image', imageUrl: previewDataUrl }));
+      }
 
-      // Send to /api/upload
       try {
         const formData = new FormData();
         formData.append('file', file);
-
-        const res = await fetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
         const data = await res.json();
 
         let finalUrl = previewDataUrl;
         if (res.ok && data.success && data.url) {
           finalUrl = data.url;
-          setPhotoForm((prev) => ({ ...prev, imageUrl: data.url }));
+          if (isVideo) {
+            setPhotoForm((prev) => ({ ...prev, mediaType: 'video', videoUrl: data.url }));
+          } else {
+            setPhotoForm((prev) => ({ ...prev, mediaType: 'image', imageUrl: data.url }));
+          }
         }
 
-        // Save to browser localStorage library
-        const newLocalItem = {
-          id: 'dev-' + Date.now(),
-          name: file.name,
-          url: finalUrl,
-          dataUrl: previewDataUrl,
-          date: new Date().toLocaleDateString(),
-          size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
-        };
-
-        const updatedLocal = [newLocalItem, ...localStoragePhotos.filter((p) => p.name !== file.name)].slice(0, 20);
-        setLocalStoragePhotos(updatedLocal);
-        try {
-          localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(updatedLocal));
-        } catch {
-          // If storage quota exceeded for base64 data, store without dataUrl
-          const leanLocal = updatedLocal.map((item) => ({ ...item, dataUrl: undefined }));
-          localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(leanLocal));
+        if (!isVideo) {
+          const newLocalItem = {
+            id: 'dev-' + Date.now(),
+            name: file.name,
+            url: finalUrl,
+            dataUrl: previewDataUrl,
+            date: new Date().toLocaleDateString(),
+            size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+          };
+          const updatedLocal = [
+            newLocalItem,
+            ...localStoragePhotos.filter((p) => p.name !== file.name),
+          ].slice(0, 20);
+          setLocalStoragePhotos(updatedLocal);
+          try {
+            localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(updatedLocal));
+          } catch {
+            const leanLocal = updatedLocal.map((item) => ({ ...item, dataUrl: undefined }));
+            localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(leanLocal));
+          }
         }
 
-        setPhotoSuccessMsg('Photo uploaded from device successfully!');
+        setPhotoSuccessMsg('Media uploaded from device successfully!');
         setTimeout(() => setPhotoSuccessMsg(''), 3000);
       } catch {
-        setDeviceUploadError('Server upload failed, using high-resolution local preview.');
+        setDeviceUploadError('Server upload failed, using local preview.');
       } finally {
         setDeviceUploading(false);
       }
@@ -509,176 +593,82 @@ function AdminDashboardContent() {
     reader.readAsDataURL(file);
   };
 
-  const handleSelectFromLocalStorage = (item: { name: string; url: string; dataUrl?: string }) => {
-    const targetUrl = item.url || item.dataUrl || '';
-    setPhotoForm((prev) => ({
-      ...prev,
-      imageUrl: targetUrl,
-      title: prev.title || item.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
-    }));
-    setDeviceUploadedFileName(item.name);
-    setPhotoSuccessMsg(`Selected "${item.name}" from device local storage`);
-    setTimeout(() => setPhotoSuccessMsg(''), 2500);
-  };
-
-  const handleDeleteFromLocalStorage = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const updated = localStoragePhotos.filter((p) => p.id !== id);
-    setLocalStoragePhotos(updated);
-    try {
-      localStorage.setItem('cvr_device_gallery_photos', JSON.stringify(updated));
-    } catch (err) {
-      console.error(err);
-    }
-  };
-
-  const handleClearLocalStorage = () => {
-    if (!window.confirm('Clear all photos stored in device local storage?')) return;
-    setLocalStoragePhotos([]);
-    localStorage.removeItem('cvr_device_gallery_photos');
-  };
-
   const handleSavePhoto = async (e: React.FormEvent) => {
     e.preventDefault();
     setPhotoActionLoading(true);
     setPhotoSuccessMsg('');
-
     try {
-      if (editingPhoto) {
-        const res = await fetch(`/api/gallery/${editingPhoto.id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(photoForm),
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          setPhotoSuccessMsg('Photo updated & replaced successfully!');
-          setTimeout(() => {
-            setEditingPhoto(null);
-            setPhotoForm({
-              title: '',
-              category: selectedGalleryCategory || 'MANDAPAM',
-              imageUrl: '',
-              caption: '',
-            });
-            setPhotoSuccessMsg('');
-            loadAdminData();
-          }, 1000);
-        } else {
-          alert(data.error || 'Failed to update photo');
-        }
+      const url = editingPhoto ? `/api/gallery/${editingPhoto.id}` : '/api/gallery';
+      const method = editingPhoto ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(photoForm),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setPhotoSuccessMsg(editingPhoto ? 'Media updated!' : 'Published to gallery!');
+        setTimeout(() => {
+          cancelStudioEdit();
+          loadAdminData();
+        }, 800);
       } else {
-        const res = await fetch('/api/gallery', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(photoForm),
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          setPhotoSuccessMsg('New photo published to gallery successfully!');
-          setTimeout(() => {
-            setPhotoForm({
-              title: '',
-              category: selectedGalleryCategory || 'MANDAPAM',
-              imageUrl: '',
-              caption: '',
-            });
-            setPhotoSuccessMsg('');
-            loadAdminData();
-          }, 1000);
-        } else {
-          alert(data.error || 'Failed to add photo');
-        }
+        alert(data.error || 'Failed to save media');
       }
-    } catch (err) {
-      console.error('Gallery save error:', err);
-      alert('Error connecting to gallery service');
     } finally {
       setPhotoActionLoading(false);
     }
   };
 
   const handleDeletePhoto = async (id: string, title: string) => {
-    if (!window.confirm(`Are you sure you want to delete "${title}" from the website gallery?`)) {
-      return;
-    }
-
-    try {
-      const res = await fetch(`/api/gallery/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setGalleryList((prev) => prev.filter((p) => p.id !== id));
-      } else {
-        alert(data.error || 'Failed to delete photo');
-      }
-    } catch (err) {
-      console.error(err);
-      alert('Error deleting photo');
-    }
+    if (!window.confirm(`Delete "${title}" from the gallery?`)) return;
+    const res = await fetch(`/api/gallery/${id}`, { method: 'DELETE' });
+    if (res.ok) setGalleryList((prev) => prev.filter((p) => p.id !== id));
   };
 
   const handleResetGallery = async () => {
-    if (
-      !window.confirm(
-        'Reset all gallery photos to original seed photos? Any custom photos will be replaced.'
-      )
-    ) {
-      return;
-    }
-
-    try {
-      const res = await fetch('/api/gallery/reset', { method: 'POST' });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setGalleryList(data.gallery || []);
-        alert('Gallery photos restored to default seed catalog!');
-      }
-    } catch (err) {
-      console.error(err);
-    }
+    if (!window.confirm('Reset gallery items to default catalog?')) return;
+    const res = await fetch('/api/gallery/reset', { method: 'POST' });
+    const data = await res.json();
+    if (res.ok && data.success) setGalleryList(data.gallery || []);
   };
 
-  // Login Screen if not authenticated
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 text-white">
-        <div className="max-w-md w-full bg-slate-900 border border-amber-500/30 rounded-3xl p-8 shadow-2xl relative space-y-6">
+        <div className="max-w-md w-full bg-slate-900 border border-amber-500/30 rounded-3xl p-8 shadow-2xl space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/20 text-slate-950 font-bold">
-              <Shield className="w-7 h-7" />
+            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-amber-400/60 mx-auto shadow-lg shadow-amber-500/20 bg-slate-950">
+              <img
+                src={settings?.logoUrl || '/images/akheel-logo.jpg'}
+                alt="AKHEEL EVENTS"
+                className="w-full h-full object-cover scale-[1.06]"
+              />
             </div>
-            <h1 className="text-2xl font-serif font-bold text-white">CVR Admin Portal</h1>
+            <h1 className="text-2xl font-serif font-bold text-white">AKHEEL EVENTS Admin</h1>
             <p className="text-xs text-slate-400">
-              Executive Management & Booking Operations
+              Unified Convention Hall &amp; Event Management Console
             </p>
           </div>
 
-          {/* Quick Demo 1-Click Credentials Banner */}
           <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-2">
             <div className="font-bold text-amber-300 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Demo Quick Login Available</span>
+              <span>Quick Admin Access</span>
             </div>
-            <p className="text-[11px] text-slate-300">
-              For today&apos;s presentation, tap below to authenticate immediately:
-            </p>
             <button
               type="button"
-              onClick={() => {
-                setEmailInput('admin@cvrconvention.com');
-                setPasswordInput('admin123');
-                setTimeout(() => handleLogin(), 50);
-              }}
+              onClick={() => handleLogin(undefined, 'admin@akheelevents.com', 'admin123')}
               className="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-all"
             >
-              1-Click Instant Demo Login
+              1-Click Admin Login
             </button>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={(e) => handleLogin(e)} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
-                Admin Email
+                Admin / Staff Email
               </label>
               <input
                 type="email"
@@ -702,9 +692,7 @@ function AdminDashboardContent() {
               />
             </div>
 
-            {loginError && (
-              <p className="text-xs text-rose-400 font-medium">{loginError}</p>
-            )}
+            {loginError && <p className="text-xs text-rose-400 font-medium">{loginError}</p>}
 
             <button
               type="submit"
@@ -725,20 +713,24 @@ function AdminDashboardContent() {
     );
   }
 
+  const brandName = settings?.name || 'AKHEEL EVENTS';
+
   return (
     <div className="min-h-screen bg-slate-950 text-white flex flex-col">
       {/* Top Admin Header */}
       <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 px-4 sm:px-8 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-bold text-slate-950 text-xs">
-            CVR
+          <div className="w-10 h-10 rounded-full overflow-hidden border border-amber-400/60 bg-slate-950 shrink-0">
+            <img
+              src={settings?.logoUrl || '/images/akheel-logo.jpg'}
+              alt={brandName}
+              className="w-full h-full object-cover scale-[1.06]"
+            />
           </div>
           <div>
-            <h2 className="font-serif font-bold text-white text-base">
-              {settings?.name || 'CVR Convention Hall'} Admin
-            </h2>
+            <h2 className="font-serif font-bold text-white text-base">{brandName} Admin</h2>
             <p className="text-[10px] text-amber-400 uppercase tracking-widest">
-              Executive Console • Tangutur
+              {currentUser?.role} • Convention Hall &amp; Event Management
             </p>
           </div>
         </div>
@@ -770,26 +762,37 @@ function AdminDashboardContent() {
         </div>
       </header>
 
-      {/* Main Admin Workspace with Sidebar Navigation */}
       <div className="flex-1 flex flex-col md:flex-row">
-        {/* Navigation Sidebar */}
+        {/* Sidebar Navigation */}
         <aside className="w-full md:w-64 bg-slate-900/60 border-r border-slate-800 p-4 space-y-1 shrink-0">
           {[
-            { id: 'OVERVIEW', label: 'KPI Overview', icon: LayoutDashboard },
-            { id: 'BOOKINGS', label: 'Manage Bookings', icon: Calendar, badge: bookings.length },
-            { id: 'BLOCKER', label: 'Slot Blocker / Maint.', icon: Lock },
-            { id: 'ENQUIRIES', label: 'Enquiries & Leads', icon: MessageSquare, badge: pendingEnquiries },
-            { id: 'PACKAGES', label: 'Packages & Rates', icon: Sparkles },
-            { id: 'HALLS', label: 'Halls & Spaces', icon: Building2 },
-            { id: 'GALLERY', label: 'Photo & Media Gallery', icon: Camera, badge: galleryList.length },
+            { id: 'OVERVIEW', label: 'Business Overview', icon: LayoutDashboard },
+            { id: 'BOOKINGS', label: 'Hall Bookings', icon: Calendar, badge: totalBookings },
+            { id: 'BLOCKER', label: 'Slot Blocker', icon: Lock },
+            {
+              id: 'EVENT_ENQUIRIES',
+              label: 'Event Enquiries',
+              icon: ClipboardList,
+              badge: pendingEventEnquiries,
+            },
+            { id: 'QUOTATIONS', label: 'Quotations & PDF', icon: FileText, badge: quotations.length },
+            { id: 'EVENT_CATALOG', label: 'Event Services & Cat.', icon: Layers },
+            { id: 'PACKAGES', label: 'Packages (Hall & Event)', icon: Sparkles },
+            { id: 'HALLS', label: 'Halls & Facilities', icon: Building2 },
+            { id: 'PAYMENTS', label: 'Payments Ledger', icon: CreditCard },
+            { id: 'CUSTOMERS', label: 'Customers', icon: Users },
+            { id: 'GALLERY', label: 'Gallery Manager', icon: Camera, badge: galleryList.length },
+            { id: 'CONTENT', label: 'Content & Reviews', icon: MessageSquare },
             { id: 'SETTINGS', label: 'Business Settings', icon: Settings },
+            { id: 'STAFF', label: 'Staff & Roles', icon: Shield },
+            { id: 'LOGS', label: 'Audit Logs', icon: Activity },
           ].map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveTab(item.id as any)}
+                onClick={() => setActiveTab(item.id as AdminTab)}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   isActive
                     ? 'bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-500/20'
@@ -797,7 +800,7 @@ function AdminDashboardContent() {
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-4 h-4 shrink-0" />
                   <span>{item.label}</span>
                 </div>
                 {item.badge !== undefined && item.badge > 0 && (
@@ -813,151 +816,179 @@ function AdminDashboardContent() {
             );
           })}
 
-          <div className="pt-6 mt-6 border-t border-slate-800/80">
+          <div className="pt-4 mt-4 border-t border-slate-800/80">
             <button
               onClick={exportBookingsToCSV}
               className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold flex items-center justify-center gap-2"
             >
               <FileSpreadsheet className="w-4 h-4" />
-              <span>Export CSV Report</span>
+              <span>Export Bookings CSV</span>
             </button>
           </div>
         </aside>
 
-        {/* Content Pane */}
-        <main className="flex-1 p-6 sm:p-8 max-w-7xl w-full">
-          {/* TAB 1: OVERVIEW */}
+        {/* Main Workspace */}
+        <main className="flex-1 p-6 sm:p-8 max-w-7xl w-full overflow-x-hidden">
+          {/* OVERVIEW */}
           {activeTab === 'OVERVIEW' && (
             <div className="space-y-8 animate-in fade-in">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                  <h1 className="text-2xl font-serif font-bold text-white">Business Intelligence & KPIs</h1>
-                  <p className="text-xs text-slate-400">Real-time performance metrics for CVR Convention Hall</p>
+                  <h1 className="text-2xl font-serif font-bold text-white">
+                    {brandName} Business Overview
+                  </h1>
+                  <p className="text-xs text-slate-400">
+                    Unified live metrics across Convention Hall Booking and Event Planning &amp; Management
+                  </p>
                 </div>
                 <button
                   onClick={exportBookingsToCSV}
                   className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase flex items-center gap-1.5 shadow"
                 >
                   <Download className="w-4 h-4" />
-                  <span>Download Revenue CSV</span>
+                  <span>Export CSV Report</span>
                 </button>
               </div>
 
-              {/* KPI Cards */}
+              {/* KPI Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
                   <div className="flex items-center justify-between text-slate-400 mb-2">
-                    <span className="text-xs uppercase font-semibold">Total Bookings</span>
+                    <span className="text-xs uppercase font-semibold">Hall Bookings</span>
                     <Calendar className="w-4 h-4 text-amber-400" />
                   </div>
                   <div className="text-3xl font-serif font-bold text-white">{totalBookings}</div>
                   <div className="text-[11px] text-emerald-400 mt-1">
-                    {confirmedBookings.length} Confirmed Events
+                    {confirmedBookings.length} Confirmed • {pendingBookings} Pending
                   </div>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
                   <div className="flex items-center justify-between text-slate-400 mb-2">
-                    <span className="text-xs uppercase font-semibold">Advance Collected</span>
+                    <span className="text-xs uppercase font-semibold">Recorded Revenue</span>
                     <DollarSign className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div className="text-3xl font-serif font-bold text-white">
                     ₹{totalRevenue.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1">Verified online & bank receipts</div>
+                  <div className="text-[11px] text-slate-400 mt-1">
+                    From actual recorded transactions
+                  </div>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
                   <div className="flex items-center justify-between text-slate-400 mb-2">
-                    <span className="text-xs uppercase font-semibold">Contracted Value</span>
-                    <TrendingUp className="w-4 h-4 text-cyan-400" />
+                    <span className="text-xs uppercase font-semibold">Event Enquiries</span>
+                    <ClipboardList className="w-4 h-4 text-rose-400" />
                   </div>
                   <div className="text-3xl font-serif font-bold text-white">
-                    ₹{potentialRevenue.toLocaleString('en-IN')}
+                    {totalEventEnquiries}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1">Full booked pipeline revenue</div>
+                  <div className="text-[11px] text-amber-300 mt-1">
+                    {pendingEventEnquiries} Active / Pending Follow-up
+                  </div>
                 </div>
 
                 <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800">
                   <div className="flex items-center justify-between text-slate-400 mb-2">
-                    <span className="text-xs uppercase font-semibold">New Enquiries</span>
-                    <MessageSquare className="w-4 h-4 text-rose-400" />
+                    <span className="text-xs uppercase font-semibold">Quotations</span>
+                    <FileText className="w-4 h-4 text-cyan-400" />
                   </div>
-                  <div className="text-3xl font-serif font-bold text-white">{pendingEnquiries}</div>
-                  <div className="text-[11px] text-rose-300 mt-1">Awaiting manager callback</div>
+                  <div className="text-3xl font-serif font-bold text-white">
+                    {quotations.length}
+                  </div>
+                  <div className="text-[11px] text-emerald-400 mt-1">
+                    {quotationsSent} Sent • {approvedQuotations} Approved
+                  </div>
                 </div>
               </div>
 
-              {/* Upcoming Bookings Quick Table */}
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="font-serif font-bold text-lg text-white">Upcoming Events Schedule</h3>
-                  <button
-                    onClick={() => setActiveTab('BOOKINGS')}
-                    className="text-xs text-amber-400 hover:text-amber-300 font-semibold"
-                  >
-                    View All →
-                  </button>
+              {/* Recent Bookings & Enquiries */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h3 className="font-serif font-bold text-base text-white">
+                      Recent Hall Bookings
+                    </h3>
+                    <button
+                      onClick={() => setActiveTab('BOOKINGS')}
+                      className="text-xs text-amber-400 hover:text-amber-300 font-semibold"
+                    >
+                      Manage →
+                    </button>
+                  </div>
+                  <div className="space-y-2.5">
+                    {nonBlockedBookings.slice(0, 5).map((b) => (
+                      <div
+                        key={b.id}
+                        className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs"
+                      >
+                        <div>
+                          <div className="font-bold text-white">{b.customerName}</div>
+                          <div className="text-[11px] text-slate-400">
+                            {b.eventDate} • {b.hallName.split('(')[0]}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-bold text-amber-300">
+                            ₹{b.pricing.grandTotal.toLocaleString('en-IN')}
+                          </div>
+                          <span className="text-[10px] text-emerald-400">{b.bookingStatus}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 uppercase">
-                        <th className="py-2.5 px-3">Date</th>
-                        <th className="py-2.5 px-3">Customer</th>
-                        <th className="py-2.5 px-3">Event</th>
-                        <th className="py-2.5 px-3">Hall</th>
-                        <th className="py-2.5 px-3">Amount</th>
-                        <th className="py-2.5 px-3">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                      {bookings.slice(0, 5).map((b) => (
-                        <tr key={b.id} className="hover:bg-slate-800/40">
-                          <td className="py-3 px-3 font-mono font-bold text-amber-300">
-                            {b.eventDate} ({b.timeSlot})
-                          </td>
-                          <td className="py-3 px-3">
-                            <div className="font-semibold text-white">{b.customerName}</div>
-                            <div className="text-[10px] text-slate-500">{b.customerPhone}</div>
-                          </td>
-                          <td className="py-3 px-3">{b.eventType}</td>
-                          <td className="py-3 px-3 text-slate-400">{b.hallName.split('(')[0]}</td>
-                          <td className="py-3 px-3 font-mono font-semibold text-white">
-                            ₹{b.pricing.grandTotal.toLocaleString('en-IN')}
-                          </td>
-                          <td className="py-3 px-3">
-                            <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                b.bookingStatus === 'CONFIRMED'
-                                  ? 'bg-emerald-950 text-emerald-400'
-                                  : b.bookingStatus === 'PENDING'
-                                  ? 'bg-amber-950 text-amber-400'
-                                  : 'bg-rose-950 text-rose-400'
-                              }`}
-                            >
-                              {b.bookingStatus}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h3 className="font-serif font-bold text-base text-white">
+                      Recent Event Enquiries
+                    </h3>
+                    <button
+                      onClick={() => setActiveTab('EVENT_ENQUIRIES')}
+                      className="text-xs text-amber-400 hover:text-amber-300 font-semibold"
+                    >
+                      Manage →
+                    </button>
+                  </div>
+                  <div className="space-y-2.5">
+                    {eventEnquiries.slice(0, 5).map((e) => (
+                      <div
+                        key={e.id}
+                        className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs"
+                      >
+                        <div>
+                          <div className="font-bold text-white">
+                            {e.customerName} ({e.eventCategory})
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {e.enquiryNumber} • {e.preferredDate || 'Flexible Date'}
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px] font-bold">
+                          {e.status.replace('_', ' ')}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* TAB 2: BOOKINGS MANAGEMENT */}
+          {/* BOOKINGS */}
           {activeTab === 'BOOKINGS' && (
             <div className="space-y-6 animate-in fade-in">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                  <h1 className="text-2xl font-serif font-bold text-white">Booking Management</h1>
-                  <p className="text-xs text-slate-400">Approve, confirm, reschedule, or cancel reservations</p>
+                  <h1 className="text-2xl font-serif font-bold text-white">
+                    Convention Hall Booking Management
+                  </h1>
+                  <p className="text-xs text-slate-400">
+                    Approve, confirm, reschedule, or cancel hall reservations
+                  </p>
                 </div>
-
                 <div className="flex items-center gap-2">
                   <button
                     onClick={exportBookingsToCSV}
@@ -967,7 +998,7 @@ function AdminDashboardContent() {
                     <span>CSV Export</span>
                   </button>
                   <Link
-                    href="/book"
+                    href="/book?mode=hall"
                     className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase"
                   >
                     + Add Booking
@@ -975,7 +1006,6 @@ function AdminDashboardContent() {
                 </div>
               </div>
 
-              {/* Search & Filter Bar */}
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-900 p-4 rounded-2xl border border-slate-800">
                 <div className="sm:col-span-8 relative">
                   <input
@@ -1005,7 +1035,6 @@ function AdminDashboardContent() {
                 </div>
               </div>
 
-              {/* Bookings Full Table */}
               <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -1013,9 +1042,9 @@ function AdminDashboardContent() {
                       <tr className="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase">
                         <th className="py-3 px-4">Ref #</th>
                         <th className="py-3 px-4">Customer</th>
-                        <th className="py-3 px-4">Event & Hall</th>
-                        <th className="py-3 px-4">Date & Slot</th>
-                        <th className="py-3 px-4">Total & Paid</th>
+                        <th className="py-3 px-4">Event &amp; Hall</th>
+                        <th className="py-3 px-4">Date &amp; Slot</th>
+                        <th className="py-3 px-4">Total &amp; Paid</th>
                         <th className="py-3 px-4">Status</th>
                         <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
@@ -1047,19 +1076,17 @@ function AdminDashboardContent() {
                             </div>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="space-y-1">
-                              <span
-                                className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
-                                  b.bookingStatus === 'CONFIRMED'
-                                    ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
-                                    : b.bookingStatus === 'PENDING'
-                                    ? 'bg-amber-950 text-amber-400 border border-amber-500/30'
-                                    : 'bg-rose-950 text-rose-400 border border-rose-500/30'
-                                }`}
-                              >
-                                {b.bookingStatus}
-                              </span>
-                            </div>
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                                b.bookingStatus === 'CONFIRMED'
+                                  ? 'bg-emerald-950 text-emerald-400 border border-emerald-500/30'
+                                  : b.bookingStatus === 'PENDING'
+                                  ? 'bg-amber-950 text-amber-400 border border-amber-500/30'
+                                  : 'bg-rose-950 text-rose-400 border border-rose-500/30'
+                              }`}
+                            >
+                              {b.bookingStatus}
+                            </span>
                           </td>
                           <td className="py-3 px-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
@@ -1099,13 +1126,15 @@ function AdminDashboardContent() {
             </div>
           )}
 
-          {/* TAB 3: SLOT BLOCKER / MAINTENANCE */}
+          {/* BLOCKER */}
           {activeTab === 'BLOCKER' && (
             <div className="space-y-6 max-w-2xl animate-in fade-in">
               <div>
-                <h1 className="text-2xl font-serif font-bold text-white">Date Slot Blocker & Maintenance Hold</h1>
+                <h1 className="text-2xl font-serif font-bold text-white">
+                  Date Slot Blocker &amp; Maintenance Hold
+                </h1>
                 <p className="text-xs text-slate-400">
-                  Block dates for electrical work, deep cleaning, private owner events, or renovation. Prevents public online bookings.
+                  Block dates for maintenance or private holds to prevent public bookings.
                 </p>
               </div>
 
@@ -1120,7 +1149,7 @@ function AdminDashboardContent() {
                   <select
                     value={blockHallId}
                     onChange={(e) => setBlockHallId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                   >
                     {halls.map((h) => (
                       <option key={h.id} value={h.id}>
@@ -1140,10 +1169,9 @@ function AdminDashboardContent() {
                       required
                       value={blockDate}
                       onChange={(e) => setBlockDate(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none [color-scheme:dark]"
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white [color-scheme:dark]"
                     />
                   </div>
-
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
                       Time Slot
@@ -1151,11 +1179,11 @@ function AdminDashboardContent() {
                     <select
                       value={blockSlot}
                       onChange={(e) => setBlockSlot(e.target.value as TimeSlot)}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     >
-                      <option value="FULL_DAY">Full Day (24 hrs hold)</option>
-                      <option value="MORNING">Morning Only (6 AM - 2 PM)</option>
-                      <option value="EVENING">Evening Only (4 PM - 11 PM)</option>
+                      <option value="FULL_DAY">Full Day</option>
+                      <option value="MORNING">Morning Only</option>
+                      <option value="EVENING">Evening Only</option>
                     </select>
                   </div>
                 </div>
@@ -1169,15 +1197,14 @@ function AdminDashboardContent() {
                     required
                     value={blockReason}
                     onChange={(e) => setBlockReason(e.target.value)}
-                    placeholder="e.g. Generator AMC inspection & hall sanitation"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={blocking}
-                  className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all"
+                  className="w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider shadow-lg"
                 >
                   {blocking ? 'Applying Hold...' : 'Lock Date Slot as Blocked'}
                 </button>
@@ -1185,193 +1212,188 @@ function AdminDashboardContent() {
             </div>
           )}
 
-          {/* TAB 4: ENQUIRIES CRM */}
-          {activeTab === 'ENQUIRIES' && (
-            <div className="space-y-6 animate-in fade-in">
-              <div>
-                <h1 className="text-2xl font-serif font-bold text-white">Customer Enquiries & Lead Pipeline</h1>
-                <p className="text-xs text-slate-400">Incoming inquiries from website visitors for quotation</p>
-              </div>
+          {/* EVENT ENQUIRIES + LEGACY ENQUIRIES */}
+          {activeTab === 'EVENT_ENQUIRIES' && (
+            <div className="space-y-10">
+              <EventEnquiriesPanel
+                enquiries={eventEnquiries}
+                onRefresh={loadAdminData}
+                onCreateQuotationFromEnquiry={(enq) => {
+                  setDraftQuotationEnquiry(enq);
+                  setActiveTab('QUOTATIONS');
+                }}
+              />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {enquiries.map((enq) => (
-                  <div
-                    key={enq.id}
-                    className="p-5 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4"
-                  >
-                    <div>
-                      <div className="flex justify-between items-start mb-2">
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
-                            enq.status === 'NEW'
-                              ? 'bg-rose-950 text-rose-300'
-                              : enq.status === 'CONTACTED'
-                              ? 'bg-amber-950 text-amber-300'
-                              : 'bg-emerald-950 text-emerald-300'
-                          }`}
-                        >
-                          {enq.status}
-                        </span>
-                        <span className="text-[10px] text-slate-500">
-                          {new Date(enq.createdAt).toLocaleDateString()}
-                        </span>
-                      </div>
-
-                      <h3 className="font-serif font-bold text-base text-white">{enq.name}</h3>
-                      <div className="text-xs text-amber-400 font-medium mt-0.5">{enq.phone}</div>
-                      <div className="text-xs text-slate-400">{enq.email}</div>
-
-                      <div className="mt-3 p-3 rounded-xl bg-slate-950 text-xs text-slate-300 italic border border-slate-800">
-                        &ldquo;{enq.message}&rdquo;
-                      </div>
-
-                      <div className="mt-2 text-[11px] text-slate-400 space-y-0.5">
-                        <div>
-                          Event: <strong className="text-white">{enq.eventType}</strong>
+              {legacyEnquiries.length > 0 && (
+                <div className="space-y-4 pt-6 border-t border-slate-800">
+                  <h2 className="text-lg font-serif font-bold text-slate-200">
+                    Earlier Hall Enquiries ({legacyEnquiries.length})
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {legacyEnquiries.map((enq) => (
+                      <div
+                        key={enq.id}
+                        className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2 text-xs"
+                      >
+                        <div className="flex justify-between">
+                          <strong className="text-white">{enq.name}</strong>
+                          <span className="text-[10px] font-bold text-amber-400">{enq.status}</span>
                         </div>
-                        {enq.tentativeDate && <div>Tentative Date: {enq.tentativeDate}</div>}
-                        {enq.guestCount && <div>Guests: {enq.guestCount}</div>}
+                        <div className="text-slate-400">{enq.phone} • {enq.eventType}</div>
+                        <p className="text-slate-300 italic">&ldquo;{enq.message}&rdquo;</p>
+                        {enq.status !== 'CONVERTED' && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateLegacyEnquiry(enq.id, 'CONVERTED')}
+                            className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[10px]"
+                          >
+                            Mark Converted
+                          </button>
+                        )}
                       </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-                      <a
-                        href={`tel:${enq.phone}`}
-                        className="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-center text-xs font-semibold text-slate-200"
-                      >
-                        Call
-                      </a>
-                      <a
-                        href={`https://wa.me/${enq.phone.replace(/\D/g, '')}?text=Hello%20${encodeURIComponent(enq.name)},%20regarding%20your%20inquiry%20for%20CVR%20Convention%20Hall`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-center text-xs font-bold text-white"
-                      >
-                        WhatsApp
-                      </a>
-                      <button
-                        onClick={() => handleUpdateEnquiry(enq.id, 'CONVERTED')}
-                        title="Mark Converted"
-                        className="p-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
           )}
 
-          {/* TAB 5: PACKAGES */}
+          {/* QUOTATIONS */}
+          {activeTab === 'QUOTATIONS' && (
+            <QuotationsPanel
+              quotations={quotations}
+              enquiries={eventEnquiries}
+              settings={settings}
+              draftFromEnquiry={draftQuotationEnquiry}
+              onClearDraftEnquiry={() => setDraftQuotationEnquiry(null)}
+              onRefresh={loadAdminData}
+            />
+          )}
+
+          {/* EVENT CATEGORIES & SERVICES */}
+          {activeTab === 'EVENT_CATALOG' && (
+            <EventCatalogAdminPanel
+              categories={eventCategories}
+              services={eventServices}
+              onRefresh={loadAdminData}
+            />
+          )}
+
+          {/* PACKAGES */}
           {activeTab === 'PACKAGES' && (
-            <div className="space-y-6 animate-in fade-in">
-              <div>
-                <h1 className="text-2xl font-serif font-bold text-white">Event Packages & Inclusions</h1>
-                <p className="text-xs text-slate-400">Configure base pricing and package bundles</p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {packages.map((pkg) => (
-                  <div key={pkg.id} className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
-                          {pkg.badge || 'Package'}
-                        </span>
-                        <h3 className="font-serif font-bold text-lg text-white">{pkg.name}</h3>
-                      </div>
-                      <div className="text-xl font-serif font-bold text-amber-400">
-                        ₹{pkg.price.toLocaleString('en-IN')}
-                      </div>
-                    </div>
-
-                    <p className="text-xs text-slate-400">{pkg.description}</p>
-
-                    <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                      <span className="text-[10px] uppercase font-bold text-slate-400">Included Services:</span>
-                      {pkg.includedServices.map((s, idx) => (
-                        <div key={idx} className="text-xs text-slate-300 flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                          <span>{s}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <PackagesAdminPanel
+              hallPackages={packages}
+              eventPackages={eventPackages}
+              halls={halls}
+              eventCategories={eventCategories}
+              onRefresh={loadAdminData}
+            />
           )}
 
-          {/* TAB 6: HALLS */}
+          {/* HALLS & FACILITIES */}
           {activeTab === 'HALLS' && (
-            <div className="space-y-6 animate-in fade-in">
-              <div>
-                <h1 className="text-2xl font-serif font-bold text-white">Convention Halls & Venues</h1>
-                <p className="text-xs text-slate-400">Manage seating capacities, dining areas, and base rental slabs</p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {halls.map((h) => (
-                  <div key={h.id} className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-                    <h3 className="font-serif font-bold text-lg text-white">{h.name}</h3>
-                    <p className="text-xs text-slate-400">{h.tagline}</p>
-                    <div className="space-y-1 text-xs text-slate-300">
-                      <div>Area: {h.areaSqFt.toLocaleString('en-IN')} sq.ft ({h.dimensions})</div>
-                      <div>Seating: {h.capacitySeated} | Floating: {h.capacityFloating}</div>
-                      <div>Dining: {h.diningCapacity} Seated</div>
-                      <div className="text-amber-400 font-bold pt-1">
-                        Morning: ₹{h.basePriceMorning.toLocaleString('en-IN')} | Full Day: ₹{h.basePriceFullDay.toLocaleString('en-IN')}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <OperationsAdminPanel
+              mode="HALLS_FACILITIES"
+              bookings={bookings}
+              users={users}
+              halls={halls}
+              facilities={facilities}
+              currentUser={currentUser}
+              onRefresh={loadAdminData}
+            />
           )}
 
-          {/* TAB 7: SETTINGS */}
+          {/* PAYMENTS */}
+          {activeTab === 'PAYMENTS' && (
+            <OperationsAdminPanel
+              mode="PAYMENTS"
+              bookings={bookings}
+              users={users}
+              halls={halls}
+              facilities={facilities}
+              currentUser={currentUser}
+              onRefresh={loadAdminData}
+            />
+          )}
+
+          {/* CUSTOMERS */}
+          {activeTab === 'CUSTOMERS' && (
+            <OperationsAdminPanel
+              mode="CUSTOMERS"
+              bookings={bookings}
+              users={users}
+              halls={halls}
+              facilities={facilities}
+              currentUser={currentUser}
+              onRefresh={loadAdminData}
+            />
+          )}
+
+          {/* STAFF */}
+          {activeTab === 'STAFF' && (
+            <OperationsAdminPanel
+              mode="STAFF"
+              bookings={bookings}
+              users={users}
+              halls={halls}
+              facilities={facilities}
+              currentUser={currentUser}
+              onRefresh={loadAdminData}
+            />
+          )}
+
+          {/* BUSINESS CONTENT & REVIEWS */}
+          {activeTab === 'CONTENT' && (
+            <BusinessContentPanel
+              settings={settings}
+              reviews={reviews}
+              onRefresh={loadAdminData}
+            />
+          )}
+
+          {/* SETTINGS */}
           {activeTab === 'SETTINGS' && settingsForm && (
             <form onSubmit={handleSaveSettings} className="space-y-6 max-w-3xl animate-in fade-in">
               <div>
-                <h1 className="text-2xl font-serif font-bold text-white">Platform & Business Settings</h1>
+                <h1 className="text-2xl font-serif font-bold text-white">
+                  Contact, Location &amp; Tax Settings
+                </h1>
                 <p className="text-xs text-slate-400">
-                  Update convention hall name, contact numbers, address, and booking tax rates
+                  Update phone numbers, email, address, advance percentage, and GST rate
                 </p>
               </div>
 
               <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
-                      Website / Hall Name
+                    <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
+                      Business Name
                     </label>
                     <input
                       type="text"
                       required
                       value={settingsForm.name}
                       onChange={(e) => setSettingsForm({ ...settingsForm, name: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
-                      Tagline
+                    <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
+                      Official Email
                     </label>
                     <input
-                      type="text"
+                      type="email"
                       required
-                      value={settingsForm.tagline}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, tagline: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                      value={settingsForm.email}
+                      onChange={(e) => setSettingsForm({ ...settingsForm, email: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
                       Primary Phone
                     </label>
                     <input
@@ -1379,26 +1401,27 @@ function AdminDashboardContent() {
                       required
                       value={settingsForm.phone}
                       onChange={(e) => setSettingsForm({ ...settingsForm, phone: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
                       WhatsApp Number
                     </label>
                     <input
                       type="text"
                       required
                       value={settingsForm.whatsapp}
-                      onChange={(e) => setSettingsForm({ ...settingsForm, whatsapp: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                      onChange={(e) =>
+                        setSettingsForm({ ...settingsForm, whatsapp: e.target.value })
+                      }
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
                     Complete Address
                   </label>
                   <input
@@ -1406,13 +1429,13 @@ function AdminDashboardContent() {
                     required
                     value={settingsForm.address}
                     onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
                       Advance Token Required (%)
                     </label>
                     <input
@@ -1422,14 +1445,16 @@ function AdminDashboardContent() {
                       max="100"
                       value={settingsForm.advancePercentage}
                       onChange={(e) =>
-                        setSettingsForm({ ...settingsForm, advancePercentage: parseInt(e.target.value, 10) })
+                        setSettingsForm({
+                          ...settingsForm,
+                          advancePercentage: parseInt(e.target.value, 10),
+                        })
                       }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     />
                   </div>
-
                   <div>
-                    <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-semibold text-slate-300 uppercase mb-1">
                       GST Rate (%)
                     </label>
                     <input
@@ -1439,9 +1464,12 @@ function AdminDashboardContent() {
                       max="28"
                       value={settingsForm.gstPercentage}
                       onChange={(e) =>
-                        setSettingsForm({ ...settingsForm, gstPercentage: parseInt(e.target.value, 10) })
+                        setSettingsForm({
+                          ...settingsForm,
+                          gstPercentage: parseInt(e.target.value, 10),
+                        })
                       }
-                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
+                      className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
                     />
                   </div>
                 </div>
@@ -1449,14 +1477,14 @@ function AdminDashboardContent() {
                 {settingsSavedMsg && (
                   <div className="p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>Business settings updated successfully!</span>
+                    <span>Settings updated successfully!</span>
                   </div>
                 )}
 
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg transition-all"
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs uppercase tracking-wider shadow-lg"
                 >
                   {savingSettings ? 'Saving Settings...' : 'Save Configuration Changes'}
                 </button>
@@ -1464,41 +1492,70 @@ function AdminDashboardContent() {
             </form>
           )}
 
-          {/* TAB 8: PHOTOS & MEDIA GALLERY MANAGER */}
+          {/* AUDIT LOGS */}
+          {activeTab === 'LOGS' && (
+            <div className="space-y-6 animate-in fade-in">
+              <div>
+                <h1 className="text-2xl font-serif font-bold text-white flex items-center gap-2">
+                  <Activity className="w-6 h-6 text-amber-400" />
+                  <span>System Activity &amp; Audit Trail</span>
+                </h1>
+                <p className="text-xs text-slate-400">
+                  Chronological log of bookings, enquiries, quotations, and configuration updates
+                </p>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 rounded-3xl divide-y divide-slate-800">
+                {auditLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[10px] font-bold mr-2">
+                        {log.action}
+                      </span>
+                      <span className="text-slate-200">{log.details}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 shrink-0">
+                      {log.user} • {new Date(log.timestamp).toLocaleString()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* GALLERY MANAGER */}
           {activeTab === 'GALLERY' && (
             <div className="space-y-8">
-              {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <h1 className="text-2xl font-serif font-bold text-white">
-                      Visual Showcase & Gallery Manager
+                      Gallery &amp; Media Manager
                     </h1>
                     <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-bold">
-                      {galleryList.length} Photos Live
+                      {galleryList.length} Items Live
                     </span>
                   </div>
                   <p className="text-xs text-slate-400 mt-1">
-                    Manage all photographs displayed on the website gallery. Add new photos or select and replace any photo in real-time.
+                    Upload genuine photos or videos across AKHEEL EVENTS categories.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleResetGallery}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/50 text-xs font-semibold text-slate-300 hover:text-white transition-all"
-                    title="Restore default photos"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Reset Defaults</span>
-                  </button>
-                </div>
+                <button
+                  onClick={handleResetGallery}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/50 text-xs font-semibold text-slate-300 hover:text-white"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Reset Defaults</span>
+                </button>
               </div>
 
-              {/* SECTION 1: UNIFIED ADD & REPLACE STUDIO (AT THE SAME LOCATION) */}
+              {/* Studio */}
               <div
                 id="gallery-add-replace-studio"
-                className={`rounded-3xl border p-6 sm:p-8 shadow-2xl transition-all ${
+                className={`rounded-3xl border p-6 sm:p-8 shadow-2xl ${
                   editingPhoto
                     ? 'bg-amber-950/20 border-amber-400 ring-2 ring-amber-400/30'
                     : 'bg-slate-900/90 border-slate-800'
@@ -1506,163 +1563,135 @@ function AdminDashboardContent() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
                   <div className="flex items-center gap-3">
-                    <div
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold shadow-lg ${
-                        editingPhoto
-                          ? 'bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950'
-                          : 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-slate-950'
-                      }`}
-                    >
+                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 flex items-center justify-center font-bold">
                       {editingPhoto ? <Edit className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-lg font-serif font-bold text-white">
-                          {editingPhoto
-                            ? `Replace / Edit Photo: "${editingPhoto.title}"`
-                            : 'Add New Photo to Website Gallery'}
-                        </h2>
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                            editingPhoto
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                          }`}
-                        >
-                          {editingPhoto ? 'Replace Mode' : 'Add Mode'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-400">
+                      <h2 className="text-lg font-serif font-bold text-white">
                         {editingPhoto
-                          ? 'Modify image URL, category, or title below to update this photo live on the website.'
-                          : 'Use this studio to publish new high-definition photographs to your website gallery.'}
-                      </p>
+                          ? `Replace / Edit Media: "${editingPhoto.title}"`
+                          : 'Add New Photo or Video to Gallery'}
+                      </h2>
                     </div>
                   </div>
-
                   {editingPhoto && (
                     <button
                       type="button"
                       onClick={cancelStudioEdit}
-                      className="self-start sm:self-auto px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition-all"
+                      className="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold"
                     >
-                      <XCircle className="w-3.5 h-3.5 text-rose-400" />
-                      <span>Cancel & Switch to Add New</span>
+                      Cancel Edit
                     </button>
                   )}
                 </div>
 
                 <form onSubmit={handleSavePhoto} className="space-y-5">
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Left 2 Cols: Form Inputs & Image Source Tabs */}
                     <div className="lg:col-span-2 space-y-4">
-                      {/* Photo Title & Category */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                            Photo Title *
+                          <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">
+                            Media Title *
                           </label>
                           <input
                             type="text"
                             required
-                            placeholder="e.g. Grand Kalyana Mandapam Stage"
+                            placeholder="e.g. Floral Stage Setup"
                             value={photoForm.title}
                             onChange={(e) => setPhotoForm({ ...photoForm, title: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+                          <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">
                             Category *
                           </label>
                           <select
                             value={photoForm.category}
-                            onChange={(e) => setPhotoForm({ ...photoForm, category: e.target.value })}
-                            className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
+                            onChange={(e) =>
+                              setPhotoForm({ ...photoForm, category: e.target.value })
+                            }
+                            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white"
                           >
-                            <option value="MANDAPAM">Royal Mandapam</option>
-                            <option value="STAGE">Stage & Reception</option>
-                            <option value="DINING">Dining Plaza</option>
-                            <option value="SUITES">Suites & Dressing</option>
-                            <option value="EXTERIOR">Exterior & Campus</option>
+                            {GALLERY_CATEGORY_CARDS.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.title}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-300 uppercase mb-1.5">
+                            Media Type
+                          </label>
+                          <select
+                            value={photoForm.mediaType}
+                            onChange={(e) =>
+                              setPhotoForm({
+                                ...photoForm,
+                                mediaType: e.target.value as 'image' | 'video',
+                              })
+                            }
+                            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white"
+                          >
+                            <option value="image">Photograph</option>
+                            <option value="video">Video</option>
                           </select>
                         </div>
                       </div>
 
-                      {/* Image Source Mode Selector Tabs */}
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                            Choose Image Source for {editingPhoto ? 'Replacement' : 'Upload'} *
-                          </label>
-                          <span className="text-[11px] text-amber-400/90 font-medium">
-                            {editingPhoto ? '⚡ Replaces existing image' : '✨ Adds new image to website'}
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
-                          <button
-                            type="button"
-                            onClick={() => setPhotoSourceMode('upload')}
-                            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
-                              photoSourceMode === 'upload'
-                                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                            }`}
-                          >
-                            <Upload className="w-3.5 h-3.5" />
-                            <span>Upload from Device</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setPhotoSourceMode('local_storage')}
-                            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all relative ${
-                              photoSourceMode === 'local_storage'
-                                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                            }`}
-                          >
-                            <HardDrive className="w-3.5 h-3.5" />
-                            <span>Local Storage</span>
-                            {localStoragePhotos.length > 0 && (
-                              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-slate-900 text-amber-300 border border-amber-400/30 text-[10px]">
-                                {localStoragePhotos.length}
-                              </span>
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setPhotoSourceMode('url')}
-                            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
-                              photoSourceMode === 'url'
-                                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow-md'
-                                : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                            }`}
-                          >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            <span>URL & Presets</span>
-                          </button>
-                        </div>
+                      <div className="grid grid-cols-3 gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800">
+                        <button
+                          type="button"
+                          onClick={() => setPhotoSourceMode('upload')}
+                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold ${
+                            photoSourceMode === 'upload'
+                              ? 'bg-amber-500 text-slate-950'
+                              : 'text-slate-400'
+                          }`}
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload Device</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPhotoSourceMode('local_storage')}
+                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold ${
+                            photoSourceMode === 'local_storage'
+                              ? 'bg-amber-500 text-slate-950'
+                              : 'text-slate-400'
+                          }`}
+                        >
+                          <HardDrive className="w-3.5 h-3.5" />
+                          <span>Local Storage ({localStoragePhotos.length})</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPhotoSourceMode('url')}
+                          className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold ${
+                            photoSourceMode === 'url'
+                              ? 'bg-amber-500 text-slate-950'
+                              : 'text-slate-400'
+                          }`}
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>URL / Video Link</span>
+                        </button>
                       </div>
 
-                      {/* MODE 1: UPLOAD FROM DEVICE */}
                       {photoSourceMode === 'upload' && (
                         <div className="space-y-3">
                           <input
                             ref={fileInputRef}
                             type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
                             className="hidden"
                             onChange={(e) => {
-                              if (e.target.files?.[0]) {
-                                handleDeviceFileUpload(e.target.files[0]);
-                              }
+                              if (e.target.files?.[0]) handleDeviceFileUpload(e.target.files[0]);
                             }}
                           />
-
                           <div
                             onDragOver={(e) => {
                               e.preventDefault();
@@ -1672,587 +1701,250 @@ function AdminDashboardContent() {
                             onDrop={(e) => {
                               e.preventDefault();
                               setDragActive(false);
-                              if (e.dataTransfer.files?.[0]) {
+                              if (e.dataTransfer.files?.[0])
                                 handleDeviceFileUpload(e.dataTransfer.files[0]);
-                              }
                             }}
                             onClick={() => fileInputRef.current?.click()}
-                            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-all ${
+                            className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer ${
                               dragActive
-                                ? 'border-amber-400 bg-amber-500/15 scale-[1.01]'
-                                : 'border-slate-700 hover:border-amber-400/70 bg-slate-950/70 hover:bg-slate-950'
+                                ? 'border-amber-400 bg-amber-500/15'
+                                : 'border-slate-700 bg-slate-950/70'
                             }`}
                           >
-                            <div className="flex flex-col items-center justify-center space-y-2">
-                              <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center shadow-lg">
-                                <FolderUp className="w-6 h-6 animate-pulse" />
-                              </div>
-                              <div>
-                                <p className="text-sm font-semibold text-white">
-                                  {deviceUploading
-                                    ? 'Uploading & Processing Image from Device...'
-                                    : 'Click to Upload from Device or Drag & Drop'}
-                                </p>
-                                <p className="text-xs text-slate-400 mt-0.5">
-                                  Select JPG, PNG, WEBP, or GIF from your phone or PC. Automatically saved to Local Storage.
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                disabled={deviceUploading}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  fileInputRef.current?.click();
-                                }}
-                                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-bold text-xs shadow-md hover:from-amber-400 hover:to-amber-500 active:scale-95 transition-all"
-                              >
-                                <Upload className="w-4 h-4" />
-                                <span>Browse Device Files</span>
-                              </button>
-                            </div>
+                            <FolderUp className="w-8 h-8 text-amber-400 mx-auto mb-2" />
+                            <p className="text-xs font-semibold text-white">
+                              {deviceUploading
+                                ? 'Uploading...'
+                                : 'Click or Drag & Drop Image (JPG/PNG/WEBP) or Video (MP4/WEBM)'}
+                            </p>
                           </div>
-
                           {deviceUploadedFileName && (
-                            <div className="p-3 rounded-xl bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 text-xs flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                                <span>
-                                  Active Device File: <strong>{deviceUploadedFileName}</strong>
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => fileInputRef.current?.click()}
-                                className="text-[11px] underline text-emerald-200 hover:text-white"
-                              >
-                                Choose Another File
-                              </button>
+                            <div className="p-2.5 rounded-xl bg-emerald-950/70 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
+                              <Check className="w-4 h-4" />
+                              <span>Uploaded: {deviceUploadedFileName}</span>
                             </div>
                           )}
-
                           {deviceUploadError && (
-                            <div className="p-3 rounded-xl bg-rose-950/70 border border-rose-500/50 text-rose-300 text-xs flex items-center gap-2">
-                              <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
+                            <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
+                              <AlertTriangle className="w-4 h-4" />
                               <span>{deviceUploadError}</span>
                             </div>
                           )}
                         </div>
                       )}
 
-                      {/* MODE 2: PICK FROM DEVICE LOCAL STORAGE */}
                       {photoSourceMode === 'local_storage' && (
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="text-slate-400">
-                              Device Local Storage Library ({localStoragePhotos.length} photos saved)
-                            </span>
-                            {localStoragePhotos.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={handleClearLocalStorage}
-                                className="text-rose-400 hover:text-rose-300 underline text-[11px]"
-                              >
-                                Clear Local Storage
-                              </button>
-                            )}
-                          </div>
-
-                          {localStoragePhotos.length === 0 ? (
-                            <div className="p-6 rounded-2xl bg-slate-950/60 border border-slate-800 text-center space-y-2">
-                              <HardDrive className="w-8 h-8 text-slate-600 mx-auto" />
-                              <p className="text-xs text-slate-300 font-semibold">
-                                No photos stored in device local storage yet
-                              </p>
-                              <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
-                                When you upload photos from this device, they are automatically stored in your local storage library for fast 1-click adding and replacing!
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setPhotoSourceMode('upload');
-                                  fileInputRef.current?.click();
-                                }}
-                                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-amber-300 text-xs font-semibold transition-all"
-                              >
-                                <Upload className="w-3.5 h-3.5" />
-                                <span>Upload First Photo from Device →</span>
-                              </button>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-56 overflow-y-auto">
+                          {localStoragePhotos.map((item) => (
+                            <div
+                              key={item.id}
+                              onClick={() =>
+                                setPhotoForm((prev) => ({
+                                  ...prev,
+                                  imageUrl: item.url || item.dataUrl || '',
+                                  mediaType: 'image',
+                                }))
+                              }
+                              className="p-2 rounded-xl border border-slate-800 bg-slate-950 cursor-pointer hover:border-amber-400"
+                            >
+                              <img
+                                src={item.url || item.dataUrl}
+                                alt={item.name}
+                                className="w-full aspect-[16/10] object-cover rounded-lg mb-1"
+                              />
+                              <p className="text-[10px] text-white truncate">{item.name}</p>
                             </div>
-                          ) : (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
-                              {localStoragePhotos.map((item) => {
-                                const isSelected = photoForm.imageUrl === (item.url || item.dataUrl);
-                                return (
-                                  <div
-                                    key={item.id}
-                                    onClick={() => handleSelectFromLocalStorage(item)}
-                                    className={`group relative rounded-xl border p-2 bg-slate-950 transition-all cursor-pointer ${
-                                      isSelected
-                                        ? 'border-amber-400 ring-2 ring-amber-400/40 bg-amber-500/10'
-                                        : 'border-slate-800 hover:border-amber-400/60 hover:bg-slate-900'
-                                    }`}
-                                  >
-                                    <div className="relative aspect-[16/10] rounded-lg overflow-hidden bg-black mb-1.5">
-                                      <img
-                                        src={item.url || item.dataUrl}
-                                        alt={item.name}
-                                        className="w-full h-full object-cover"
-                                      />
-                                      {isSelected && (
-                                        <div className="absolute inset-0 bg-amber-950/70 flex items-center justify-center">
-                                          <span className="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px] shadow">
-                                            ✓ Selected
-                                          </span>
-                                        </div>
-                                      )}
-                                    </div>
-                                    <p className="text-[11px] font-semibold text-white truncate" title={item.name}>
-                                      {item.name}
-                                    </p>
-                                    <div className="flex items-center justify-between text-[9px] text-slate-400 mt-0.5">
-                                      <span>{item.date}</span>
-                                      <span>{item.size || ''}</span>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={(e) => handleDeleteFromLocalStorage(item.id, e)}
-                                      className="absolute top-1.5 right-1.5 p-1 rounded-md bg-slate-950/80 text-slate-400 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition-opacity"
-                                      title="Remove from device storage"
-                                    >
-                                      <Trash2 className="w-3 h-3" />
-                                    </button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
+                          ))}
                         </div>
                       )}
 
-                      {/* MODE 3: IMAGE URL & PRESET PICKERS */}
                       {photoSourceMode === 'url' && (
                         <div className="space-y-3">
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                              Image URL / Public Path *
-                            </label>
+                          <input
+                            type="text"
+                            placeholder="Image / Poster URL (e.g. /images/hero_mandapam.jpg)"
+                            value={photoForm.imageUrl}
+                            onChange={(e) =>
+                              setPhotoForm({ ...photoForm, imageUrl: e.target.value })
+                            }
+                            className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white font-mono"
+                          />
+                          {photoForm.mediaType === 'video' && (
                             <input
                               type="text"
-                              placeholder="e.g. /images/hero_mandapam.jpg or https://images.unsplash.com/..."
-                              value={photoForm.imageUrl}
-                              onChange={(e) => {
-                                setPhotoForm({ ...photoForm, imageUrl: e.target.value });
-                                setDeviceUploadedFileName('');
-                              }}
-                              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none font-mono text-xs"
+                              placeholder="Video URL (.mp4 / .webm)"
+                              value={photoForm.videoUrl}
+                              onChange={(e) =>
+                                setPhotoForm({ ...photoForm, videoUrl: e.target.value })
+                              }
+                              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white font-mono"
                             />
-                          </div>
-
-                          <div>
-                            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                              Or Pick From 13 Venue Stock Photos
-                            </label>
-                            <select
-                              onChange={(e) => {
-                                if (e.target.value) {
-                                  setPhotoForm({ ...photoForm, imageUrl: e.target.value });
-                                  setDeviceUploadedFileName('');
-                                }
-                              }}
-                              className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none"
-                            >
-                              <option value="">-- Choose local image preset --</option>
-                              <option value="/images/hero_mandapam.jpg">Grand Mandapam Stage</option>
-                              <option value="/images/grand_auditorium.jpg">Pillarless Auditorium</option>
-                              <option value="/images/mandapam_kalasam.jpg">Vedic Kalasam Mandapam</option>
-                              <option value="/images/reception_stage.jpg">Floral Reception Stage</option>
-                              <option value="/images/sangeet_stage.jpg">Sangeet Light Stage</option>
-                              <option value="/images/mini_hall.jpg">Sannidhi Mini Banquet</option>
-                              <option value="/images/dining_hall.jpg">Annapoorna Dining Hall</option>
-                              <option value="/images/dining_buffet.jpg">Dining Buffet Counter</option>
-                              <option value="/images/bridal_suite.jpg">Luxury Bridal Suite</option>
-                              <option value="/images/groom_suite.jpg">VIP Groom Suite</option>
-                              <option value="/images/exterior_facade.jpg">Illuminated Facade</option>
-                              <option value="/images/entrance_lobby.jpg">Chandelier Lobby</option>
-                              <option value="/images/grand_entrance.jpg">Highway Entrance Arch</option>
-                            </select>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Caption Input */}
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-                          Caption / Details
-                        </label>
-                        <textarea
-                          rows={2}
-                          placeholder="Describe the hall setup, floral decoration, lighting..."
-                          value={photoForm.caption}
-                          onChange={(e) => setPhotoForm({ ...photoForm, caption: e.target.value })}
-                          className="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-2 text-sm text-white focus:outline-none"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Right 1 Col: Live Preview / Before-After Comparison Box */}
-                    <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
-                      {editingPhoto ? (
-                        /* REPLACE MODE: Side-by-Side Comparison */
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                            <span className="text-xs font-semibold text-amber-300 uppercase tracking-wider">
-                              Before & After Comparison
-                            </span>
-                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">
-                              Replace Mode
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-3">
-                            {/* Current / Before */}
-                            <div className="space-y-1">
-                              <span className="text-[10px] uppercase font-bold text-slate-400 block">
-                                1. Current Live
-                              </span>
-                              <div className="aspect-[16/10] rounded-xl overflow-hidden border border-slate-700 bg-black">
-                                <img
-                                  src={editingPhoto.imageUrl}
-                                  alt="Current Live Photo"
-                                  className="w-full h-full object-cover opacity-80"
-                                />
-                              </div>
-                              <p className="text-[10px] text-slate-400 truncate" title={editingPhoto.title}>
-                                {editingPhoto.title}
-                              </p>
-                            </div>
-
-                            {/* Replacement / After */}
-                            <div className="space-y-1">
-                              <span className="text-[10px] uppercase font-bold text-amber-300 block">
-                                2. New Image
-                              </span>
-                              <div
-                                className={`aspect-[16/10] rounded-xl overflow-hidden border bg-black flex items-center justify-center ${
-                                  photoForm.imageUrl && photoForm.imageUrl !== editingPhoto.imageUrl
-                                    ? 'border-emerald-400 ring-2 ring-emerald-400/40'
-                                    : 'border-slate-800'
-                                }`}
-                              >
-                                {photoForm.imageUrl ? (
-                                  <img
-                                    src={photoForm.imageUrl}
-                                    alt="New Replacement"
-                                    className="w-full h-full object-cover"
-                                    onError={(e) => {
-                                      (e.target as HTMLImageElement).src = editingPhoto.imageUrl;
-                                    }}
-                                  />
-                                ) : (
-                                  <div className="text-center p-2 text-slate-600">
-                                    <Camera className="w-5 h-5 mx-auto" />
-                                  </div>
-                                )}
-                              </div>
-                              <p className="text-[10px] font-semibold truncate text-emerald-400">
-                                {photoForm.imageUrl && photoForm.imageUrl !== editingPhoto.imageUrl
-                                  ? '✓ New Photo Loaded'
-                                  : 'Select new above'}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        /* ADD MODE: Live Preview */
-                        <div className="space-y-2">
-                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                            Live Image Preview:
-                          </span>
-                          <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-slate-800 bg-black flex items-center justify-center">
-                            {photoForm.imageUrl ? (
-                              <img
-                                src={photoForm.imageUrl}
-                                alt="Live Preview"
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
-                                }}
-                              />
-                            ) : (
-                              <div className="text-center p-4 space-y-1">
-                                <Camera className="w-8 h-8 text-slate-600 mx-auto" />
-                                <p className="text-xs text-slate-500">
-                                  Upload from device or pick from local storage
-                                </p>
-                              </div>
-                            )}
-                          </div>
-                          {photoForm.title && (
-                            <p className="text-xs text-white font-medium truncate mt-1">
-                              {photoForm.title}
-                            </p>
                           )}
                         </div>
                       )}
 
+                      <textarea
+                        rows={2}
+                        placeholder="Caption / Event Description"
+                        value={photoForm.caption}
+                        onChange={(e) => setPhotoForm({ ...photoForm, caption: e.target.value })}
+                        className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white"
+                      />
+                    </div>
+
+                    <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between space-y-4">
+                      <div className="space-y-2">
+                        <span className="text-xs font-semibold text-slate-400 uppercase block">
+                          Live Preview
+                        </span>
+                        <div className="aspect-[16/10] rounded-xl overflow-hidden border border-slate-800 bg-black flex items-center justify-center">
+                          {photoForm.mediaType === 'video' && photoForm.videoUrl ? (
+                            <video src={photoForm.videoUrl} controls className="w-full h-full" />
+                          ) : photoForm.imageUrl ? (
+                            <img
+                              src={photoForm.imageUrl}
+                              alt="Preview"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <Camera className="w-8 h-8 text-slate-600" />
+                          )}
+                        </div>
+                      </div>
+
                       {photoSuccessMsg && (
-                        <div className="p-3 rounded-xl bg-emerald-950 border border-emerald-500/40 text-emerald-300 text-xs flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                          <span>{photoSuccessMsg}</span>
+                        <div className="p-2.5 rounded-xl bg-emerald-950 text-emerald-300 text-xs">
+                          {photoSuccessMsg}
                         </div>
                       )}
 
                       <button
                         type="submit"
-                        disabled={photoActionLoading || !photoForm.imageUrl}
-                        className={`w-full py-3.5 px-4 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg transition-all ${
-                          editingPhoto
-                            ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25'
-                            : 'bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 shadow-emerald-500/25'
-                        } disabled:opacity-50 disabled:cursor-not-allowed`}
+                        disabled={photoActionLoading || (!photoForm.imageUrl && !photoForm.videoUrl)}
+                        className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase disabled:opacity-50"
                       >
                         {photoActionLoading
-                          ? 'Saving to Database...'
+                          ? 'Saving...'
                           : editingPhoto
-                          ? 'Save & Replace Photo (Live)'
-                          : 'Publish New Photo to Website'}
+                          ? 'Save Changes'
+                          : 'Publish to Gallery'}
                       </button>
                     </div>
                   </div>
                 </form>
               </div>
 
-              {/* SECTION 2: CATEGORY-FIRST PHOTO EXPLORER */}
-              <div className="space-y-4">
-                {/* When NO category is selected: Just Show Categories */}
-                {selectedGalleryCategory === null ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h2 className="text-xl font-serif font-bold text-white flex items-center gap-2">
-                          <Building2 className="w-5 h-5 text-amber-400" />
-                          <span>Select a Photo Category</span>
-                        </h2>
-                        <p className="text-xs text-slate-400">
-                          Click any category below to browse, replace, or edit its specific photos
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => setSelectedGalleryCategory('ALL')}
-                        className="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-xs font-semibold text-amber-300 transition-all"
-                      >
-                        Browse All Categories ({galleryList.length}) →
-                      </button>
-                    </div>
-
-                    {/* 5 Big Visual Category Cards */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {[
-                        {
-                          id: 'MANDAPAM',
-                          title: 'Royal Mandapam & Auditorium',
-                          desc: 'Flagship wedding stage, 1,500-capacity auditorium & Vedic altars',
-                          cover: '/images/hero_mandapam.jpg',
-                          count: galleryList.filter((g) => g.category.toUpperCase() === 'MANDAPAM').length,
-                        },
-                        {
-                          id: 'STAGE',
-                          title: 'Stage & Reception',
-                          desc: 'Designer floral arch, Sangeet fairy lights, and mini banquet stages',
-                          cover: '/images/reception_stage.jpg',
-                          count: galleryList.filter((g) => g.category.toUpperCase() === 'STAGE').length,
-                        },
-                        {
-                          id: 'DINING',
-                          title: 'Dining Plaza & Banquet',
-                          desc: '500-seater Annapoorna dining hall & royal buffet food counters',
-                          cover: '/images/dining_buffet.jpg',
-                          count: galleryList.filter((g) => g.category.toUpperCase() === 'DINING').length,
-                        },
-                        {
-                          id: 'SUITES',
-                          title: 'Suites & Dressing Salons',
-                          desc: 'Ensuite luxury bridal dressing salon and VIP groom suites',
-                          cover: '/images/bridal_suite.jpg',
-                          count: galleryList.filter((g) => g.category.toUpperCase() === 'SUITES').length,
-                        },
-                        {
-                          id: 'EXTERIOR',
-                          title: 'Exterior & Campus',
-                          desc: 'Architectural facade, chandelier entrance foyer, and highway portico',
-                          cover: '/images/exterior_facade.jpg',
-                          count: galleryList.filter((g) => g.category.toUpperCase() === 'EXTERIOR').length,
-                        },
-                      ].map((cat) => (
+              {/* Category Browser */}
+              {selectedGalleryCategory === null ? (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-serif font-bold text-white">
+                      Select Gallery Category
+                    </h2>
+                    <button
+                      onClick={() => setSelectedGalleryCategory('ALL')}
+                      className="px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-amber-300"
+                    >
+                      View All ({galleryList.length}) →
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {GALLERY_CATEGORY_CARDS.map((cat) => {
+                      const count = galleryList.filter(
+                        (g) => mapGalleryCategory(g.category) === cat.id || g.category === cat.id
+                      ).length;
+                      return (
                         <div
                           key={cat.id}
                           onClick={() => {
                             setSelectedGalleryCategory(cat.id);
                             setPhotoForm((prev) => ({ ...prev, category: cat.id }));
                           }}
-                          className="group bg-slate-900 border border-slate-800 hover:border-amber-400/60 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-amber-500/10 transition-all cursor-pointer flex flex-col"
+                          className="rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-400/60 overflow-hidden cursor-pointer"
                         >
-                          <div className="relative aspect-[16/10] overflow-hidden bg-slate-950">
+                          <div className="relative aspect-[16/10] bg-slate-950">
                             <img
                               src={cat.cover}
                               alt={cat.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                            <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-slate-950/80 backdrop-blur-md border border-amber-500/30 text-amber-300 font-bold text-xs">
-                              {cat.count} Photos
-                            </div>
+                            <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-950/85 text-amber-300 text-[10px] font-bold">
+                              {count} Items
+                            </span>
                           </div>
+                          <div className="p-4">
+                            <h3 className="font-serif font-bold text-sm text-white">{cat.title}</h3>
+                            <p className="text-[11px] text-slate-400 mt-0.5">{cat.desc}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between bg-slate-900 p-4 rounded-2xl border border-slate-800">
+                    <button
+                      onClick={() => setSelectedGalleryCategory(null)}
+                      className="px-3 py-1.5 rounded-xl bg-slate-800 text-xs text-slate-200 font-semibold"
+                    >
+                      ← Back to Categories
+                    </button>
+                    <h3 className="font-serif font-bold text-white">{selectedGalleryCategory}</h3>
+                  </div>
 
-                          <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {galleryList
+                      .filter((g) =>
+                        selectedGalleryCategory === 'ALL'
+                          ? true
+                          : mapGalleryCategory(g.category) === selectedGalleryCategory ||
+                            g.category === selectedGalleryCategory
+                      )
+                      .map((photo) => (
+                        <div
+                          key={photo.id}
+                          className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col"
+                        >
+                          <div className="aspect-[16/10] bg-slate-950 relative">
+                            <img
+                              src={photo.imageUrl}
+                              alt={photo.title}
+                              className="w-full h-full object-cover"
+                            />
+                            <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-950/85 text-amber-300 text-[10px] font-bold">
+                              {mapGalleryCategory(photo.category)}
+                            </span>
+                          </div>
+                          <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                              <h3 className="font-serif font-bold text-white text-lg group-hover:text-amber-300 transition-colors">
-                                {cat.title}
-                              </h3>
-                              <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                                {cat.desc}
+                              <h4 className="font-serif font-bold text-sm text-white">
+                                {photo.title}
+                              </h4>
+                              <p className="text-xs text-slate-400 line-clamp-2 mt-1">
+                                {photo.caption}
                               </p>
                             </div>
-
-                            <div className="pt-2 flex items-center justify-between text-xs font-semibold text-amber-400 group-hover:translate-x-1 transition-transform">
-                              <span>Select Category & View Photos</span>
-                              <span>→</span>
+                            <div className="flex gap-2 pt-2 border-t border-slate-800">
+                              <button
+                                onClick={() => openEditPhotoInStudio(photo)}
+                                className="flex-1 py-1.5 rounded-lg bg-slate-800 text-amber-300 text-xs font-semibold"
+                              >
+                                Replace / Edit
+                              </button>
+                              <button
+                                onClick={() => handleDeletePhoto(photo.id, photo.title)}
+                                className="p-1.5 rounded-lg bg-rose-950/60 text-rose-300"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
                         </div>
                       ))}
-                    </div>
                   </div>
-                ) : (
-                  /* When a Category IS selected: Show all photos in that category */
-                  <div className="space-y-6 animate-in fade-in duration-200">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={() => setSelectedGalleryCategory(null)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
-                        >
-                          <span>← Back to All Categories</span>
-                        </button>
-
-                        <div>
-                          <h2 className="text-lg font-serif font-bold text-white flex items-center gap-2">
-                            <span>
-                              {selectedGalleryCategory === 'ALL'
-                                ? 'All Website Photographs'
-                                : `${selectedGalleryCategory} Photos`}
-                            </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">
-                              {
-                                galleryList.filter((g) =>
-                                  selectedGalleryCategory === 'ALL'
-                                    ? true
-                                    : g.category.toUpperCase() === selectedGalleryCategory.toUpperCase()
-                                ).length
-                              }{' '}
-                              Photos
-                            </span>
-                          </h2>
-                        </div>
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          cancelStudioEdit();
-                          setPhotoForm((prev) => ({
-                            ...prev,
-                            category: selectedGalleryCategory === 'ALL' ? 'MANDAPAM' : selectedGalleryCategory,
-                          }));
-                          const studio = document.getElementById('gallery-add-replace-studio');
-                          if (studio) studio.scrollIntoView({ behavior: 'smooth' });
-                        }}
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-all"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add Photo to This Category</span>
-                      </button>
-                    </div>
-
-                    {/* Photos Grid in the Selected Category */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {galleryList
-                        .filter((g) =>
-                          selectedGalleryCategory === 'ALL'
-                            ? true
-                            : g.category.toUpperCase() === selectedGalleryCategory.toUpperCase()
-                        )
-                        .map((photo) => (
-                          <div
-                            key={photo.id}
-                            className={`bg-slate-900 border rounded-2xl overflow-hidden shadow-xl flex flex-col group transition-all ${
-                              editingPhoto?.id === photo.id
-                                ? 'border-amber-400 ring-2 ring-amber-400/40'
-                                : 'border-slate-800 hover:border-amber-400/50'
-                            }`}
-                          >
-                            {/* Image Preview Box */}
-                            <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
-                              <img
-                                src={photo.imageUrl}
-                                alt={photo.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                onError={(e) => {
-                                  (e.target as HTMLImageElement).src = '/images/hero_mandapam.jpg';
-                                }}
-                              />
-                              <div className="absolute top-3 left-3">
-                                <span className="px-2.5 py-0.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-amber-500/30 text-[10px] font-bold text-amber-300 uppercase tracking-wider">
-                                  {photo.category}
-                                </span>
-                              </div>
-
-                              {editingPhoto?.id === photo.id && (
-                                <div className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-bold text-[10px] uppercase shadow">
-                                  Currently Editing
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Details & Actions */}
-                            <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                              <div>
-                                <h3 className="font-serif font-bold text-white text-base line-clamp-1">
-                                  {photo.title}
-                                </h3>
-                                <p className="text-xs text-slate-400 line-clamp-2 mt-1">
-                                  {photo.caption || 'No description provided.'}
-                                </p>
-                                <p className="text-[10px] text-slate-500 font-mono mt-1 truncate">
-                                  URL: {photo.imageUrl}
-                                </p>
-                              </div>
-
-                              {/* Action Buttons: Replace / Delete */}
-                              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                                <button
-                                  onClick={() => openEditPhotoInStudio(photo)}
-                                  className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-amber-200 text-xs font-semibold transition-all border border-slate-700"
-                                >
-                                  <Edit className="w-3.5 h-3.5 text-amber-400" />
-                                  <span>Replace / Edit</span>
-                                </button>
-
-                                <button
-                                  onClick={() => handleDeletePhoto(photo.id, photo.title)}
-                                  className="flex items-center justify-center p-2 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-900/60 text-rose-300 hover:text-white transition-all"
-                                  title="Delete photo from website"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
         </main>

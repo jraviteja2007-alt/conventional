@@ -2,11 +2,25 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CVR Convention Hall Tangutur | Luxury Wedding Mandapam & AC Banquet Hall',
+  title: {
+    default: 'AKHEEL EVENTS — Convention Hall & Event Management',
+    template: '%s | AKHEEL EVENTS',
+  },
   description:
-    'Premier wedding convention hall and AC banquet venue in Tangutur, Prakasam Dt., AP. 1,500 capacity, central AC, 500-seater dining hall, 8 AC suites, and 120-car parking.',
+    'Akheel Events is a unified convention hall and event management business offering elegant convention hall bookings and complete event planning services in Tangutur, Prakasam District.',
+  keywords: [
+    'Akheel Events',
+    'Akheel Events Convention Hall',
+    'Convention Hall & Event Management',
+    'Wedding Planning Tangutur',
+    'Convention Hall in Tangutur',
+    'Event Management Prakasam',
+    'Banquet Hall Ongole',
+  ],
   icons: {
-    icon: '/favicon.ico',
+    icon: '/images/akheel-logo.jpg',
+    shortcut: '/images/akheel-logo.jpg',
+    apple: '/images/akheel-logo.jpg',
   },
 };
 

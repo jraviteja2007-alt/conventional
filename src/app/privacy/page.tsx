@@ -6,8 +6,8 @@ import { db } from '@/lib/db';
 import { ArrowLeft } from 'lucide-react';
 
 export const metadata = {
-  title: 'Privacy Policy | CVR Convention Hall Tangutur',
-  description: 'Data security, privacy practices, and personal data handling by CVR Convention Hall.',
+  title: 'Privacy Policy | AKHEEL EVENTS',
+  description: 'Data security, privacy practices, and personal data handling by Akheel Events.',
 };
 
 export default function PrivacyPage() {

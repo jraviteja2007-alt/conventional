@@ -6,13 +6,11 @@ import {
   Calendar,
   X,
   Users,
-  Clock,
   ArrowRight,
   CheckCircle2,
   AlertCircle,
   Sparkles,
   Camera,
-  Image as ImageIcon,
 } from 'lucide-react';
 import { Hall } from '@/types';
 
@@ -116,7 +114,7 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
         {/* Floating Gallery Indicator Pill at Top */}
         <div className="absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-950/90 border border-amber-500/30 text-amber-200 text-xs font-semibold flex items-center gap-2 shadow-2xl backdrop-blur-md">
           <Camera className="w-3.5 h-3.5 text-amber-400" />
-          <span>CVR Convention Hall Live Photo Background</span>
+          <span>AKHEEL EVENTS Convention Hall Preview</span>
         </div>
       </div>
 

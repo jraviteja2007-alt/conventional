@@ -18,6 +18,7 @@ interface LocationSectionProps {
 }
 
 export default function LocationSection({ settings }: LocationSectionProps) {
+  const brandName = settings?.name || 'AKHEEL EVENTS';
   const address = settings?.address || 'Near Indian Petrol Station, Kondepi Road, Tangutur - 523274, Prakasam Dt., AP';
   const landmark = settings?.landmark || 'Adjacent to Indian Oil Petrol Station on Tangutur-Kondepi Main Road';
   const googleMapsLink = settings?.googleMapsLink || 'https://www.google.com/maps/place/CVR+Convention+hall/@15.3434375,80.0276126,17z/data=!3m1!4b1!4m6!3m5!1s0x3a4b08c1cf12abbf:0x8e03280c4e7a31c4!8m2!3d15.3434375!4d80.0301875!16s%2Fg%2F11gh34gqhj';
@@ -60,7 +61,7 @@ export default function LocationSection({ settings }: LocationSectionProps) {
             <div className="absolute bottom-4 left-4 right-4 bg-slate-950/90 backdrop-blur-md border border-slate-700/80 p-3.5 rounded-2xl flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-rose-400 shrink-0" />
-                <span className="text-white font-medium truncate">CVR Convention Hall, Tangutur (Lat: 15.3434, Long: 80.0301)</span>
+                <span className="text-white font-medium truncate">{brandName}, Tangutur (Lat: 15.3434, Long: 80.0301)</span>
               </div>
               <a
                 href={googleMapsLink}
@@ -79,7 +80,7 @@ export default function LocationSection({ settings }: LocationSectionProps) {
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-serif font-bold text-white">
-                  Visit & Tour CVR Convention Hall
+                  Visit &amp; Tour {brandName}
                 </h3>
                 <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                   {address}
@@ -133,7 +134,7 @@ export default function LocationSection({ settings }: LocationSectionProps) {
                 </a>
 
                 <a
-                  href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=Hello%20CVR%20Convention%20Hall,%20I%20would%20like%20to%20visit%20the%20hall%20for%20inspection`}
+                  href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=Hello%20${encodeURIComponent(brandName)},%20I%20would%20like%20to%20visit%20the%20venue%20for%20an%20inspection`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md"

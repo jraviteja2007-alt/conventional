@@ -61,7 +61,7 @@ export default function FacilitiesSection({ facilities = [] }: FacilitiesSection
             Facilities Engineered for Perfection
           </h2>
           <p className="text-sm sm:text-base text-slate-400">
-            From zero-blackout silent power backup to central chilled air conditioning and barrier-free accessibility, CVR Convention Hall is designed for hassle-free grand celebrations.
+            From silent power backup to central chilled air conditioning and barrier-free accessibility, our convention venue is designed for comfortable celebrations.
           </p>
         </div>
 

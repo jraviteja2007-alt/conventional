@@ -5,7 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   Users,
-  Maximize,
   ArrowRight,
   Check,
   Crown,
