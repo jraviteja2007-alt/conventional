@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { hallCapacity, normaliseIndianMobile, validateContactAndEvent } from '@/lib/booking-rules';
 
 export async function GET(req: Request) {
   try {
@@ -41,10 +42,26 @@ export async function POST(req: Request) {
       );
     }
 
+    const hall = body.hallId ? db.getHallById(body.hallId) : undefined;
+    if (body.hallId && !hall) {
+      return NextResponse.json({ error: 'Selected hall was not found.' }, { status: 400 });
+    }
+    const errors = validateContactAndEvent({
+      customerName: body.customerName,
+      customerPhone: body.customerPhone,
+      customerEmail: body.customerEmail,
+      eventDate: body.preferredDate || undefined,
+      guestCount: body.guestCount,
+      capacityFloating: hallCapacity(hall),
+    });
+    if (Object.keys(errors).length > 0) {
+      return NextResponse.json({ error: Object.values(errors)[0], errors }, { status: 400 });
+    }
+
     const created = db.createEventEnquiry({
       enquiryType: body.enquiryType || 'EVENT_MANAGEMENT',
       customerName: body.customerName.trim(),
-      customerPhone: body.customerPhone.trim(),
+      customerPhone: normaliseIndianMobile(body.customerPhone) as string,
       customerEmail: body.customerEmail?.trim() || '',
       eventCategory: body.eventCategory,
       preferredDate: body.preferredDate || '',
