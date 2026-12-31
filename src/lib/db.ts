@@ -19,6 +19,7 @@ import {
   EventEnquiry,
   Quotation,
 } from '@/types';
+import { isPastISODate, isValidISODate, slotsConflict } from '@/lib/booking-rules';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'database.json');
@@ -1845,6 +1846,15 @@ export const db = {
     conflictingBooking?: Booking;
     message: string;
   } {
+    if (!isValidISODate(date)) {
+      return { available: false, message: 'Please select a valid event date.' };
+    }
+    if (isPastISODate(date)) {
+      return {
+        available: false,
+        message: 'Event date cannot be in the past. Please choose today or a future date.',
+      };
+    }
     const data = ensureDb();
     const conflicts = data.bookings.filter((b) => {
       if (b.hallId !== hallId) return false;
@@ -1852,8 +1862,7 @@ export const db = {
       if (b.bookingStatus === 'CANCELLED') return false;
       if (excludeBookingId && b.id === excludeBookingId) return false;
 
-      if (b.timeSlot === 'FULL_DAY' || timeSlot === 'FULL_DAY') return true;
-      return b.timeSlot === timeSlot;
+      return slotsConflict(b.timeSlot, timeSlot);
     });
 
     if (conflicts.length > 0) {
