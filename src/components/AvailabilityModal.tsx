@@ -13,6 +13,7 @@ import {
   Camera,
 } from 'lucide-react';
 import { Hall } from '@/types';
+import { guestCountError, hallCapacity, isPastISODate, todayISO } from '@/lib/booking-rules';
 
 interface AvailabilityModalProps {
   isOpen: boolean;
@@ -36,7 +37,7 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
 
   const [selectedHall, setSelectedHall] = useState(halls[0]?.id || 'hall-grand-kalyana');
   const [eventType, setEventType] = useState('Royal Wedding & Reception');
-  const [eventDate, setEventDate] = useState('2026-10-25');
+  const [eventDate, setEventDate] = useState(() => todayISO());
   const [timeSlot, setTimeSlot] = useState<'MORNING' | 'EVENING' | 'FULL_DAY'>('FULL_DAY');
   const [guestCount, setGuestCount] = useState('800');
   const [checking, setChecking] = useState(false);
@@ -49,6 +50,15 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
 
   const handleCheckAvailability = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isPastISODate(eventDate)) {
+      setCheckResult({ available: false, message: 'Event date cannot be in the past. Please choose today or a future date.' });
+      return;
+    }
+    const guestErr = guestCountError(Number(guestCount), hallCapacity(halls.find((h) => h.id === selectedHall)));
+    if (guestErr) {
+      setCheckResult({ available: false, message: guestErr });
+      return;
+    }
     setChecking(true);
     setCheckResult(null);
 
@@ -210,7 +220,7 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
                 name="eventDate"
                 type="date"
                 required
-                min="2026-01-01"
+                min={todayISO()}
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
                 className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2 text-sm text-[#142347] focus:outline-none [color-scheme:light]"
@@ -252,7 +262,7 @@ export default function AvailabilityModal({ isOpen, onClose, halls = [] }: Avail
                 type="number"
                 value={guestCount}
                 min="50"
-                max="3000"
+                max={hallCapacity(halls.find((h) => h.id === selectedHall)) ?? 10000}
                 step="50"
                 onChange={(e) => setGuestCount(e.target.value)}
                 className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2 text-sm text-[#142347] focus:outline-none pl-9"

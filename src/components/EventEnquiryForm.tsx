@@ -20,6 +20,11 @@ import {
   Hall,
   TimeSlot,
 } from '@/types';
+import {
+  hallCapacity,
+  todayISO,
+  validateContactAndEvent,
+} from '@/lib/booking-rules';
 
 interface EventEnquiryFormProps {
   defaultMode?: EventEnquiryType;
@@ -61,6 +66,7 @@ export default function EventEnquiryForm({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [createdEnquiry, setCreatedEnquiry] = useState<EventEnquiry | null>(null);
 
   useEffect(() => {
@@ -107,8 +113,23 @@ export default function EventEnquiryForm({
     e.preventDefault();
     setErrorMsg('');
 
-    if (!customerName.trim() || !customerPhone.trim()) {
-      setErrorMsg('Please enter your name and mobile number.');
+    const selectedHallForValidation =
+      enquiryType === 'COMPLETE_SOLUTION' || enquiryType === 'HALL_ONLY'
+        ? halls.find((h) => h.id === hallId)
+        : undefined;
+    const errors = validateContactAndEvent({
+      customerName,
+      customerPhone,
+      customerEmail,
+      eventDate: preferredDate || undefined,
+      guestCount: guestCount === '' ? undefined : Number(guestCount),
+      capacityFloating: hallCapacity(selectedHallForValidation),
+    });
+    // validateContactAndEvent names the date field eventDate; map to this form.
+    if (errors.eventDate) errors.preferredDate = errors.eventDate;
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setErrorMsg(Object.values(errors)[0]);
       return;
     }
 
@@ -209,7 +230,7 @@ export default function EventEnquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
       {allowModeSwitch && (
         <div>
           <span className="block text-xs font-semibold text-[#364468] uppercase tracking-wider mb-2">
@@ -283,6 +304,9 @@ export default function EventEnquiryForm({
             placeholder="Your full name"
             className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
+          {fieldErrors.customerName && (
+            <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.customerName}</p>
+          )}
         </div>
 
         <div>
@@ -303,6 +327,9 @@ export default function EventEnquiryForm({
             placeholder="+91 98480 12345"
             className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
+          {fieldErrors.customerPhone && (
+            <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.customerPhone}</p>
+          )}
         </div>
 
         <div>
@@ -322,6 +349,9 @@ export default function EventEnquiryForm({
             placeholder="name@example.com"
             className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
+          {fieldErrors.customerEmail && (
+            <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.customerEmail}</p>
+          )}
         </div>
       </div>
 
@@ -372,10 +402,14 @@ export default function EventEnquiryForm({
             id={`${uid}-date`}
             name="preferredDate"
             type="date"
+            min={todayISO()}
             value={preferredDate}
             onChange={(e) => setPreferredDate(e.target.value)}
             className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none [color-scheme:light]"
           />
+          {fieldErrors.preferredDate && (
+            <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.preferredDate}</p>
+          )}
         </div>
 
         <div>
@@ -389,12 +423,20 @@ export default function EventEnquiryForm({
             id={`${uid}-guests`}
             name="guestCount"
             type="number"
-            min="10"
+            min="1"
+            max={
+              enquiryType === 'COMPLETE_SOLUTION' || enquiryType === 'HALL_ONLY'
+                ? hallCapacity(halls.find((h) => h.id === hallId)) ?? 10000
+                : 10000
+            }
             value={guestCount}
             onChange={(e) => setGuestCount(e.target.value)}
             placeholder="e.g. 500"
             className="w-full bg-white border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
           />
+          {fieldErrors.guestCount && (
+            <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.guestCount}</p>
+          )}
         </div>
 
         <div>

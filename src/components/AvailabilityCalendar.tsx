@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Booking, Hall, TimeSlot } from '@/types';
+import { isPastISODate, isSlotBooked as slotIsBooked } from '@/lib/booking-rules';
 
 interface AvailabilityCalendarProps {
   halls?: Hall[];
@@ -20,9 +21,10 @@ interface AvailabilityCalendarProps {
 export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProps) {
   const router = useRouter();
   const [selectedHallId, setSelectedHallId] = useState(halls?.[0]?.id || 'hall-grand-kalyana');
-  const [currentDate, setCurrentDate] = useState(() => new Date(2026, 9, 1));
+  const [currentDate, setCurrentDate] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1); });
   const [bookings, setBookings] = useState<Booking[]>([]);
-  const [, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   // Fetch bookings for the selected hall
@@ -34,9 +36,12 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
         if (res.ok) {
           const data = await res.json();
           setBookings(data);
+        } else {
+          setLoadError(true);
         }
       } catch (err) {
         console.error('Failed to load bookings', err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -47,12 +52,20 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
   const currentYear = currentDate.getFullYear();
   const currentMonth = currentDate.getMonth();
 
+  const now = new Date();
+  const minMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const maxMonth = new Date(now.getFullYear(), now.getMonth() + 12, 1);
+  const canPrevMonth = currentDate > minMonth;
+  const canNextMonth = currentDate < maxMonth;
+
   const handlePrevMonth = () => {
+    if (!canPrevMonth) return;
     setCurrentDate(new Date(currentYear, currentMonth - 1, 1));
     setSelectedDay(null);
   };
 
   const handleNextMonth = () => {
+    if (!canNextMonth) return;
     setCurrentDate(new Date(currentYear, currentMonth + 1, 1));
     setSelectedDay(null);
   };
@@ -75,6 +88,12 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
 
   // Check bookings for a specific day
   const getDayStatus = (dateStr: string) => {
+    if (isPastISODate(dateStr)) {
+      return { status: 'PAST', label: 'Past Date', color: 'bg-slate-200/60 text-slate-500 border-slate-300/60' };
+    }
+    if (loading) {
+      return { status: 'LOADING', label: 'Loading…', color: 'bg-white/60 text-slate-500 border-[#E8BFC6]' };
+    }
     const dayBookings = bookings.filter(
       (b) => b.hallId === selectedHallId && b.eventDate === dateStr && b.bookingStatus !== 'CANCELLED'
     );
@@ -106,14 +125,19 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
     return { status: 'AVAILABLE', label: 'Available', color: 'bg-emerald-500/20 text-emerald-800 border-emerald-500/30' };
   };
 
-  const selectedDayBookings = selectedDay
-    ? bookings.filter((b) => b.hallId === selectedHallId && b.eventDate === selectedDay && b.bookingStatus !== 'CANCELLED')
-    : [];
-
   const isSlotBooked = (slot: TimeSlot) => {
-    if (!selectedDay) return false;
-    return selectedDayBookings.some((b) => b.timeSlot === 'FULL_DAY' || b.timeSlot === slot);
+    if (!selectedDay || loading || isPastISODate(selectedDay)) return true;
+    return slotIsBooked(bookings, selectedHallId, selectedDay, slot);
   };
+  const selectedDayBookable =
+    !!selectedDay && !loading && !loadError && !isPastISODate(selectedDay) &&
+    (!isSlotBooked('MORNING') || !isSlotBooked('EVENING'));
+  // Pre-select the first free slot so a partial day never defaults to Full Day.
+  const firstFreeSlot: TimeSlot = !isSlotBooked('MORNING')
+    ? 'MORNING'
+    : !isSlotBooked('EVENING')
+      ? 'EVENING'
+      : 'FULL_DAY';
 
   return (
     <section id="availability" className="py-20 bg-[#FFF8F9] border-t border-b border-white/5 relative">
@@ -174,20 +198,31 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
               <div className="flex items-center space-x-2">
                 <button
                   onClick={handlePrevMonth}
-                  className="p-2 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#233359] transition-colors"
+                  disabled={!canPrevMonth}
+                  className="p-2 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#233359] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   aria-label="Previous Month"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={handleNextMonth}
-                  className="p-2 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#233359] transition-colors"
+                  disabled={!canNextMonth}
+                  className="p-2 rounded-lg bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#233359] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                   aria-label="Next Month"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
               </div>
             </div>
+
+            {loading && (
+              <p className="text-xs text-[#625565]" role="status">Loading live availability…</p>
+            )}
+            {loadError && !loading && (
+              <p className="text-xs text-rose-800" role="alert">
+                Could not load live availability. Please refresh or call us before booking.
+              </p>
+            )}
 
             {/* Days of Week Header */}
             <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs font-semibold text-[#625565] uppercase tracking-wider py-2 border-b border-[#E8BFC6]">
@@ -213,12 +248,14 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                 const dateStr = formatDayString(dayNumber);
                 const info = getDayStatus(dateStr);
                 const isSelected = selectedDay === dateStr;
+                const isPast = info.status === 'PAST';
 
                 return (
                   <button
                     key={dateStr}
+                    disabled={isPast}
                     onClick={() => setSelectedDay(dateStr)}
-                    className={`h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left transition-all relative group ${
+                    className={`h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left transition-all relative group disabled:cursor-not-allowed disabled:opacity-60 ${
                       isSelected
                         ? 'ring-2 ring-[#B85D6B] border-[#C46B79] bg-[#FCE8EC]'
                         : `${info.color} hover:scale-[1.02] active:scale-95`
@@ -234,6 +271,8 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                             ? 'bg-emerald-400'
                             : info.status === 'PARTIAL'
                             ? 'bg-[#E598A4]'
+                            : info.status === 'PAST' || info.status === 'LOADING'
+                            ? 'bg-slate-400'
                             : 'bg-rose-500'
                         }`}
                       />
@@ -375,10 +414,21 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
             <div className="pt-6 border-t border-[#E8BFC6] mt-6">
               {selectedDay ? (
                 <button
-                  onClick={() => router.push(`/book?hallId=${selectedHallId}&eventDate=${selectedDay}`)}
-                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
+                  disabled={!selectedDayBookable}
+                  onClick={() =>
+                    router.push(
+                      `/book?hallId=${selectedHallId}&eventDate=${selectedDay}&timeSlot=${firstFreeSlot}`
+                    )
+                  }
+                  className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span>Book for {selectedDay}</span>
+                  <span>
+                    {loading
+                      ? 'Loading availability…'
+                      : selectedDayBookable
+                        ? `Book for ${selectedDay}`
+                        : `Fully booked on ${selectedDay}`}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               ) : (

@@ -15,6 +15,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { EventPackage, Package } from '@/types';
+import { packageEventType, packageSlot } from '@/lib/booking-rules';
 
 interface PackagesSectionProps {
   packages?: Package[];
@@ -144,7 +145,11 @@ export default function PackagesSection({
 
                   <div className="pt-4 border-t border-[#E8BFC6]/60">
                     <Link
-                      href={`/book?mode=hall&packageId=${pkg.id}&hallId=${pkg.hallId}`}
+                      href={`/book?mode=hall&packageId=${pkg.id}&hallId=${pkg.hallId}&timeSlot=${packageSlot(pkg)}&guestCount=${pkg.guestCapacity}${
+                        packageEventType(pkg)
+                          ? `&eventType=${encodeURIComponent(packageEventType(pkg) as string)}`
+                          : ''
+                      }`}
                       className={`w-full py-3 px-4 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
                         isPopular
                           ? 'bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] shadow-lg shadow-[#D995A0]/30'

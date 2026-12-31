@@ -58,6 +58,7 @@ import {
   DEFAULT_USERS,
   DEFAULT_GALLERY,
 } from './seed-data';
+import { isPastISODate, isValidISODate } from '@/lib/booking-rules';
 
 export { DEFAULT_GALLERY };
 
@@ -474,6 +475,16 @@ export const db = {
     conflictingBooking?: Booking;
     message: string;
   }> {
+    if (!isValidISODate(date)) {
+      return { available: false, message: 'Please select a valid event date.' };
+    }
+    if (isPastISODate(date)) {
+      return {
+        available: false,
+        message: 'Event date cannot be in the past. Please choose today or a future date.',
+      };
+    }
+
     await ensureReady();
     const slotQuery =
       timeSlot === 'FULL_DAY'
