@@ -14,10 +14,12 @@ export const metadata = {
 
 async function EventServicesPageContent() {
   await connection();
-  const settings = db.getSettings();
-  const categories = db.getEventCategories(false);
-  const services = db.getEventServices(false);
-  const eventPackages = db.getEventPackages(false);
+  const [settings, categories, services, eventPackages] = await Promise.all([
+    db.getSettings(),
+    db.getEventCategories(false),
+    db.getEventServices(false),
+    db.getEventPackages(false),
+  ]);
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col">

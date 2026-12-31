@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 
 export async function POST() {
   try {
-    const gallery = db.resetDefaultGallery();
+    const gallery = await db.resetDefaultGallery();
     return NextResponse.json({
       success: true,
       message: 'Gallery photos restored to default seed catalog',

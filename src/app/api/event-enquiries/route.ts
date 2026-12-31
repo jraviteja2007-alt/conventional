@@ -8,7 +8,7 @@ export async function GET(req: Request) {
     const email = searchParams.get('email');
     const status = searchParams.get('status');
 
-    let list = db.getEventEnquiries();
+    let list = await db.getEventEnquiries();
 
     if (phone) {
       const cleanPhone = phone.replace(/\D/g, '');
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const created = db.createEventEnquiry({
+    const created = await db.createEventEnquiry({
       enquiryType: body.enquiryType || 'EVENT_MANAGEMENT',
       customerName: body.customerName.trim(),
       customerPhone: body.customerPhone.trim(),

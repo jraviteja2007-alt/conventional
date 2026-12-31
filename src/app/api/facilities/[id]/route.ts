@@ -5,7 +5,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   try {
     const { id } = await params;
     const body = await req.json();
-    const updated = db.updateFacility(id, body);
+    const updated = await db.updateFacility(id, body);
     if (!updated) return NextResponse.json({ error: 'Facility not found' }, { status: 404 });
     return NextResponse.json(updated);
   } catch (error: any) {
@@ -16,7 +16,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const deleted = db.deleteFacility(id);
+    const deleted = await db.deleteFacility(id);
     if (!deleted) return NextResponse.json({ error: 'Facility not found' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error: any) {

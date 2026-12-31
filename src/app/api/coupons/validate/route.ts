@@ -8,7 +8,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Coupon code and total amount are required' }, { status: 400 });
     }
 
-    const result = db.validateCoupon(code, amount);
+    const result = await db.validateCoupon(code, amount);
     if (!result.valid) {
       return NextResponse.json({ valid: false, message: result.message }, { status: 400 });
     }

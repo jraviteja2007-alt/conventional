@@ -5,7 +5,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const activeOnly = searchParams.get('activeOnly') === 'true';
-    return NextResponse.json(db.getEventCategories(activeOnly));
+    return NextResponse.json(await db.getEventCategories(activeOnly));
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const created = db.createEventCategory({
+    const created = await db.createEventCategory({
       title: body.title.trim(),
       description: body.description.trim(),
       coverImage: body.coverImage || '/images/hero_mandapam.jpg',

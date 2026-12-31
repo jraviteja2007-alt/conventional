@@ -25,14 +25,25 @@ export const metadata = {
 
 async function HomeContent() {
   await connection();
-  const settings = db.getSettings();
-  const halls = db.getHalls();
-  const packages = db.getPackages();
-  const eventPackages = db.getEventPackages(true);
-  const eventCategories = db.getEventCategories(true);
-  const eventServices = db.getEventServices(true);
-  const facilities = db.getFacilities();
-  const reviews = db.getReviews(true);
+  const [
+    settings,
+    halls,
+    packages,
+    eventPackages,
+    eventCategories,
+    eventServices,
+    facilities,
+    reviews,
+  ] = await Promise.all([
+    db.getSettings(),
+    db.getHalls(),
+    db.getPackages(),
+    db.getEventPackages(true),
+    db.getEventCategories(true),
+    db.getEventServices(true),
+    db.getFacilities(),
+    db.getReviews(true),
+  ]);
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col selection:bg-[#F0B4BE] selection:text-[#142347]">

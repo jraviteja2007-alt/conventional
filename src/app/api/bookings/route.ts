@@ -8,7 +8,7 @@ export async function GET(req: Request) {
     const email = searchParams.get('email');
     const status = searchParams.get('status');
 
-    let bookings = db.getBookings();
+    let bookings = await db.getBookings();
 
     if (phone) {
       const cleanPhone = phone.replace(/\D/g, '');
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const newBooking = db.createBooking(body);
+    const newBooking = await db.createBooking(body);
     return NextResponse.json(newBooking, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 400 });

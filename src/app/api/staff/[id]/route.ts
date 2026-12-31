@@ -10,7 +10,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       updates.passwordHash = body.password;
       delete updates.password;
     }
-    const updated = db.updateUser(id, updates);
+    const updated = await db.updateUser(id, updates);
     if (!updated) return NextResponse.json({ error: 'User not found' }, { status: 404 });
     const safe = { ...updated };
     delete safe.passwordHash;
@@ -23,7 +23,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const deleted = db.deleteUser(id);
+    const deleted = await db.deleteUser(id);
     if (!deleted) return NextResponse.json({ error: 'User not found' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error: any) {

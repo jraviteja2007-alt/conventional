@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -10,8 +11,9 @@ export const metadata = {
   description: 'Detailed cancellation timeline, refund rules, and rescheduling policies for Akheel Events.',
 };
 
-export default function CancellationPage() {
-  const settings = db.getSettings();
+async function CancellationContent() {
+  await connection();
+  const settings = await db.getSettings();
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col justify-between">
@@ -76,5 +78,13 @@ export default function CancellationPage() {
 
       <Footer settings={settings} />
     </div>
+  );
+}
+
+export default function CancellationPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FDF2F4] text-[#142347] p-10">Loading...</div>}>
+      <CancellationContent />
+    </Suspense>
   );
 }

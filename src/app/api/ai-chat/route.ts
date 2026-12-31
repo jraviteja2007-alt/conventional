@@ -9,11 +9,13 @@ export async function POST(req: Request) {
     }
 
     const query = message.toLowerCase();
-    const settings = db.getSettings();
-    const halls = db.getHalls();
-    const packages = db.getPackages();
-    const eventCategories = db.getEventCategories(true);
-    const eventServices = db.getEventServices(true);
+    const [settings, halls, packages, eventCategories, eventServices] = await Promise.all([
+      await db.getSettings(),
+      await db.getHalls(),
+      await db.getPackages(),
+      await db.getEventCategories(true),
+      await db.getEventServices(true),
+    ]);
 
     let responseText = '';
     let suggestedAction = null;

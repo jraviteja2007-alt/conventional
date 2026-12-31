@@ -8,7 +8,7 @@ export async function GET(req: Request) {
     const email = searchParams.get('email');
     const enquiryId = searchParams.get('enquiryId');
 
-    let list = db.getQuotations();
+    let list = await db.getQuotations();
 
     if (phone) {
       const cleanPhone = phone.replace(/\D/g, '');
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     const taxAmount = Math.round((taxable * taxPercent) / 100);
     const finalAmount = taxable + taxAmount;
 
-    const created = db.createQuotation({
+    const created = await db.createQuotation({
       enquiryId: body.enquiryId || undefined,
       customerName: body.customerName.trim(),
       customerPhone: body.customerPhone.trim(),

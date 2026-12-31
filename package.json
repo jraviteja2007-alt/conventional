@@ -6,7 +6,8 @@
     "dev": "node scripts/next-cli.mjs dev",
     "build": "node scripts/next-cli.mjs build",
     "start": "node scripts/next-cli.mjs start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "node scripts/migrate-json-to-mongo.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
@@ -16,6 +17,7 @@
     "@types/react-dom": "^19",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.56.0",
+    "mongoose": "^9.14.2",
     "next": "^16.5.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",

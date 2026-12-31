@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -10,8 +11,9 @@ export const metadata = {
   description: 'Booking terms, event planning terms, venue rules, and payment guidelines for Akheel Events.',
 };
 
-export default function TermsPage() {
-  const settings = db.getSettings();
+async function TermsContent() {
+  await connection();
+  const settings = await db.getSettings();
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col justify-between">
@@ -78,5 +80,13 @@ export default function TermsPage() {
 
       <Footer settings={settings} />
     </div>
+  );
+}
+
+export default function TermsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FDF2F4] text-[#142347] p-10">Loading...</div>}>
+      <TermsContent />
+    </Suspense>
   );
 }

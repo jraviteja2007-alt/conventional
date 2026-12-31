@@ -14,9 +14,11 @@ export const metadata = {
 
 async function PackagesPageContent() {
   await connection();
-  const settings = db.getSettings();
-  const packages = db.getPackages();
-  const eventPackages = db.getEventPackages(true);
+  const [settings, packages, eventPackages] = await Promise.all([
+    db.getSettings(),
+    db.getPackages(),
+    db.getEventPackages(true),
+  ]);
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col">

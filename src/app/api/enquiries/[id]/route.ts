@@ -5,7 +5,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   try {
     const { id } = await params;
     const body = await req.json();
-    const updated = db.updateEnquiry(id, body);
+    const updated = await db.updateEnquiry(id, body);
     if (!updated) {
       return NextResponse.json({ error: 'Enquiry not found' }, { status: 404 });
     }

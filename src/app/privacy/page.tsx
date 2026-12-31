@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { connection } from 'next/server';
 import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -10,8 +11,9 @@ export const metadata = {
   description: 'Data security, privacy practices, and personal data handling by Akheel Events.',
 };
 
-export default function PrivacyPage() {
-  const settings = db.getSettings();
+async function PrivacyContent() {
+  await connection();
+  const settings = await db.getSettings();
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col justify-between">
@@ -61,5 +63,13 @@ export default function PrivacyPage() {
 
       <Footer settings={settings} />
     </div>
+  );
+}
+
+export default function PrivacyPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#FDF2F4] text-[#142347] p-10">Loading...</div>}>
+      <PrivacyContent />
+    </Suspense>
   );
 }

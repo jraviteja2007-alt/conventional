@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const hall = db.getHallById(id);
+    const hall = await db.getHallById(id);
     if (!hall) {
       return NextResponse.json({ error: 'Hall not found' }, { status: 404 });
     }
@@ -18,7 +18,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   try {
     const { id } = await params;
     const body = await req.json();
-    const updated = db.updateHall(id, body);
+    const updated = await db.updateHall(id, body);
     if (!updated) {
       return NextResponse.json({ error: 'Hall not found' }, { status: 404 });
     }

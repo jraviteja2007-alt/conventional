@@ -7,7 +7,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const item = db.getGalleryItem(id);
+    const item = await db.getGalleryItem(id);
     if (!item) {
       return NextResponse.json({ success: false, error: 'Photo not found' }, { status: 404 });
     }
@@ -26,7 +26,7 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
 
-    const updated = db.updateGalleryItem(id, body);
+    const updated = await db.updateGalleryItem(id, body);
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Photo not found to update' }, { status: 404 });
     }
@@ -48,7 +48,7 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const deleted = db.deleteGalleryItem(id);
+    const deleted = await db.deleteGalleryItem(id);
 
     if (!deleted) {
       return NextResponse.json({ success: false, error: 'Photo not found or already deleted' }, { status: 404 });

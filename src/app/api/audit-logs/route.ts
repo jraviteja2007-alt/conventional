@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 export async function GET() {
   await connection();
   try {
-    return NextResponse.json(db.getAuditLogs());
+    return NextResponse.json(await db.getAuditLogs());
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }

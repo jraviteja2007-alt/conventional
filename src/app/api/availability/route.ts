@@ -11,15 +11,17 @@ export async function GET(req: Request) {
 
     if (!hallId || !date) {
       // If only date or hallId is requested, return all bookings for that day or hall
-      const allBookings = db.getBookings().filter(b => b.bookingStatus !== 'CANCELLED');
+      const allBookings = (await db.getBookings()).filter(b => b.bookingStatus !== 'CANCELLED');
       return NextResponse.json({ bookings: allBookings });
     }
 
     if (!slot) {
       // Check all 3 slots (MORNING, EVENING, FULL_DAY)
-      const morning = db.checkAvailability(hallId, date, 'MORNING');
-      const evening = db.checkAvailability(hallId, date, 'EVENING');
-      const fullDay = db.checkAvailability(hallId, date, 'FULL_DAY');
+      const [morning, evening, fullDay] = await Promise.all([
+        await db.checkAvailability(hallId, date, 'MORNING'),
+        await db.checkAvailability(hallId, date, 'EVENING'),
+        await db.checkAvailability(hallId, date, 'FULL_DAY'),
+      ]);
 
       return NextResponse.json({
         date,
@@ -32,7 +34,7 @@ export async function GET(req: Request) {
       });
     }
 
-    const result = db.checkAvailability(hallId, date, slot);
+    const result = await db.checkAvailability(hallId, date, slot);
     return NextResponse.json(result);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });

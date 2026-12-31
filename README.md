@@ -36,15 +36,24 @@
 
 - **Framework**: Next.js 16.5.2 (App Router), React 19, TypeScript
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/postcss`), Logo Baby-Pink & Royal-Navy Theme, Lucide Icons
-- **Data Persistence**: File-backed JSON store (`src/lib/db.ts` & `data/database.json`) with `/tmp` fallback for serverless/cloud hosts
+- **Data Persistence**: MongoDB Atlas with Mongoose (`src/lib/mongodb.ts`, `src/lib/models.ts`, `src/lib/db.ts`), indexed collections, and atomic booking slot locks (`BookingSlotLock`) to prevent double bookings
 - **PDF & Reporting**: Client-side PDF quotation generator (`src/lib/pdf.ts`) and CSV booking exports
 
 ---
 
-## Local Development
+## Local Development & MongoDB Setup
 
 ```bash
+# 1. Install dependencies
 npm install
+
+# 2. Configure environment variables (.env.local)
+# Set MONGODB_URI=mongodb+srv://<db_username>:<db_password>@conventional.x7gnb67.mongodb.net/akheel_events?retryWrites=true&w=majority
+
+# 3. Migrate initial JSON records into MongoDB Atlas (one-time)
+npm run db:migrate
+
+# 4. Start development server
 npm run dev
 ```
 

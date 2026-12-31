@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const q = db.getQuotationById(id);
+    const q = await db.getQuotationById(id);
     if (!q) return NextResponse.json({ error: 'Quotation not found' }, { status: 404 });
     return NextResponse.json(q);
   } catch (error: any) {
@@ -18,7 +18,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const body = await req.json();
 
     // Recalculate totals if line items, charges, discount, or tax are modified
-    const existing = db.getQuotationById(id);
+    const existing = await db.getQuotationById(id);
     if (!existing) return NextResponse.json({ error: 'Quotation not found' }, { status: 404 });
 
     const updates = { ...body };
@@ -54,7 +54,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       updates.finalAmount = taxable + taxAmount;
     }
 
-    const updated = db.updateQuotation(id, updates);
+    const updated = await db.updateQuotation(id, updates);
     return NextResponse.json(updated);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 400 });
@@ -64,7 +64,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const deleted = db.deleteQuotation(id);
+    const deleted = await db.deleteQuotation(id);
     if (!deleted) return NextResponse.json({ error: 'Quotation not found' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error: any) {

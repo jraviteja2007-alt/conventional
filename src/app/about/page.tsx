@@ -15,7 +15,7 @@ export const metadata = {
 
 async function AboutPageContent() {
   await connection();
-  const settings = db.getSettings();
+  const settings = await db.getSettings();
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col">

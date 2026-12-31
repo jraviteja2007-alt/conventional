@@ -4,7 +4,7 @@ import { db } from '@/lib/db';
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const pkg = db.getPackageById(id);
+    const pkg = await db.getPackageById(id);
     if (!pkg) {
       return NextResponse.json({ error: 'Package not found' }, { status: 404 });
     }
@@ -18,7 +18,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   try {
     const { id } = await params;
     const body = await req.json();
-    const updated = db.updatePackage(id, body);
+    const updated = await db.updatePackage(id, body);
     if (!updated) {
       return NextResponse.json({ error: 'Package not found' }, { status: 404 });
     }
@@ -31,7 +31,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const deleted = db.deletePackage(id);
+    const deleted = await db.deletePackage(id);
     if (!deleted) {
       return NextResponse.json({ error: 'Package not found' }, { status: 404 });
     }

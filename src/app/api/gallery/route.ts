@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category');
     const approvedOnly = searchParams.get('approvedOnly') === 'true';
 
-    const gallery = db.getGallery(category || undefined, approvedOnly);
+    const gallery = await db.getGallery(category || undefined, approvedOnly);
     return NextResponse.json({
       success: true,
       count: gallery.length,
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const newItem = db.addGalleryItem({
+    const newItem = await db.addGalleryItem({
       title: title.trim(),
       category: (category || 'Convention Hall').trim(),
       imageUrl: (imageUrl || '/images/hero_mandapam.jpg').trim(),

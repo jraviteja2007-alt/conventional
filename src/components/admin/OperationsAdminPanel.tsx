@@ -376,7 +376,7 @@ export default function OperationsAdminPanel({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {users.map((u) => (
             <div
-              key={u.id}
+              key={`${u.id}-${u.email}`}
               className="p-4 rounded-2xl bg-white border border-[#E8BFC6] flex items-center justify-between"
             >
               <div>

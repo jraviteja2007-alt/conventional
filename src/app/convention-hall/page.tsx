@@ -19,11 +19,13 @@ export const metadata = {
 
 async function ConventionHallContent() {
   await connection();
-  const settings = db.getSettings();
-  const halls = db.getHalls();
-  const facilities = db.getFacilities();
-  const packages = db.getPackages();
-  const eventPackages = db.getEventPackages(true);
+  const [settings, halls, facilities, packages, eventPackages] = await Promise.all([
+    db.getSettings(),
+    db.getHalls(),
+    db.getFacilities(),
+    db.getPackages(),
+    db.getEventPackages(true),
+  ]);
 
   return (
     <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col">

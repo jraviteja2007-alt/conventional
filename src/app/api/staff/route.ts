@@ -5,7 +5,7 @@ import { db } from '@/lib/db';
 export async function GET() {
   await connection();
   try {
-    const users = db.getUsers().map((u) => {
+    const users = (await db.getUsers()).map((u) => {
       const safe = { ...u };
       delete safe.passwordHash;
       return safe;
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const created = db.createUser({
+    const created = await db.createUser({
       name: body.name.trim(),
       email: body.email.trim(),
       phone: body.phone?.trim() || '',

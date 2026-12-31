@@ -5,7 +5,7 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const activeOnly = searchParams.get('activeOnly') === 'true';
-    return NextResponse.json(db.getEventServices(activeOnly));
+    return NextResponse.json(await db.getEventServices(activeOnly));
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     if (!body.name || !body.description) {
       return NextResponse.json({ error: 'Name and description are required' }, { status: 400 });
     }
-    const created = db.createEventService({
+    const created = await db.createEventService({
       name: body.name.trim(),
       categoryLabel: body.categoryLabel || 'General',
       description: body.description.trim(),

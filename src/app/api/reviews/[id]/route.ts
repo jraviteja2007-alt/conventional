@@ -5,7 +5,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   try {
     const { id } = await params;
     const body = await req.json();
-    const updated = db.updateReview(id, body);
+    const updated = await db.updateReview(id, body);
     if (!updated) return NextResponse.json({ error: 'Review not found' }, { status: 404 });
     return NextResponse.json(updated);
   } catch (error: any) {
@@ -16,7 +16,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const deleted = db.deleteReview(id);
+    const deleted = await db.deleteReview(id);
     if (!deleted) return NextResponse.json({ error: 'Review not found' }, { status: 404 });
     return NextResponse.json({ success: true });
   } catch (error: any) {

@@ -6,7 +6,7 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const activeOnly = searchParams.get('activeOnly') === 'true';
     const categoryId = searchParams.get('categoryId');
-    let list = db.getEventPackages(activeOnly);
+    let list = await db.getEventPackages(activeOnly);
     if (categoryId) {
       list = list.filter((p) => p.eventCategoryId === categoryId);
     }
@@ -25,8 +25,8 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const category = db.getEventCategoryById(body.eventCategoryId);
-    const created = db.createEventPackage({
+    const category = await db.getEventCategoryById(body.eventCategoryId);
+    const created = await db.createEventPackage({
       name: body.name.trim(),
       eventCategoryId: body.eventCategoryId,
       eventCategoryName: body.eventCategoryName || category?.title || 'Custom Events',
