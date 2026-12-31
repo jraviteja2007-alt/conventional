@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
@@ -36,6 +36,17 @@ import {
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import EventEnquiryForm from '@/components/EventEnquiryForm';
+import {
+  calculatePricing as calculateBookingPricing,
+  defaultEventDate,
+  guestCountError,
+  hallCapacity,
+  isPastISODate,
+  packageEventType,
+  packageSlot,
+  todayISO,
+  validateContactAndEvent,
+} from '@/lib/booking-rules';
 
 type BookingMode = 'hall' | 'event' | 'complete';
 
@@ -77,13 +88,14 @@ function BookingContent() {
 
   // Form selections
   const [hallId, setHallId] = useState(paramHallId || 'hall-grand-kalyana');
-  const [eventDate, setEventDate] = useState(paramDate || '2026-10-25');
+  const [eventDate, setEventDate] = useState(() => defaultEventDate(paramDate));
   const [timeSlot, setTimeSlot] = useState<TimeSlot>(paramSlot || 'FULL_DAY');
-  const [guestCount, setGuestCount] = useState<number>(
-    paramGuests ? parseInt(paramGuests, 10) : 800
-  );
+  const [guestCount, setGuestCount] = useState<number>(() => {
+    const parsed = paramGuests ? parseInt(paramGuests, 10) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 800;
+  });
   const [eventType, setEventType] = useState(paramEventType || 'Royal Wedding & Reception');
-  const [packageId, setPackageId] = useState(paramPackageId || 'pkg-gold');
+  const [packageId, setPackageId] = useState(paramPackageId || '');
   const [selectedServices, setSelectedServices] = useState<
     {
       id: string;
@@ -109,6 +121,8 @@ function BookingContent() {
   // Availability state
   const [checkingAvailability, setCheckingAvailability] = useState(false);
   const [availabilityError, setAvailabilityError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const appliedPackageDefaults = useRef(false);
 
   // Submission state
   const [submitting, setSubmitting] = useState(false);
@@ -145,6 +159,20 @@ function BookingContent() {
     initData();
   }, [paramHallId, paramPackageId]);
 
+  // When arriving from a package card, carry that package's hall, slot,
+  // guest count and category into the wizard (explicit URL params win).
+  useEffect(() => {
+    if (appliedPackageDefaults.current || packages.length === 0) return;
+    const pkg = packages.find((item) => item.id === paramPackageId);
+    if (!pkg) return;
+    appliedPackageDefaults.current = true;
+    if (!paramHallId && pkg.hallId) setHallId(pkg.hallId);
+    if (!paramSlot) setTimeSlot(packageSlot(pkg));
+    if (!paramGuests && pkg.guestCapacity) setGuestCount(pkg.guestCapacity);
+    const impliedType = packageEventType(pkg);
+    if (!paramEventType && impliedType) setEventType(impliedType);
+  }, [packages, paramPackageId, paramHallId, paramSlot, paramGuests, paramEventType]);
+
   const brandName = settings?.name || 'AKHEEL EVENTS';
   const selectedHall = halls.find((h) => h.id === hallId) || halls[0];
   const selectedPackage = packages.find((p) => p.id === packageId);
@@ -158,35 +186,37 @@ function BookingContent() {
     const pkgPrice = selectedPackage ? selectedPackage.price : 0;
     const servicesTotal = selectedServices.reduce((sum, s) => sum + s.price, 0);
 
-    const subtotal = Math.max(basePrice, pkgPrice) + servicesTotal;
-    const taxableAmount = Math.max(0, subtotal - couponDiscount);
-    const gstPercent = settings?.gstPercentage ?? 18;
-    const gstAmount = Math.round((taxableAmount * gstPercent) / 100);
-    const grandTotal = taxableAmount + gstAmount;
-
-    const advancePercent = settings?.advancePercentage ?? 25;
-    const advanceRequired = Math.round((grandTotal * advancePercent) / 100);
-
-    return {
+    // Taxable value = venue + package + add-ons - coupon (shared rules).
+    const result = calculateBookingPricing({
       hallBasePrice: basePrice,
       packagePrice: pkgPrice,
       servicesTotal,
-      subtotal,
-      discountAmount: couponDiscount,
-      discountCode: couponDiscount > 0 ? couponCode : undefined,
-      taxableAmount,
-      gstPercent,
-      gstAmount,
-      grandTotal,
-      advanceRequired,
-      advancePaid: paymentOption === 'FULL' ? grandTotal : advanceRequired,
-      balanceRemaining: paymentOption === 'FULL' ? 0 : grandTotal - advanceRequired,
+      couponDiscount,
+      gstPercent: settings?.gstPercentage ?? 18,
+      advancePercent: settings?.advancePercentage ?? 25,
+      paymentOption,
+    });
+    return {
+      ...result,
+      discountCode: result.discountAmount > 0 ? couponCode : undefined,
     };
   };
 
   const pricing = calculatePricing();
 
+  const validateStep1 = (): boolean => {
+    const errors: Record<string, string> = {};
+    if (!eventDate || isPastISODate(eventDate)) {
+      errors.eventDate = 'Event date cannot be in the past. Please choose today or a future date.';
+    }
+    const guestErr = guestCountError(guestCount, hallCapacity(selectedHall));
+    if (guestErr) errors.guestCount = guestErr;
+    setFieldErrors((prev) => ({ ...prev, ...errors }));
+    return Object.keys(errors).length === 0;
+  };
+
   const handleValidateSlot = async () => {
+    if (!validateStep1()) return false;
     setCheckingAvailability(true);
     setAvailabilityError(null);
 
@@ -205,6 +235,29 @@ function BookingContent() {
       setCheckingAvailability(false);
     }
   };
+
+  // Surface conflicts as soon as hall/date/slot are chosen, not only on Next.
+  useEffect(() => {
+    if (loadingData || bookingMode !== 'hall' || currentStep !== 1) return;
+    if (!eventDate || isPastISODate(eventDate)) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/availability?hallId=${hallId}&date=${eventDate}&slot=${timeSlot}`
+        );
+        const data = await res.json();
+        if (cancelled) return;
+        setAvailabilityError(data.available ? null : data.message || 'Selected slot is already reserved.');
+      } catch {
+        if (!cancelled) setAvailabilityError('Failed to verify slot availability. Please try again.');
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [loadingData, bookingMode, currentStep, hallId, eventDate, timeSlot]);
 
   const handleNextFromStep1 = async () => {
     const isAvailable = await handleValidateSlot();
@@ -234,7 +287,7 @@ function BookingContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           code: couponCode,
-          amount: Math.max(pricing.hallBasePrice, pricing.packagePrice) + pricing.servicesTotal,
+          amount: pricing.subtotal,
         }),
       });
 
@@ -253,6 +306,25 @@ function BookingContent() {
 
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errors = validateContactAndEvent({
+      customerName,
+      customerPhone,
+      customerEmail,
+      emailRequired: true,
+      eventDate,
+      dateRequired: true,
+      guestCount,
+      capacityFloating: hallCapacity(selectedHall),
+    });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      alert(Object.values(errors)[0]);
+      return;
+    }
+    if (!(await handleValidateSlot())) {
+      alert(availabilityError || 'Selected slot is no longer available. Please choose another date or slot.');
+      return;
+    }
     setSubmitting(true);
 
     try {
@@ -570,10 +642,13 @@ function BookingContent() {
                       name="eventDate"
                       type="date"
                       value={eventDate}
-                      min="2026-01-01"
+                      min={todayISO()}
                       onChange={(e) => setEventDate(e.target.value)}
                       className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-3 text-sm text-[#142347] focus:outline-none [color-scheme:light]"
                     />
+                    {fieldErrors.eventDate && (
+                      <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.eventDate}</p>
+                    )}
                   </div>
 
                   <div>
@@ -614,7 +689,7 @@ function BookingContent() {
                     name="guestCount"
                     type="range"
                     min="100"
-                    max="2000"
+                    max={hallCapacity(selectedHall) ?? 2000}
                     step="50"
                     value={guestCount}
                     onChange={(e) => setGuestCount(parseInt(e.target.value, 10))}
@@ -622,9 +697,14 @@ function BookingContent() {
                   />
                   <div className="flex justify-between text-[11px] text-[#7B6B7A] mt-1">
                     <span>100 Guests</span>
-                    <span>800 Guests</span>
-                    <span>2,000+ Guests</span>
+                    <span>{selectedHall ? `${selectedHall.capacitySeated} Seated / ${selectedHall.capacityFloating} Floating` : '800 Guests'}</span>
+                    <span>{(hallCapacity(selectedHall) ?? 2000).toLocaleString('en-IN')} Max</span>
                   </div>
+                  {(fieldErrors.guestCount || guestCountError(guestCount, hallCapacity(selectedHall))) && (
+                    <p className="text-xs text-rose-700 mt-1.5" role="alert">
+                      {fieldErrors.guestCount || guestCountError(guestCount, hallCapacity(selectedHall))}
+                    </p>
+                  )}
                 </div>
 
                 {availabilityError && (
@@ -638,7 +718,7 @@ function BookingContent() {
                   <button
                     type="button"
                     onClick={handleNextFromStep1}
-                    disabled={checkingAvailability}
+                    disabled={checkingAvailability || !!availabilityError}
                     className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
                   >
                     {checkingAvailability ? (
@@ -675,7 +755,18 @@ function BookingContent() {
                       return (
                         <div
                           key={pkg.id}
-                          onClick={() => setPackageId(selected ? '' : pkg.id)}
+                          onClick={() => {
+                            if (selected) {
+                              setPackageId('');
+                            } else {
+                              setPackageId(pkg.id);
+                              if (pkg.hallId) setHallId(pkg.hallId);
+                              setTimeSlot(packageSlot(pkg));
+                              if (pkg.guestCapacity) setGuestCount(pkg.guestCapacity);
+                              const impliedType = packageEventType(pkg);
+                              if (impliedType) setEventType(impliedType);
+                            }
+                          }}
                           className={`p-5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${selected
                               ? 'bg-[#F8DCE1] border-[#C46B79] ring-2 ring-[#E2A8B2]/40 shadow-xl shadow-[#D995A0]/25'
                               : 'bg-[#FFF6F8]/95 border-[#E8BFC6] hover:border-[#C97C88]'
@@ -740,7 +831,10 @@ function BookingContent() {
 
                   <button
                     type="button"
-                    onClick={() => setCurrentStep(3)}
+                    onClick={async () => {
+                      if (await handleValidateSlot()) setCurrentStep(3);
+                      else alert(availabilityError || 'Selected slot is not available for this package. Please go back and choose another date or slot.');
+                    }}
                     className="py-3.5 px-8 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2"
                   >
                     <span>Next: Add-on Services</span>
@@ -831,6 +925,7 @@ function BookingContent() {
             {/* STEP 4: Customer Details, Pricing Summary & Payment */}
             {currentStep === 4 && (
               <form
+                noValidate
                 onSubmit={handleConfirmBooking}
                 className="bg-white/95 border border-[#E8BFC6] rounded-3xl p-6 sm:p-9 shadow-2xl space-y-8 animate-in fade-in"
               >
@@ -873,8 +968,12 @@ function BookingContent() {
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
                           placeholder="e.g. Koteswara Rao Chowdary"
+                          aria-invalid={!!fieldErrors.customerName}
                           className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                         />
+                        {fieldErrors.customerName && (
+                          <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.customerName}</p>
+                        )}
                       </div>
 
                       <div>
@@ -893,8 +992,12 @@ function BookingContent() {
                           value={customerPhone}
                           onChange={(e) => setCustomerPhone(e.target.value)}
                           placeholder="e.g. +91 98480 12345"
+                          aria-invalid={!!fieldErrors.customerPhone}
                           className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                         />
+                        {fieldErrors.customerPhone && (
+                          <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.customerPhone}</p>
+                        )}
                       </div>
                     </div>
 
@@ -915,8 +1018,12 @@ function BookingContent() {
                           value={customerEmail}
                           onChange={(e) => setCustomerEmail(e.target.value)}
                           placeholder="e.g. name@example.com"
+                          aria-invalid={!!fieldErrors.customerEmail}
                           className="w-full bg-[#FDF2F4] border border-[#DFB0B8] focus:border-[#142347] rounded-xl px-3.5 py-2.5 text-sm text-[#142347] focus:outline-none"
                         />
+                        {fieldErrors.customerEmail && (
+                          <p className="text-xs text-rose-700 mt-1.5" role="alert">{fieldErrors.customerEmail}</p>
+                        )}
                       </div>
 
                       <div>
