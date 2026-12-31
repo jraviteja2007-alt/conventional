@@ -27,39 +27,39 @@ export default function LocationSection({ settings }: LocationSectionProps) {
   const whatsapp = settings?.whatsapp || '+919440258592';
 
   return (
-    <section id="contact" className="py-24 bg-[#FFF8F9] text-[#142347] relative border-t border-white/5">
+    <section id="contact" className="py-14 sm:py-24 bg-[#FFF8F9] text-[#142347] relative border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Navigation className="w-3.5 h-3.5" />
             <span>Prime Highway Connectivity</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
-            Location, Directions & Map
+            Location, Directions &amp; Map
           </h2>
           <p className="text-sm sm:text-base text-[#625565]">
             Conveniently situated right near the Indian Petrol Station on Kondepi Road, Tangutur. Effortlessly accessible for guests arriving via NH16, Ongole, and Prakasam district.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
           {/* Left: Interactive Map Embed (7 Columns) */}
-          <div className="lg:col-span-7 bg-[#FDF2F4] rounded-3xl border border-[#E8BFC6] overflow-hidden shadow-2xl relative min-h-[400px]">
+          <div className="lg:col-span-7 bg-[#FDF2F4] rounded-3xl border border-[#E8BFC6] overflow-hidden shadow-2xl relative min-h-[300px] sm:min-h-[400px]">
             <iframe
               src={googleMapsEmbed}
               width="100%"
               height="100%"
-              style={{ border: 0, minHeight: '400px' }}
+              style={{ border: 0, minHeight: '300px' }}
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="CVR Convention Hall Tangutur Google Maps Location"
-              className="w-full h-full filter invert-[0.9] hue-rotate-180 contrast-125"
+              title="Akheel Events Tangutur Google Maps Location"
+              className="w-full h-full"
             />
             {/* Overlay Banner */}
-            <div className="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md border border-[#DFB0B8]/80 p-3.5 rounded-2xl flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
+            <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 bg-white/95 backdrop-blur-md border border-[#DFB0B8]/80 p-3 sm:p-3.5 rounded-2xl flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
                 <MapPin className="w-4 h-4 text-rose-700 shrink-0" />
                 <span className="text-[#142347] font-medium truncate">{brandName}, Tangutur (Lat: 15.3434, Long: 80.0301)</span>
               </div>
@@ -76,7 +76,7 @@ export default function LocationSection({ settings }: LocationSectionProps) {
           </div>
 
           {/* Right: Distance Guide & Fast Contact (5 Columns) */}
-          <div className="lg:col-span-5 bg-[#FDF2F4] rounded-3xl border border-[#E8BFC6] p-7 flex flex-col justify-between shadow-2xl space-y-6">
+          <div className="lg:col-span-5 bg-[#FDF2F4] rounded-3xl border border-[#E8BFC6] p-5 sm:p-7 flex flex-col justify-between shadow-2xl space-y-5 sm:space-y-6">
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-serif font-bold text-[#142347]">
@@ -114,7 +114,7 @@ export default function LocationSection({ settings }: LocationSectionProps) {
 
                 <div className="p-3.5 rounded-2xl bg-white border border-[#ECC6CD] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Building className="w-4 h-4 text-purple-400" />
+                    <Building className="w-4 h-4 text-purple-700 shrink-0" />
                     <span className="text-[#233359]">From Singarayakonda Bus Stand</span>
                   </div>
                   <strong className="text-[#9E4554] font-serif">11 km (15 mins)</strong>

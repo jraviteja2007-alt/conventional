@@ -68,27 +68,28 @@ export default function Navbar({ settings }: NavbarProps) {
   return (
     <header className="sticky top-0 z-50 w-full transition-all duration-300">
       {/* Top Announcement Bar */}
-      <div className="bg-gradient-to-r from-[#142347] via-[#1B305E] to-[#142347] text-[#FCE8EC] text-xs py-1.5 px-4 sm:px-6 border-b border-[#F2BFC6]/30 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
-          <div className="flex items-center space-x-3 text-[11px] sm:text-xs">
-            <span className="flex items-center gap-1.5 font-medium text-[#FCE4E8]">
+      <div className="bg-gradient-to-r from-[#142347] via-[#1B305E] to-[#142347] text-[#FCE8EC] text-xs py-1.5 px-3 sm:px-6 border-b border-[#F2BFC6]/30 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto flex justify-between items-center gap-2 min-w-0">
+          <div className="flex items-center space-x-3 text-[11px] sm:text-xs min-w-0 flex-1">
+            <span className="flex items-center gap-1.5 font-medium text-[#FCE4E8] min-w-0">
               <MapPin className="w-3.5 h-3.5 text-[#F4B9C2] shrink-0" />
-              <span>{settings?.location || 'Tangutur, Prakasam District, Andhra Pradesh'}</span>
+              <span className="truncate">{settings?.location || 'Tangutur, Prakasam District, Andhra Pradesh'}</span>
             </span>
-            <span className="hidden md:inline-block text-[#F4B9C2]/40">•</span>
-            <span className="hidden md:flex items-center gap-1.5 text-[#F4C7CE] font-medium">
+            <span className="hidden md:inline-block text-[#F4B9C2]/40 shrink-0">•</span>
+            <span className="hidden md:flex items-center gap-1.5 text-[#F4C7CE] font-medium shrink-0">
               <Clock className="w-3.5 h-3.5 text-[#F4B9C2] shrink-0" />
               <span>{brandPositioning}</span>
             </span>
           </div>
 
-          <div className="flex items-center space-x-3 ml-auto text-[11px] sm:text-xs">
+          <div className="flex items-center space-x-2.5 sm:space-x-3 shrink-0 text-[11px] sm:text-xs">
             <a
               href={`tel:${phone}`}
-              className="flex items-center gap-1 text-white hover:text-[#F4C7CE] font-semibold transition-colors"
+              className="flex items-center gap-1 text-white hover:text-[#F4C7CE] font-semibold transition-colors whitespace-nowrap"
             >
-              <Phone className="w-3 h-3 text-[#F4B9C2]" />
-              <span>{phone}</span>
+              <Phone className="w-3 h-3 text-[#F4B9C2] shrink-0" />
+              <span className="hidden sm:inline">{phone}</span>
+              <span className="sm:hidden">Call</span>
             </a>
             <span className="text-[#F4B9C2]/40">•</span>
             <a
@@ -97,9 +98,9 @@ export default function Navbar({ settings }: NavbarProps) {
               )},%20I%20would%20like%20to%20enquire%20about%20your%20services`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors"
+              className="flex items-center gap-1 text-emerald-300 hover:text-emerald-200 font-semibold transition-colors whitespace-nowrap"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
+              <MessageCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span>WhatsApp</span>
             </a>
           </div>
@@ -107,19 +108,19 @@ export default function Navbar({ settings }: NavbarProps) {
       </div>
 
       {/* Main Curved Elevated Navigation Bar */}
-      <div className="w-full px-3 sm:px-6 lg:px-8 pt-2 pb-1 pointer-events-none">
+      <div className="w-full px-2.5 sm:px-6 lg:px-8 pt-2 pb-1 pointer-events-none">
         <nav
           className={`max-w-7xl mx-auto pointer-events-auto transition-all duration-300 rounded-2xl md:rounded-full border shadow-xl ${
             scrolled
-              ? 'bg-[#FFF5F7]/95 backdrop-blur-xl border-[#DCA1AA] shadow-[#E5AEB6]/30 py-2 px-4 sm:px-6 ring-1 ring-[#F4C7CC]/60'
-              : 'bg-[#FCEBED]/92 backdrop-blur-lg border-[#E4B4BC] shadow-[#D9A79B]/25 py-2.5 px-4 sm:px-6 ring-1 ring-white/80'
+              ? 'bg-[#FFF5F7]/95 backdrop-blur-xl border-[#DCA1AA] shadow-[#E5AEB6]/30 py-2 px-3 sm:px-6 ring-1 ring-[#F4C7CC]/60'
+              : 'bg-[#FCEBED]/92 backdrop-blur-lg border-[#E4B4BC] shadow-[#D9A79B]/25 py-2 sm:py-2.5 px-3 sm:px-6 ring-1 ring-white/80'
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 min-w-0">
             {/* Brand Logo & Monogram */}
-            <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1 xl:flex-initial">
               {logoUrl ? (
-                <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-[#C87B86] bg-[#E3B2A8] shadow-md shadow-[#D9A79B]/30 group-hover:scale-105 transition-transform shrink-0">
+                <div className="relative w-9 h-9 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-[#C87B86] bg-[#E3B2A8] shadow-md shadow-[#D9A79B]/30 group-hover:scale-105 transition-transform shrink-0">
                   <img
                     src={logoUrl}
                     alt={brandName}
@@ -127,18 +128,18 @@ export default function Navbar({ settings }: NavbarProps) {
                   />
                 </div>
               ) : (
-                <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#F4C7CC] via-[#E5A7B0] to-[#C87A84] flex items-center justify-center shadow-lg border-2 border-[#142347]/20 group-hover:scale-105 group-hover:rotate-3 transition-all shrink-0">
-                  <span className="font-serif font-black text-base sm:text-lg text-[#142347] tracking-wider">
+                <div className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#F4C7CC] via-[#E5A7B0] to-[#C87A84] flex items-center justify-center shadow-lg border-2 border-[#142347]/20 group-hover:scale-105 group-hover:rotate-3 transition-all shrink-0">
+                  <span className="font-serif font-black text-sm sm:text-lg text-[#142347] tracking-wider">
                     {monogram}
                   </span>
                 </div>
               )}
 
-              <div className="flex flex-col">
-                <span className="text-sm sm:text-base font-serif font-bold text-[#142347] tracking-wide group-hover:text-[#9E4554] transition-colors whitespace-nowrap">
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs sm:text-base font-serif font-bold text-[#142347] tracking-wide group-hover:text-[#9E4554] transition-colors truncate">
                   {brandName}
                 </span>
-                <span className="text-[9px] font-sans tracking-[0.14em] uppercase text-[#9E4554] font-semibold -mt-0.5 whitespace-nowrap">
+                <span className="text-[8.5px] sm:text-[9px] font-sans tracking-[0.04em] sm:tracking-[0.14em] uppercase text-[#9E4554] font-semibold -mt-0.5 truncate">
                   {brandPositioning}
                 </span>
               </div>
@@ -248,16 +249,16 @@ export default function Navbar({ settings }: NavbarProps) {
             </div>
 
             {/* Mobile & Tablet Menu Action */}
-            <div className="xl:hidden flex items-center space-x-2">
+            <div className="xl:hidden flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Link
                 href="/book"
-                className="md:hidden px-3 py-1.5 rounded-full bg-[#142347] hover:bg-[#1E3568] text-[#FCE8EC] font-bold text-xs shadow"
+                className="md:hidden px-2.5 sm:px-3 py-1.5 rounded-full bg-[#142347] hover:bg-[#1E3568] text-[#FCE8EC] font-bold text-[11px] shadow whitespace-nowrap"
               >
                 Book Now
               </Link>
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="p-2 rounded-full bg-white/90 border border-[#E2AEB6] text-[#142347] hover:bg-[#F9DCE1] focus:outline-none"
+                className="p-1.5 sm:p-2 rounded-full bg-white/90 border border-[#E2AEB6] text-[#142347] hover:bg-[#F9DCE1] focus:outline-none shrink-0"
                 aria-label="Toggle navigation menu"
               >
                 {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

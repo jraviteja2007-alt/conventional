@@ -119,7 +119,7 @@ export default function AiAssistantWidget() {
 
   return (
     <>
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
         {!isOpen && (
           <button
             onClick={() => setIsOpen(true)}
@@ -130,7 +130,7 @@ export default function AiAssistantWidget() {
             <div className="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping absolute -top-0.5 -right-0.5" />
             <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white absolute -top-0.5 -right-0.5 shadow-sm" />
             <Bot className="w-7 h-7 sm:w-8 sm:h-8 text-[#142347] group-hover:rotate-12 transition-transform duration-300" />
-            <div className="absolute right-full mr-3.5 px-3 py-1.5 rounded-xl bg-[#FFF8F9]/95 border border-[#D995A0] text-[#A64857] text-xs font-semibold whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 flex items-center gap-1.5">
+            <div className="hidden sm:flex absolute right-full mr-3.5 px-3 py-1.5 rounded-xl bg-[#FFF8F9]/95 border border-[#D995A0] text-[#A64857] text-xs font-semibold whitespace-nowrap shadow-2xl opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-[#9E4554]" />
               <span>Akheel AI Concierge</span>
             </div>
@@ -139,7 +139,7 @@ export default function AiAssistantWidget() {
       </div>
 
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 w-[95vw] sm:w-[420px] max-h-[620px] h-[85vh] bg-[#FDF2F4] border border-[#E2A8B2] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[420px] max-h-[82vh] sm:max-h-[620px] h-[78vh] sm:h-[85vh] bg-[#FDF2F4] border border-[#E2A8B2] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-300">
           <div className="bg-gradient-to-r from-[#142347] to-[#233B73] p-4 flex items-center justify-between border-b border-[#F4C7CC]/30">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#F4C7CC] text-[#142347] flex items-center justify-center font-bold shadow-md">

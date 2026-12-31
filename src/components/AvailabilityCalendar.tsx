@@ -140,10 +140,10 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
       : 'FULL_DAY';
 
   return (
-    <section id="availability" className="py-20 bg-[#FFF8F9] border-t border-b border-white/5 relative">
+    <section id="availability" className="py-14 sm:py-20 bg-[#FFF8F9] border-t border-b border-white/5 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Real-Time Calendar Engine</span>
@@ -156,7 +156,7 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
           </p>
 
           {/* Hall Tabs */}
-          <div className="flex flex-wrap justify-center gap-2 pt-4">
+          <div className="flex overflow-x-auto sm:flex-wrap sm:justify-center gap-2 pt-3 pb-1 scrollbar-none">
             {halls?.map((hall) => (
               <button
                 key={hall.id}
@@ -164,7 +164,7 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                   setSelectedHallId(hall.id);
                   setSelectedDay(null);
                 }}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
                   selectedHallId === hall.id
                     ? 'bg-[#F0B4BE] text-[#142347] shadow-lg shadow-[#D995A0]/30 font-bold'
                     : 'bg-[#F8DCE1] text-[#364468] hover:bg-[#F2C6CE] hover:text-[#142347]'
@@ -181,7 +181,7 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
         </div>
 
         {/* Calendar Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-[#FFF6F8]/95 backdrop-blur-xl border border-[#E8BFC6] rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 bg-[#FFF6F8]/95 backdrop-blur-xl border border-[#E8BFC6] rounded-3xl p-4 sm:p-8 shadow-2xl">
           {/* Main Month Grid (8 Columns) */}
           <div className="lg:col-span-8 space-y-6">
             {/* Header with Month / Year Navigation */}
@@ -236,10 +236,10 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
             </div>
 
             {/* Calendar Days Matrix */}
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-2.5">
               {/* Empty placeholder boxes before day 1 */}
               {Array.from({ length: firstDayOfMonth }).map((_, i) => (
-                <div key={`empty-${i}`} className="h-16 sm:h-20 rounded-xl bg-white/20 border border-transparent" />
+                <div key={`empty-${i}`} className="h-12 sm:h-20 rounded-xl bg-white/20 border border-transparent" />
               ))}
 
               {/* Month Days */}
@@ -255,7 +255,7 @@ export default function AvailabilityCalendar({ halls }: AvailabilityCalendarProp
                     key={dateStr}
                     disabled={isPast}
                     onClick={() => setSelectedDay(dateStr)}
-                    className={`h-16 sm:h-20 p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left transition-all relative group disabled:cursor-not-allowed disabled:opacity-60 ${
+                    className={`h-12 sm:h-20 p-1.5 sm:p-2 rounded-xl border flex flex-col justify-between text-left transition-all relative group disabled:cursor-not-allowed disabled:opacity-60 ${
                       isSelected
                         ? 'ring-2 ring-[#B85D6B] border-[#C46B79] bg-[#FCE8EC]'
                         : `${info.color} hover:scale-[1.02] active:scale-95`

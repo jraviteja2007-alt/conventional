@@ -33,10 +33,10 @@ export default function PackagesSection({
   const activeEventPackages = eventPackages.filter((p) => p.isActive !== false);
 
   return (
-    <section id="packages" className="py-24 bg-[#FCEEEF] relative border-t border-white/5">
+    <section id="packages" className="py-14 sm:py-24 bg-[#FCEEEF] relative border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Convention Hall & Event Management Bundles</span>
@@ -49,30 +49,30 @@ export default function PackagesSection({
           </p>
 
           {/* Package Division Switcher */}
-          <div className="inline-flex p-1.5 rounded-2xl bg-[#FDF2F4] border border-[#E8BFC6] mt-4">
+          <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1.5 rounded-2xl bg-[#FDF2F4] border border-[#E8BFC6] mt-4 gap-1">
             <button
               type="button"
               onClick={() => setActiveTab('HALL')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all ${
                 activeTab === 'HALL'
                   ? 'bg-[#F0B4BE] text-[#142347] shadow-md'
                   : 'text-[#364468] hover:text-[#142347]'
               }`}
             >
-              <Building2 className="w-4 h-4" />
-              <span>Convention Hall Packages ({activeHallPackages.length})</span>
+              <Building2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="truncate">Hall ({activeHallPackages.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('EVENT')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-5 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all ${
                 activeTab === 'EVENT'
                   ? 'bg-gradient-to-r from-[#142347] to-[#233B73] text-white shadow-md'
                   : 'text-[#364468] hover:text-[#142347]'
               }`}
             >
-              <ClipboardList className="w-4 h-4" />
-              <span>Event Management Packages ({activeEventPackages.length})</span>
+              <ClipboardList className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <span className="truncate">Event ({activeEventPackages.length})</span>
             </button>
           </div>
         </div>
@@ -256,10 +256,10 @@ export default function PackagesSection({
         )}
 
         {/* Custom Package / Combined Quote Banner */}
-        <div className="mt-12 bg-gradient-to-r from-[#FCE8EC] via-white to-[#FCE8EC] border border-[#E2A8B2] rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+        <div className="mt-10 sm:mt-12 bg-gradient-to-r from-[#FCE8EC] via-white to-[#FCE8EC] border border-[#E2A8B2] rounded-2xl p-5 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-5 sm:gap-6 shadow-xl">
           <div className="space-y-2 text-center sm:text-left">
-            <h4 className="text-xl font-serif font-bold text-[#142347] flex items-center justify-center sm:justify-start gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#9E4554]" />
+            <h4 className="text-lg sm:text-xl font-serif font-bold text-[#142347] flex items-center justify-center sm:justify-start gap-2">
+              <ShieldCheck className="w-5 h-5 text-[#9E4554] shrink-0" />
               <span>Need a Custom Event Package or Combined Hall + Planning Quote?</span>
             </h4>
             <p className="text-xs sm:text-sm text-[#625565] max-w-xl">
@@ -267,16 +267,16 @@ export default function PackagesSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
             <a
               href={`tel:${phone}`}
-              className="px-5 py-3 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#142347] font-semibold text-xs transition-all border border-[#DFB0B8]"
+              className="px-5 py-3 rounded-xl bg-[#F8DCE1] hover:bg-[#F2C6CE] text-[#142347] font-semibold text-xs transition-all border border-[#DFB0B8] text-center"
             >
               Call: {phone}
             </a>
             <Link
               href="/book?mode=complete"
-              className="px-5 py-3 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase tracking-wider transition-all shadow-md"
+              className="px-5 py-3 rounded-xl bg-[#F0B4BE] hover:bg-[#E7A3AD] text-[#142347] font-bold text-xs uppercase tracking-wider transition-all shadow-md text-center"
             >
               Request Custom Package Quote
             </Link>

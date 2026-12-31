@@ -52,9 +52,9 @@ export default function AboutBrandSection({
     'To be a trusted partner for families and organizations seeking well-organized convention venues and memorable event planning.';
 
   return (
-    <section id="about" className="py-24 bg-[#FDF2F4] text-[#142347] relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+    <section id="about" className="py-14 sm:py-24 bg-[#FDF2F4] text-[#142347] relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: Image Collage */}
           <div className="lg:col-span-6 relative">
             <div className="relative rounded-3xl overflow-hidden border border-[#E8BFC6] shadow-2xl aspect-[4/3]">
@@ -62,9 +62,9 @@ export default function AboutBrandSection({
                 src="/images/exterior_facade.jpg"
                 alt={`${brandName} Convention Campus`}
                 fill
-                className="object-cover object-center"
+                className="object-cover object-center brightness-[1.05] contrast-[1.03]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/75 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/45 via-transparent to-transparent" />
             </div>
 
             <div className="absolute -bottom-8 -right-4 w-52 sm:w-64 rounded-2xl overflow-hidden border-2 border-[#C46B79] shadow-2xl hidden sm:block aspect-video">
@@ -72,13 +72,13 @@ export default function AboutBrandSection({
                 src="/images/reception_stage.jpg"
                 alt={`${brandName} Event Styling`}
                 fill
-                className="object-cover object-center"
+                className="object-cover object-center brightness-[1.05]"
               />
             </div>
 
-            <div className="absolute -top-4 -left-2 sm:-left-4 bg-gradient-to-br from-[#142347] to-[#1C305E] text-white px-4 py-3 rounded-2xl shadow-xl border border-[#F4C7CC]/50">
-              <span className="font-serif font-bold text-sm block">{brandName}</span>
-              <span className="text-[10px] uppercase font-semibold tracking-wider text-[#F7CBD1]">
+            <div className="absolute top-3 left-3 sm:-top-4 sm:-left-4 bg-gradient-to-br from-[#142347] to-[#1C305E] text-white px-3.5 py-2 sm:px-4 sm:py-3 rounded-2xl shadow-xl border border-[#F4C7CC]/50 max-w-[calc(100%-24px)]">
+              <span className="font-serif font-bold text-xs sm:text-sm block">{brandName}</span>
+              <span className="text-[9px] sm:text-[10px] uppercase font-semibold tracking-wider text-[#F7CBD1] block truncate">
                 {settings.brandPositioning || 'Convention Hall & Event Management'}
               </span>
             </div>
@@ -135,11 +135,11 @@ export default function AboutBrandSection({
               </div>
             </div>
 
-            <div className="pt-3 flex flex-wrap items-center gap-4">
+            <div className="pt-3 grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3 sm:gap-4">
               {!fullPage ? (
                 <Link
                   href="/about"
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition-all"
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
                 >
                   <span>Learn More About Us</span>
                   <ArrowRight className="w-4 h-4" />
@@ -147,7 +147,7 @@ export default function AboutBrandSection({
               ) : (
                 <Link
                   href="/book"
-                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition-all"
+                  className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#F4C4CB] to-[#DF97A2] hover:from-[#FCE0E4] hover:to-[#EAA8B2] text-[#142347] font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
                 >
                   <span>Start Planning With Us</span>
                   <ArrowRight className="w-4 h-4" />
@@ -156,7 +156,7 @@ export default function AboutBrandSection({
 
               <a
                 href={`tel:${settings.phone}`}
-                className="px-5 py-3 rounded-xl bg-white hover:bg-[#F9DDE2] text-[#233359] font-semibold text-xs border border-[#E8BFC6] flex items-center gap-2 transition-all"
+                className="px-5 py-3 rounded-xl bg-white hover:bg-[#F9DDE2] text-[#233359] font-semibold text-xs border border-[#E8BFC6] flex items-center justify-center gap-2 transition-all"
               >
                 <Phone className="w-4 h-4 text-[#9E4554]" />
                 <span>Call {settings.phone}</span>

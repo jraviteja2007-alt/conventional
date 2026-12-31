@@ -46,7 +46,7 @@ async function HomeContent() {
   ]);
 
   return (
-    <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col selection:bg-[#F0B4BE] selection:text-[#142347]">
+    <div className="min-h-screen bg-[#FDF2F4] text-[#142347] flex flex-col overflow-x-clip selection:bg-[#F0B4BE] selection:text-[#142347]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

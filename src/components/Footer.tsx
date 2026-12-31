@@ -35,12 +35,12 @@ export default function Footer({ settings }: FooterProps) {
   const social = settings?.socialLinks;
 
   return (
-    <footer className="bg-[#142347] text-[#E6D6DA] border-t border-[#F4C7CC]/30 pt-16 pb-8 relative overflow-hidden">
+    <footer className="bg-[#142347] text-[#E6D6DA] border-t border-[#F4C7CC]/30 pt-12 sm:pt-16 pb-8 relative overflow-hidden">
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#F4C7CC]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#E3A7A1]/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/15">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-white/15">
           {/* Brand & Summary */}
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -254,12 +254,12 @@ export default function Footer({ settings }: FooterProps) {
         </div>
 
         {/* Bottom Bar: Copyright & Policies */}
-        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#C7B3BC]">
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#C7B3BC] text-center sm:text-left">
           <p>
             © 2026 {brandName} — {brandPositioning}. All Rights Reserved.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap justify-center sm:justify-end items-center gap-3 sm:gap-4">
             <Link href="/terms" className="hover:text-[#F4C7CC] transition-colors">
               Terms & Conditions
             </Link>

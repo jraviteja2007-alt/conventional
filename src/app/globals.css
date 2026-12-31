@@ -11,10 +11,11 @@
     --brand-canvas: #fdf2f4;
   }
 
-  body {
+  html, body {
     background-color: #fdf2f4;
     color: #142347;
     font-family: var(--font-sans);
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-serif {
@@ -53,4 +54,13 @@
   background: linear-gradient(135deg, #142347 0%, #8f3f4e 52%, #c97a84 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

@@ -25,11 +25,11 @@ export default function EventServicesPreviewSection({
   return (
     <section
       id="event-services"
-      className="py-24 bg-[#FDF2F4] text-[#142347] relative border-t border-white/5"
+      className="py-14 sm:py-24 bg-[#FDF2F4] text-[#142347] relative border-t border-white/5"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-16">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-800 text-xs font-semibold uppercase tracking-wider">
               <ClipboardList className="w-3.5 h-3.5" />
@@ -43,17 +43,17 @@ export default function EventServicesPreviewSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               href="/event-services"
-              className="px-5 py-3 rounded-xl bg-white hover:bg-[#F9DDE2] border border-[#E2A8B2] text-[#A64857] font-semibold text-xs flex items-center gap-2 transition-all"
+              className="px-5 py-3 rounded-xl bg-white hover:bg-[#F9DDE2] border border-[#E2A8B2] text-[#A64857] font-semibold text-xs flex items-center justify-center gap-2 transition-all"
             >
               <span>Explore All Event Services</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/book?mode=event"
-              className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#142347] to-[#233B73] text-white font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition-all"
+              className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#142347] to-[#233B73] text-white font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition-all"
             >
               <FileText className="w-4 h-4 text-[#F4C7CC]" />
               <span>Request a Quote</span>
@@ -63,15 +63,15 @@ export default function EventServicesPreviewSection({
 
         {/* Featured Event Categories Grid */}
         <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[#9E4554] mb-5">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#9E4554] mb-4 sm:mb-5">
             Featured Event Categories ({activeCategories.length})
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
             {activeCategories.slice(0, 8).map((cat) => (
               <Link
                 key={cat.id}
                 href={`/event-services?category=${encodeURIComponent(cat.slug)}`}
-                className="group rounded-2xl bg-white/90 border border-[#E8BFC6] hover:border-[#B85D6B]/50 overflow-hidden shadow-xl transition-all flex flex-col justify-between"
+                className="group rounded-2xl bg-white/95 border border-[#E8BFC6] hover:border-[#B85D6B]/50 overflow-hidden shadow-lg sm:shadow-xl transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="relative aspect-[16/10] bg-[#FDF2F4] overflow-hidden">
@@ -79,24 +79,24 @@ export default function EventServicesPreviewSection({
                       src={cat.coverImage || '/images/reception_stage.jpg'}
                       alt={cat.title}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover brightness-[1.06] contrast-[1.03] group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/85 via-[#142347]/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/55 via-transparent to-transparent" />
                     {cat.startingPrice ? (
-                      <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-[#142347]/90 border border-[#F4C7CC]/40 text-[10px] font-bold text-[#F9D5DA]">
+                      <span className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-[#142347]/85 border border-[#F4C7CC]/40 text-[9px] sm:text-[10px] font-bold text-[#F9D5DA]">
                         From ₹{cat.startingPrice.toLocaleString('en-IN')}
                       </span>
                     ) : null}
                   </div>
-                  <div className="p-4 space-y-1.5">
-                    <h4 className="font-serif font-bold text-base text-[#142347] group-hover:text-[#8E3545] transition-colors">
+                  <div className="p-3 sm:p-4 space-y-1 sm:space-y-1.5">
+                    <h4 className="font-serif font-bold text-sm sm:text-base text-[#142347] group-hover:text-[#8E3545] transition-colors line-clamp-1">
                       {cat.title}
                     </h4>
-                    <p className="text-xs text-[#625565] line-clamp-2">{cat.description}</p>
+                    <p className="text-[11px] sm:text-xs text-[#625565] line-clamp-2">{cat.description}</p>
                   </div>
                 </div>
-                <div className="px-4 pb-4 pt-2 flex items-center justify-between text-xs font-semibold text-[#9E4554]">
-                  <span>Explore &amp; Enquire</span>
+                <div className="px-3 pb-3 sm:px-4 sm:pb-4 pt-1 sm:pt-2 flex items-center justify-between text-[11px] sm:text-xs font-semibold text-[#9E4554]">
+                  <span>Explore</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>

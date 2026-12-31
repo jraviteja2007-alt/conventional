@@ -15,10 +15,10 @@ export default function EnquirySection({ settings }: EnquirySectionProps) {
   const emailContact = settings?.email || 'bookings@akheelevents.com';
 
   return (
-    <section className="py-20 bg-[#FDF2F4] text-[#142347] relative border-t border-white/5">
+    <section className="py-14 sm:py-20 bg-[#FDF2F4] text-[#142347] relative border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-br from-white via-[#FFF7F9] to-[#FCE8EC] border border-[#E8BFC6] rounded-3xl p-6 sm:p-10 lg:p-12 shadow-2xl">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="bg-gradient-to-br from-white via-[#FFF7F9] to-[#FCE8EC] border border-[#E8BFC6] rounded-3xl p-5 sm:p-10 lg:p-12 shadow-2xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-start">
             {/* Left Column: Heading & Direct Contact */}
             <div className="lg:col-span-4 space-y-5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
@@ -59,7 +59,7 @@ export default function EnquirySection({ settings }: EnquirySectionProps) {
             </div>
 
             {/* Right Column: Rich Event & Venue Enquiry Form */}
-            <div className="lg:col-span-8 bg-[#FFF6F8]/95 border border-[#E8BFC6] rounded-2xl p-6 sm:p-8 shadow-xl">
+            <div className="lg:col-span-8 bg-[#FFF6F8]/95 border border-[#E8BFC6] rounded-2xl p-4 sm:p-8 shadow-xl">
               <EventEnquiryForm defaultMode="EVENT_MANAGEMENT" allowModeSwitch={true} />
             </div>
           </div>

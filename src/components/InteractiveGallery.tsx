@@ -109,14 +109,14 @@ export default function InteractiveGallery() {
   return (
     <section
       id="gallery"
-      className="py-24 bg-[#FFF8F9] border-t border-b border-white/5 relative scroll-mt-32"
+      className="py-14 sm:py-24 bg-[#FFF8F9] border-t border-b border-white/5 relative scroll-mt-32"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 space-y-3">
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12 space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FCE8EC] border border-[#E2A8B2] text-[#A64857] text-xs font-semibold uppercase tracking-wider">
             <Camera className="w-3.5 h-3.5" />
-            <span>Venue & Event Media Gallery</span>
+            <span>Venue &amp; Event Media Gallery</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#142347] tracking-tight">
             AKHEEL EVENTS Gallery
@@ -126,20 +126,20 @@ export default function InteractiveGallery() {
           </p>
 
           {/* Filter Categories */}
-          <div className="flex flex-wrap justify-center gap-2 pt-6">
+          <div className="flex overflow-x-auto sm:flex-wrap sm:justify-center gap-2 pt-4 pb-2 scrollbar-none">
             {GALLERY_CATEGORIES.map((cat) => {
               const count = getCountForCategory(cat);
               return (
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
                     activeCategory === cat
                       ? 'bg-[#F0B4BE] text-[#142347] font-bold shadow-md shadow-[#D995A0]/25'
                       : 'bg-[#F8DCE1] text-[#364468] hover:bg-[#F2C6CE] hover:text-[#142347]'
                   }`}
                 >
-                  <span>{cat === 'ALL' ? 'All Media' : cat}</span>
+                  <span className="whitespace-nowrap">{cat === 'ALL' ? 'All Media' : cat}</span>
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
                       activeCategory === cat
@@ -185,11 +185,11 @@ export default function InteractiveGallery() {
                   <img
                     src={item.imageUrl}
                     alt={item.title}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover object-center brightness-[1.05] contrast-[1.03] group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/90 via-[#142347]/25 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#142347]/72 via-[#142347]/10 to-transparent" />
 
                 {/* Category Badge */}
                 <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5">
