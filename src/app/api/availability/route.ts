@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { TimeSlot } from '@/types';
+import { isPastISODate, isValidISODate } from '@/lib/booking-rules';
 
 export async function GET(req: Request) {
   try {
@@ -13,6 +14,19 @@ export async function GET(req: Request) {
       // If only date or hallId is requested, return all bookings for that day or hall
       const allBookings = db.getBookings().filter(b => b.bookingStatus !== 'CANCELLED');
       return NextResponse.json({ bookings: allBookings });
+    }
+
+    if (!isValidISODate(date)) {
+      return NextResponse.json({ available: false, message: 'Please select a valid event date.' }, { status: 400 });
+    }
+    if (isPastISODate(date)) {
+      return NextResponse.json({
+        available: false,
+        message: 'Event date cannot be in the past. Please choose today or a future date.',
+      });
+    }
+    if (slot && !['MORNING', 'EVENING', 'FULL_DAY'].includes(slot)) {
+      return NextResponse.json({ available: false, message: 'Invalid time slot.' }, { status: 400 });
     }
 
     if (!slot) {
